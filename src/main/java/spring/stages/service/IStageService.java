@@ -1,0 +1,35 @@
+package spring.stages.service;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.data.domain.Page;
+
+import spring.stages.model.Stage;
+
+public interface IStageService
+{
+	// valeurs possibles du statut d'un stage
+	final String EN_ATTENTE = "EN_ATTENTE";
+	final String EN_COURS = "EN_COURS";
+	final String TERMINE = "TERMINE";
+
+	Stage ajouterStage(Stage s);
+	Stage modifierStage(Stage s);
+	void supprimerStage(Long id);
+	// retourner le stage ayant l'id spécifié (null s'il n'existe pas)
+	Stage getStage(Long id);
+	List<Stage> listerStages();
+	// retourner la page numéro "page" des stages dont le sujet contient "mc"
+	// et ayant le statut donné ("Tous" pour ne pas filtrer sur le statut)
+	Page<Stage> chercherStages(String mc, String statut, int page, int taille);
+	// retourner le stage d'un étudiant (null s'il n'a pas de stage)
+	Stage getStageParEtudiant(Long idEtudiant);
+
+	// statistiques : nombre de stages par statut (clé = statut)
+	Map<String, Long> compterStagesParStatut();
+	// statistiques : nombre de stages par entreprise (clé = nom de l'entreprise)
+	Map<String, Long> compterStagesParEntreprise();
+	// statistiques : nombre d'étudiants sans encadrant
+	long compterEtudiantsSansEncadrant();
+}
