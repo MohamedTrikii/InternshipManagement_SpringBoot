@@ -1,0 +1,30 @@
+# Responsables par dossier : ils sont proposés automatiquement comme relecteurs des PR.
+# La dernière règle qui correspond l'emporte.
+
+# Par défaut : toute l'équipe
+*                                               @MohamedTrikii @Ibrahim5501 @Tasnimekammoun @aminakallel
+
+# Étudiant 3 — métier, persistance, intégration
+/pom.xml                                        @Ibrahim5501 @MohamedTrikii
+/src/main/java/spring/stages/model/             @Ibrahim5501
+/src/main/java/spring/stages/repository/        @Ibrahim5501
+/src/main/java/spring/stages/service/           @Ibrahim5501
+/src/main/resources/application.properties      @Ibrahim5501
+/src/test/                                      @Ibrahim5501
+/Dockerfile                                     @Ibrahim5501
+/docker-compose.yml                             @Ibrahim5501
+
+# Étudiant 1 — SSR et interface web
+/src/main/java/spring/stages/controller/        @MohamedTrikii
+/src/main/resources/templates/                  @MohamedTrikii
+/src/main/resources/static/css/                 @MohamedTrikii
+
+# Étudiant 2 — API REST et CSR
+/src/main/java/spring/stages/web/               @Tasnimekammoun @aminakallel
+/src/main/java/spring/stages/dto/               @Tasnimekammoun @aminakallel
+/src/main/resources/static/csr/                 @Tasnimekammoun @aminakallel
+/docs/uml/                                      @Tasnimekammoun @aminakallel
+
+# Documentation et organisation
+/CONVENTIONS.md                                 @MohamedTrikii @Ibrahim5501 @Tasnimekammoun @aminakallel
+/.github/                                       @MohamedTrikii
