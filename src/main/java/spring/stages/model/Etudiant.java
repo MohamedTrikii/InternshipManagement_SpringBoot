@@ -1,0 +1,60 @@
+package spring.stages.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+
+@Entity
+public class Etudiant extends Personne
+{
+	@Column(length = 20)
+	private String matricule;
+
+	@Column(length = 50)
+	private String niveau;
+
+	// l'enseignant encadrant affecté par l'administrateur (clé étrangère "encadrant_id")
+	@ManyToOne
+	private Enseignant encadrant;
+
+	// le stage de l'étudiant (relation maintenue par l'entité "Stage")
+	@OneToOne (mappedBy = "etudiant")
+	private Stage stage;
+
+	public Etudiant() {
+		super();
+	}
+
+	public String getMatricule() {
+		return matricule;
+	}
+
+	public void setMatricule(String matricule) {
+		this.matricule = matricule;
+	}
+
+	public String getNiveau() {
+		return niveau;
+	}
+
+	public void setNiveau(String niveau) {
+		this.niveau = niveau;
+	}
+
+	public Enseignant getEncadrant() {
+		return encadrant;
+	}
+
+	public void setEncadrant(Enseignant encadrant) {
+		this.encadrant = encadrant;
+	}
+
+	public Stage getStage() {
+		return stage;
+	}
+
+	public void setStage(Stage stage) {
+		this.stage = stage;
+	}
+}
