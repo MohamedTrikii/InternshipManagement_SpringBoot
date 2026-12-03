@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 // pour déclarer une classe mère (non entité) : attributs communs aux étudiants et aux enseignants
 @MappedSuperclass
@@ -14,19 +16,35 @@ public class Personne
 	protected Long id;
 
 	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	protected String nom;
 
 	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	protected String prenom;
 
 	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	protected String email;
 
-	@Column(length = 20)
+	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	protected String telephone;
 
 	public Personne() {
 		super();
+	}
+
+	public Personne(String nom, String prenom, String email, String telephone) {
+		super();
+		this.nom = nom;
+		this.prenom = prenom;
+		this.email = email;
+		this.telephone = telephone;
 	}
 
 	public Long getId() {
@@ -67,5 +85,11 @@ public class Personne
 
 	public void setTelephone(String telephone) {
 		this.telephone = telephone;
+	}
+
+	@Override
+	public String toString() {
+		return "Personne [id=" + id + ", nom=" + nom + ", prenom=" + prenom
+				+ ", email=" + email + ", telephone=" + telephone + "]";
 	}
 }
