@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Livrable
@@ -18,25 +20,48 @@ public class Livrable
 	private Long id;
 
 	@Column(length = 100)
+	@NotNull
+	@Size(max = 100)
 	private String titre;
 
 	// lien vers le livrable (dépôt Git, Drive, ...)
 	@Column(length = 255)
+	@NotNull
+	@Size(max = 255)
 	private String lien;
 
 	@Column(length = 500)
+	@NotNull
+	@Size(max = 500)
 	private String description;
 
 	@Temporal(TemporalType.DATE)
 	@DateTimeFormat (pattern = "yyyy-MM-dd")
+	@NotNull
 	private java.util.Date dateDepot;
 
 	// le stage concerné (clé étrangère "stage_id")
 	@ManyToOne
+	@NotNull
 	private Stage stage;
 
 	public Livrable() {
 		super();
+	}
+
+	public Livrable(String titre, String lien, String description,
+			java.util.Date dateDepot) {
+		super();
+		this.titre = titre;
+		this.lien = lien;
+		this.description = description;
+		this.dateDepot = dateDepot;
+	}
+
+	public Livrable(String titre, String lien, String description,
+			java.util.Date dateDepot, Stage stage) {
+		this(titre, lien, description, dateDepot);
+		this.stage = stage;
 	}
 
 	public Long getId() {
@@ -85,5 +110,11 @@ public class Livrable
 
 	public void setStage(Stage stage) {
 		this.stage = stage;
+	}
+
+	@Override
+	public String toString() {
+		return "Livrable [id=" + id + ", titre=" + titre + ", lien=" + lien
+				+ ", description=" + description + ", dateDepot=" + dateDepot + "]";
 	}
 }

@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Reunion
@@ -19,20 +21,39 @@ public class Reunion
 
 	@Temporal(TemporalType.DATE)
 	@DateTimeFormat (pattern = "yyyy-MM-dd")
+	@NotNull
 	private java.util.Date dateReunion;
 
 	@Column(length = 100)
+	@NotNull
+	@Size(max = 100)
 	private String sujet;
 
 	@Column(length = 500)
+	@NotNull
+	@Size(max = 500)
 	private String compteRendu;
 
 	// le stage suivi (clé étrangère "stage_id")
 	@ManyToOne
+	@NotNull
 	private Stage stage;
 
 	public Reunion() {
 		super();
+	}
+
+	public Reunion(java.util.Date dateReunion, String sujet, String compteRendu) {
+		super();
+		this.dateReunion = dateReunion;
+		this.sujet = sujet;
+		this.compteRendu = compteRendu;
+	}
+
+	public Reunion(java.util.Date dateReunion, String sujet, String compteRendu,
+			Stage stage) {
+		this(dateReunion, sujet, compteRendu);
+		this.stage = stage;
 	}
 
 	public Long getId() {
@@ -73,5 +94,11 @@ public class Reunion
 
 	public void setStage(Stage stage) {
 		this.stage = stage;
+	}
+
+	@Override
+	public String toString() {
+		return "Reunion [id=" + id + ", dateReunion=" + dateReunion
+				+ ", sujet=" + sujet + ", compteRendu=" + compteRendu + "]";
 	}
 }
