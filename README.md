@@ -44,7 +44,7 @@ Les règles de codage sont dans [CONVENTIONS.md](CONVENTIONS.md). Tout le code d
 | Étudiant 3 — Métier, persistance et intégration | Ibrahim ([@Ibrahim5501](https://github.com/Ibrahim5501)) | Entités JPA, repositories, services, Docker, tests de persistance |
 
 Le suivi des tâches se fait dans les [issues](../../issues), les [milestones](../../milestones) et le
-[tableau Kanban](https://github.com/users/MohamedTrikii/projects/8).
+[tableau Kanban](https://github.com/users/MohamedTrikii/projects/8). L'organisation Scrum (sprints, rôles, ordre des tâches, Definition of Done) est décrite dans [docs/SCRUM.md](docs/SCRUM.md).
 
 ## Workflow Git
 

@@ -5,6 +5,7 @@ toutes les issues.
 
 ## 1. Choisir une issue
 
+- On suit l'ordre des tâches du sprint en cours défini dans [docs/SCRUM.md](docs/SCRUM.md), et on vérifie la *Definition of Ready*.
 - On prend une issue **qui nous est assignée**, dans le milestone en cours (M1 d'abord).
 - On vérifie la section « Dépendances » : on ne commence pas une issue bloquée par une issue non terminée.
   Exception : le SSR et le REST peuvent avancer en s'appuyant sur les **interfaces de services**, sans
