@@ -6,6 +6,7 @@ import java.util.Collection;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -14,18 +15,29 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Stage
 {
+	public static final String STATUT_EN_ATTENTE = "EN_ATTENTE";
+	public static final String STATUT_EN_COURS = "EN_COURS";
+	public static final String STATUT_TERMINE = "TERMINE";
+
 	@Id
 	@GeneratedValue
 	private Long id;
 
 	@Column(length = 100)
+	@NotNull
+	@Size(max = 100)
 	private String sujet;
 
 	@Column(length = 500)
+	@NotNull
+	@Size(max = 500)
 	private String description;
 
 	@Temporal(TemporalType.DATE)
@@ -38,13 +50,19 @@ public class Stage
 
 	// valeurs possibles : EN_ATTENTE, EN_COURS, TERMINE
 	@Column(length = 20)
+	@NotNull
+	@Size(max = 20)
+	@Pattern(regexp = "EN_ATTENTE|EN_COURS|TERMINE")
 	private String statut;
 
 	// l'étudiant stagiaire (entité maître : clé étrangère "etudiant_id")
-	@OneToOne
+	// PERSIST propage la création du Stage vers un nouvel Étudiant déjà associé,
+	// sans REMOVE ni MERGE afin d'éviter la suppression ou la modification accidentelle de l'étudiant.
+	@OneToOne(cascade = CascadeType.PERSIST)
 	private Etudiant etudiant;
 
 	// l'entreprise d'accueil (clé étrangère "entreprise_id")
+	// aucune cascade : Stage dépend de l'entreprise existante et ne doit pas la supprimer.
 	@ManyToOne
 	private Entreprise entreprise;
 
@@ -62,6 +80,24 @@ public class Stage
 
 	public Stage() {
 		super();
+	}
+
+	public Stage(String sujet, String description, java.util.Date dateDebut,
+			java.util.Date dateFin, String statut) {
+		super();
+		this.sujet = sujet;
+		this.description = description;
+		this.dateDebut = dateDebut;
+		this.dateFin = dateFin;
+		this.statut = statut;
+	}
+
+	public Stage(String sujet, String description, java.util.Date dateDebut,
+			java.util.Date dateFin, String statut, Etudiant etudiant,
+			Entreprise entreprise) {
+		this(sujet, description, dateDebut, dateFin, statut);
+		this.etudiant = etudiant;
+		this.entreprise = entreprise;
 	}
 
 	public Long getId() {
@@ -158,5 +194,12 @@ public class Stage
 
 	public void setLivrables(Collection<Livrable> livrables) {
 		this.livrables = livrables;
+	}
+
+	@Override
+	public String toString() {
+		return "Stage [id=" + id + ", sujet=" + sujet + ", description=" + description
+				+ ", dateDebut=" + dateDebut + ", dateFin=" + dateFin
+				+ ", statut=" + statut + "]";
 	}
 }
