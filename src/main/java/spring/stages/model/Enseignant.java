@@ -6,14 +6,20 @@ import java.util.Collection;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Enseignant extends Personne
 {
 	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	private String grade;
 
 	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	private String departement;
 
 	// les étudiants encadrés (relation maintenue par l'entité "Etudiant")
@@ -22,6 +28,19 @@ public class Enseignant extends Personne
 
 	public Enseignant() {
 		super();
+	}
+
+	public Enseignant(String nom, String prenom, String email, String telephone,
+			String grade, String departement) {
+		super(nom, prenom, email, telephone);
+		this.grade = grade;
+		this.departement = departement;
+	}
+
+	public Enseignant(String nom, String prenom, String email, String telephone,
+			String grade, String departement, Collection<Etudiant> etudiants) {
+		this(nom, prenom, email, telephone, grade, departement);
+		this.etudiants = etudiants;
 	}
 
 	public String getGrade() {
@@ -46,5 +65,13 @@ public class Enseignant extends Personne
 
 	public void setEtudiants(Collection<Etudiant> etudiants) {
 		this.etudiants = etudiants;
+	}
+
+	@Override
+	public String toString() {
+		return "Enseignant [id=" + id + ", nom=" + nom + ", prenom=" + prenom
+				+ ", email=" + email + ", telephone=" + telephone
+				+ ", grade=" + grade + ", departement=" + departement
+				+ ", nombreEtudiants=" + (etudiants == null ? 0 : etudiants.size()) + "]";
 	}
 }
