@@ -9,6 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class EtapeStage
@@ -18,16 +22,23 @@ public class EtapeStage
 	private Long id;
 
 	@Column(length = 100)
+	@NotNull
+	@Size(max = 100)
 	private String libelle;
 
 	@Column(length = 500)
+	@NotNull
+	@Size(max = 500)
 	private String description;
 
 	// pourcentage d'avancement déclaré par l'étudiant (0 à 100)
+	@Min(0)
+	@Max(100)
 	private int avancement;
 
 	@Temporal(TemporalType.DATE)
 	@DateTimeFormat (pattern = "yyyy-MM-dd")
+	@NotNull
 	private java.util.Date dateDeclaration;
 
 	// étape validée par l'enseignant encadrant
@@ -39,10 +50,30 @@ public class EtapeStage
 
 	// le stage concerné (clé étrangère "stage_id")
 	@ManyToOne
+	@NotNull
 	private Stage stage;
 
 	public EtapeStage() {
 		super();
+	}
+
+	public EtapeStage(String libelle, String description, int avancement,
+			java.util.Date dateDeclaration, boolean validee,
+			java.util.Date dateValidation) {
+		super();
+		this.libelle = libelle;
+		this.description = description;
+		this.avancement = avancement;
+		this.dateDeclaration = dateDeclaration;
+		this.validee = validee;
+		this.dateValidation = dateValidation;
+	}
+
+	public EtapeStage(String libelle, String description, int avancement,
+			java.util.Date dateDeclaration, boolean validee,
+			java.util.Date dateValidation, Stage stage) {
+		this(libelle, description, avancement, dateDeclaration, validee, dateValidation);
+		this.stage = stage;
 	}
 
 	public Long getId() {
@@ -107,5 +138,13 @@ public class EtapeStage
 
 	public void setStage(Stage stage) {
 		this.stage = stage;
+	}
+
+	@Override
+	public String toString() {
+		return "EtapeStage [id=" + id + ", libelle=" + libelle
+				+ ", description=" + description + ", avancement=" + avancement
+				+ ", dateDeclaration=" + dateDeclaration + ", validee=" + validee
+				+ ", dateValidation=" + dateValidation + "]";
 	}
 }

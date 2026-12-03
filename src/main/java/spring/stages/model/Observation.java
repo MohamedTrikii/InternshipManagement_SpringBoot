@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Observation
@@ -19,20 +21,39 @@ public class Observation
 
 	@Temporal(TemporalType.DATE)
 	@DateTimeFormat (pattern = "yyyy-MM-dd")
+	@NotNull
 	private java.util.Date dateObservation;
 
 	@Column(length = 500)
+	@NotNull
+	@Size(max = 500)
 	private String contenu;
 
 	@Column(length = 500)
+	@Size(max = 500)
 	private String recommandation;
 
 	// le stage concerné (clé étrangère "stage_id")
 	@ManyToOne
+	@NotNull
 	private Stage stage;
 
 	public Observation() {
 		super();
+	}
+
+	public Observation(java.util.Date dateObservation, String contenu,
+			String recommandation) {
+		super();
+		this.dateObservation = dateObservation;
+		this.contenu = contenu;
+		this.recommandation = recommandation;
+	}
+
+	public Observation(java.util.Date dateObservation, String contenu,
+			String recommandation, Stage stage) {
+		this(dateObservation, contenu, recommandation);
+		this.stage = stage;
 	}
 
 	public Long getId() {
@@ -73,5 +94,11 @@ public class Observation
 
 	public void setStage(Stage stage) {
 		this.stage = stage;
+	}
+
+	@Override
+	public String toString() {
+		return "Observation [id=" + id + ", dateObservation=" + dateObservation
+				+ ", contenu=" + contenu + ", recommandation=" + recommandation + "]";
 	}
 }
