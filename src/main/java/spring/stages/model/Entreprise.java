@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Entreprise
@@ -17,18 +19,28 @@ public class Entreprise
 	private Long id;
 
 	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	private String nom;
 
 	@Column(length = 100)
+	@NotNull
+	@Size(max = 100)
 	private String adresse;
 
 	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	private String secteur;
 
 	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	private String email;
 
-	@Column(length = 20)
+	@Column(length = 50)
+	@NotNull
+	@Size(max = 50)
 	private String telephone;
 
 	// les stages accueillis (relation maintenue par l'entité "Stage")
@@ -37,6 +49,22 @@ public class Entreprise
 
 	public Entreprise() {
 		super();
+	}
+
+	public Entreprise(String nom, String adresse, String secteur, String email,
+			String telephone) {
+		super();
+		this.nom = nom;
+		this.adresse = adresse;
+		this.secteur = secteur;
+		this.email = email;
+		this.telephone = telephone;
+	}
+
+	public Entreprise(String nom, String adresse, String secteur, String email,
+			String telephone, Collection<Stage> stages) {
+		this(nom, adresse, secteur, email, telephone);
+		this.stages = stages;
 	}
 
 	public Long getId() {
@@ -93,5 +121,13 @@ public class Entreprise
 
 	public void setStages(Collection<Stage> stages) {
 		this.stages = stages;
+	}
+
+	@Override
+	public String toString() {
+		return "Entreprise [id=" + id + ", nom=" + nom + ", adresse=" + adresse
+				+ ", secteur=" + secteur + ", email=" + email
+				+ ", telephone=" + telephone
+				+ ", nombreStages=" + (stages == null ? 0 : stages.size()) + "]";
 	}
 }
