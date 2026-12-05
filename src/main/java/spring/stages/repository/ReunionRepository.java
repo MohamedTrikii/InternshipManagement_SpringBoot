@@ -11,9 +11,11 @@ import spring.stages.model.Reunion;
 
 public interface ReunionRepository extends JpaRepository<Reunion, Long>
 {
+	List<Reunion> findByStage_IdOrderByDateReunionAsc(Long idStage);
+
 	Page<Reunion> findBySujetLike(String sujet, Pageable pageable);
 
-	List<Reunion> findByStage_IdOrderByDateReunionAsc(Long stageId);
+	List<Reunion> findByStage_IdOrderByDateReunionDesc(Long stageId);
 
 	List<Reunion> findByStage_IdAndDateReunionBetweenOrderByDateReunionAsc(
 			Long stageId, Date dateDebut, Date dateFin);

@@ -8,6 +8,8 @@ import spring.stages.model.Entreprise;
 
 public interface EntrepriseRepository extends JpaRepository<Entreprise, Long>
 {
+	Page<Entreprise> findByNomContainingIgnoreCase(String nom, Pageable pageable);
+
 	Page<Entreprise> findByNomLike(String nom, Pageable pageable);
 
 	Page<Entreprise> findBySecteur(String secteur, Pageable pageable);

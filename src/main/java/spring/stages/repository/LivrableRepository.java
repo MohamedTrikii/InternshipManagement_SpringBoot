@@ -10,6 +10,8 @@ import spring.stages.model.Livrable;
 
 public interface LivrableRepository extends JpaRepository<Livrable, Long>
 {
+	List<Livrable> findByStage_IdOrderByDateDepotAsc(Long idStage);
+
 	Page<Livrable> findByTitreLike(String titre, Pageable pageable);
 
 	List<Livrable> findByStage_IdOrderByDateDepotDesc(Long stageId);

@@ -10,6 +10,8 @@ import spring.stages.model.Observation;
 
 public interface ObservationRepository extends JpaRepository<Observation, Long>
 {
+	List<Observation> findByStage_IdOrderByDateObservationAsc(Long idStage);
+
 	Page<Observation> findByContenuLike(String contenu, Pageable pageable);
 
 	List<Observation> findByStage_IdOrderByDateObservationDesc(Long stageId);

@@ -10,9 +10,9 @@ import spring.stages.model.EtapeStage;
 
 public interface EtapeStageRepository extends JpaRepository<EtapeStage, Long>
 {
-	Page<EtapeStage> findByLibelleLike(String libelle, Pageable pageable);
+	List<EtapeStage> findByStage_IdOrderByDateDeclarationAsc(Long idStage);
 
-	List<EtapeStage> findByStage_IdOrderByDateDeclarationAsc(Long stageId);
+	Page<EtapeStage> findByLibelleLike(String libelle, Pageable pageable);
 
 	List<EtapeStage> findByStage_IdAndValidee(Long stageId, boolean validee);
 
