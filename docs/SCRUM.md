@@ -32,63 +32,67 @@ Sprints d'**une semaine**, du jeudi au mercredi. Chaque sprint correspond à un 
 
 > Les dates sont à ajuster à la date de remise du projet ; seul le champ « Sprint » du Kanban est à modifier.
 
-## 3. Sprint backlog : ordre des tâches
+## 3. Ordre des issues et dépendances
 
-Les tâches d'un même membre se font **dans l'ordre indiqué**. Les tâches de membres différents avancent **en parallèle**.
-La colonne « Attend » indique les PR qui doivent être **mergées** avant de pouvoir tester.
+Une issue ne peut commencer que lorsque toutes les issues dont elle dépend sont **mergées dans `develop`**
+(voir la Definition of Ready, §5). Les issues sont rangées par **vagues** : les issues d'une même vague
+peuvent avancer en parallèle. #1 et #2 sont terminées.
 
-### Sprint 1 — Fondations
+### 3.1 Tableau complet
 
-| Ordre | Issue | Tâche | Responsable | Attend |
-|---|---|---|---|---|
-| 1 | #4 | Entités Personne, Etudiant, Enseignant | Ibrahim | — |
-| 2 | #5 | Entités Entreprise, Stage | Ibrahim | — |
-| 3 | #6 | Entités Reunion, Observation, EtapeStage, Livrable | Ibrahim | #5 |
-| 4 | **#7** | Repositories — **chemin critique** | Ibrahim | #4, #5, #6 |
-| 1 | #8 | Layout, page d'accueil, choix du profil | Mohamed | — |
-| 2 | #14–#16 | Préparer les contrôleurs et les vues (PR au sprint 2) | Mohamed | — |
-| 1 | #3 | UML : paquetages et classes | Tasnime + Amina | — |
-| 2 | #9 | Gestion globale des erreurs | Amina (pilote) | — |
-| 2 | #10 | Base CSR (`api.js`) | Tasnime (pilote) | — |
+| Vague | Issue | Tâche | Responsable | Dépend de | Débloque |
+|---|---|---|---|---|---|
+| **0** | #4 | Entités Personne, Etudiant, Enseignant | Ibrahim | — | #7 |
+| **0** | #5 | Entités Entreprise, Stage | Ibrahim | — | #6, #7 |
+| **0** | #8 | Layout SSR, accueil, choix du profil | Mohamed | — | #14–#19, #24 |
+| **0** | #3 | UML paquetages + classes | Tasnime + Amina | — | rapport |
+| **0** | #9 | Gestion globale des erreurs | Amina (pilote) | — | #32 |
+| **0** | #10 | Base CSR (`api.js`) | Tasnime (pilote) | — | #22, #31 |
+| **0** | #35 | Docker + docker-compose (pas prioritaire) | Ibrahim | — | #37 |
+| 1 | #6 | Entités Reunion, Observation, EtapeStage, Livrable | Ibrahim | #5 | #7 |
+| 2 | **#7** | Repositories — **chemin critique** | Ibrahim | #4, #5, #6 | #11–#13, #23, #29, #33, #34 |
+| 3 | **#11** | Services Etudiant, Enseignant | Ibrahim | #7 | #14, #15, #20, #24 |
+| 3 | #12 | Service Entreprise | Ibrahim | #7 | #16, #21 |
+| 3 | #13 | Service Stage (affectation, statistiques) | Ibrahim | #7 | #17, #18, #19, #21 |
+| 3 | #23 | Services Reunion, Observation, EtapeStage | Ibrahim | #7 | #25–#28, #30 |
+| 3 | #29 | Services Livrable, avancement | Ibrahim | #7 | #30 |
+| 3 | #33 | Données de démonstration | Ibrahim | #7 | tests manuels de tous |
+| 3 | #34 | Tests de persistance | Ibrahim | #7 (+ services testés) | #38 |
+| 4 | #14 | SSR Admin : étudiants | Mohamed | #8, #11 | #17 |
+| 4 | #15 | SSR Admin : enseignants | Mohamed | #8, #11 | — |
+| 4 | #16 | SSR Admin : entreprises | Mohamed | #8, #12 | — |
+| 4 | #18 | SSR Admin : stages | Mohamed | #8, #13 | — |
+| 4 | #19 | SSR Admin : statistiques | Mohamed | #8, #13 | — |
+| 4 | #24 | SSR Enseignant : mes étudiants | Mohamed | #8, #11 | #25, #26, #27 |
+| 4 | #20 | REST Admin : étudiants, enseignants, affectation | Tasnime + Amina | #11 | #36 |
+| 4 | #21 | REST Admin : entreprises, stages, statistiques | Tasnime + Amina | #12, #13 | #22, #36 |
+| 4 | #28 | REST Enseignant | Tasnime + Amina | #23 | #36 |
+| 4 | #30 | REST Étudiant | Tasnime + Amina | #23, #29 | #31, #36 |
+| 5 | #17 | SSR Admin : affecter un encadrant | Mohamed | #13, #14 | — |
+| 5 | #25 | SSR Enseignant : réunions | Mohamed | #23, #24 | — |
+| 5 | #26 | SSR Enseignant : observations | Mohamed | #23, #24 | — |
+| 5 | #27 | SSR Enseignant : valider les étapes | Mohamed | #23, #24 | — |
+| 5 | #22 | CSR Admin : tableau de bord statistique | Tasnime + Amina | #10, #21 | — |
+| 5 | #31 | CSR Étudiant : mon stage, observations | Tasnime + Amina | #10, #30 | #32 |
+| 5 | #36 | Documentation des endpoints REST | Tasnime + Amina | #20, #21, #28, #30 | #39 |
+| 5 | #37 | UML : déploiement et séquences SSR / CSR | Tasnime + Amina | #35 | #39 |
+| 6 | #32 | CSR Étudiant : avancement, livrables | Tasnime + Amina | #31, #9 | — |
+| 7 | #38 | Intégration finale, release v1.0 | Mohamed | toutes les issues ci-dessus | #39 |
+| 8 | #39 | Rapport + vidéo | Tous | #38 (rédaction au fil du projet) | — |
 
-### Sprint 2 — Administrateur
+### 3.2 Ordre de travail par membre
 
-| Ordre | Issue | Tâche | Responsable | Attend |
-|---|---|---|---|---|
-| 1 | **#11** | Services Etudiant, Enseignant — **débloque le plus de monde** | Ibrahim | #7 |
-| 2 | #12 | Service Entreprise | Ibrahim | #7 |
-| 3 | #13 | Service Stage et statistiques | Ibrahim | #7 |
-| 4 | #33 | Données de démonstration | Ibrahim | #7 |
-| 1 | #14, #15 | SSR : étudiants, enseignants | Mohamed | #8, #11 |
-| 2 | #16 | SSR : entreprises | Mohamed | #12 |
-| 3 | #17 | SSR : affecter un encadrant | Mohamed | #13, #14 |
-| 4 | #18, #19 | SSR : stages, statistiques | Mohamed | #13 |
-| 1 | #20 | REST : étudiants, enseignants | Tasnime + Amina | #11 |
-| 2 | #21 | REST : entreprises, stages, statistiques | Tasnime + Amina | #12, #13 |
-| 3 | #22 | CSR : tableau de bord statistique | Tasnime + Amina | #10, #21 |
+| Membre | Ordre | En attendant une dépendance |
+|---|---|---|
+| **Ibrahim** | #4 et #5 → #6 → **#7** → #11 → #12 → #13 → #33 → #23 → #29 → #34 ; #35 quand il attend une relecture | Toute l'équipe attend #7 : petites PR, relues **le jour même** |
+| **Mohamed** | #8 → #14, #15 → #16 → #18, #19 → #17 → #24 → #25, #26, #27 → #38 | Préparer contrôleurs et vues de #14–#16 avec les interfaces `IXxxService`, sans PR avant le merge des services |
+| **Tasnime + Amina** | #3, #9, #10 en parallèle → #20 → #21 → #22 → #28 → #30 → #31 → #32 → #36 → #37 | Préparer les DTO de #20 et #21, et les pages HTML statiques de #22 et #31 |
 
-### Sprint 3 — Enseignant et Étudiant
+### 3.3 Chemin critique
 
-| Ordre | Issue | Tâche | Responsable | Attend |
-|---|---|---|---|---|
-| 1 | #23 | Services Reunion, Observation, EtapeStage | Ibrahim | #7 |
-| 2 | #29 | Services Livrable, avancement | Ibrahim | #7 |
-| 3 | #35 | Docker + docker-compose | Ibrahim | — |
-| 1 | #24 | SSR : mes étudiants | Mohamed | #11 |
-| 2 | #25, #26, #27 | SSR : réunions, observations, validation des étapes | Mohamed | #23, #24 |
-| 1 | #28 | REST : espace enseignant | Tasnime + Amina | #23 |
-| 2 | #30 | REST : espace étudiant | Tasnime + Amina | #23, #29 |
-| 3 | #31 → #32 | CSR : mon stage, avancement, livrables | Tasnime + Amina | #30 |
+#5 → #6 → #7 → #23 / #29 → #30 → #31 → #32 → #38 → #39
 
-### Sprint 4 — Finalisation
-
-| Ordre | Issue | Tâche | Responsable | Attend |
-|---|---|---|---|---|
-| 1 | #34 | Tests de persistance | Ibrahim | #7 |
-| 1 | #36 | Documentation des endpoints REST | Tasnime + Amina | #30 |
-| 2 | #37 | UML : déploiement et séquences SSR / CSR | Tasnime + Amina | #35 |
-| 1 | #38 | Intégration finale, release v1.0 | Mohamed | toutes |
-| 2 | #39 | Rapport + vidéo | Tous | #38 |
+Tout retard sur une de ces issues retarde la livraison : elles passent en priorité, en développement comme en relecture.
 
 ## 4. Rituels (courts, adaptés à des étudiants)
 
