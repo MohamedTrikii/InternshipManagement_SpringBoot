@@ -14,6 +14,10 @@ public interface EtudiantRepository extends JpaRepository<Etudiant, Long>
 
 	List<Etudiant> findByEncadrant_Id(Long idEnseignant);
 
+	Page<Etudiant> findByNomLike(String nom, Pageable pageable);
+
+	Page<Etudiant> findByNiveau(String niveau, Pageable pageable);
+
 	List<Etudiant> findByEncadrantIsNull();
 
 	long countByEncadrantIsNull();

@@ -9,4 +9,10 @@ import spring.stages.model.Enseignant;
 public interface EnseignantRepository extends JpaRepository<Enseignant, Long>
 {
 	Page<Enseignant> findByNomContainingIgnoreCase(String nom, Pageable pageable);
+
+	Page<Enseignant> findByNomLike(String nom, Pageable pageable);
+
+	Page<Enseignant> findByDepartement(String departement, Pageable pageable);
+
+	long countByDepartement(String departement);
 }
