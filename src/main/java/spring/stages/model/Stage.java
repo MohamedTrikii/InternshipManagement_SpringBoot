@@ -18,6 +18,10 @@ import jakarta.persistence.TemporalType;
 @Entity
 public class Stage
 {
+	public static final String EN_ATTENTE = "EN_ATTENTE";
+	public static final String EN_COURS = "EN_COURS";
+	public static final String TERMINE = "TERMINE";
+
 	@Id
 	@GeneratedValue
 	private Long id;

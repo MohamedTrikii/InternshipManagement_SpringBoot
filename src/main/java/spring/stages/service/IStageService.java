@@ -10,9 +10,9 @@ import spring.stages.model.Stage;
 public interface IStageService
 {
 	// valeurs possibles du statut d'un stage
-	final String EN_ATTENTE = "EN_ATTENTE";
-	final String EN_COURS = "EN_COURS";
-	final String TERMINE = "TERMINE";
+	final String EN_ATTENTE = Stage.EN_ATTENTE;
+	final String EN_COURS = Stage.EN_COURS;
+	final String TERMINE = Stage.TERMINE;
 
 	Stage ajouterStage(Stage s);
 	Stage modifierStage(Stage s);
