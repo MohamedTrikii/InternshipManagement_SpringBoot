@@ -5,3 +5,8 @@
 .spacer {
 	margin-top: 40px;
 }
+
+/* laisser la place au pied de page fixé en bas de l'écran */
+body {
+	padding-bottom: 70px;
+}
