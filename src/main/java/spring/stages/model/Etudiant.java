@@ -4,10 +4,14 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Etudiant extends Personne
 {
+	@NotNull
+	@Size(min=3, max=20)
 	@Column(length = 20)
 	private String matricule;
 

@@ -4,6 +4,8 @@ import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 // pour déclarer une classe mère (non entité) : attributs communs aux étudiants et aux enseignants
 @MappedSuperclass
@@ -13,9 +15,13 @@ public class Personne
 	@GeneratedValue
 	protected Long id;
 
+	@NotNull // interdire une valeur null
+	@Size(min=2, max=50) // spécifier la taille acceptée
 	@Column(length = 50)
 	protected String nom;
 
+	@NotNull
+	@Size(min=2, max=50)
 	@Column(length = 50)
 	protected String prenom;
 
