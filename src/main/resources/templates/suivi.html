@@ -114,15 +114,20 @@
 		<div class="panel panel-default">
 			<div class ="panel-heading">Observations et recommandations</div>
 			<div class= "panel-body">
+				<a class="btn btn-primary" th:href="@{/enseignant/observation/form(idStage=${stage.id})}">Nouvelle observation</a>
 				<table class ="table table-striped" th:if="${!observations.isEmpty()}">
 					<thead>
-						<tr><th>Date</th><th>Observation</th><th>Recommandation</th></tr>
+						<tr><th>Date</th><th>Observation</th><th>Recommandation</th><th>Action</th></tr>
 					</thead>
 					<tbody>
 						<tr th:each="o:${observations}">
 							<td th:text="${o.dateObservation}"></td>
 							<td th:text="${o.contenu}"></td>
 							<td th:text="${o.recommandation}"></td>
+							<td>
+								<a onclick ="return confirm('Confirmez vous la suppression de cette observation?')"
+									th:href="@{/enseignant/observation/delete(id=${o.id})}" >Supprimer</a>
+							</td>
 						</tr>
 					</tbody>
 				</table>
