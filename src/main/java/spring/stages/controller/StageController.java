@@ -140,6 +140,21 @@ public class StageController
 		return "redirect:index?page="+page+"&motCle="+motCle+"&statut="+statut;
 	}
 
+	// afficher les statistiques des stages
+	@RequestMapping (value="/statistiques", method=RequestMethod.GET)
+	public String statistiques (Model model)
+	{
+		// nombre de stages par statut et par entreprise
+		model.addAttribute("stagesParStatut", stageService.compterStagesParStatut());
+		model.addAttribute("stagesParEntreprise", stageService.compterStagesParEntreprise());
+		// nombre total de stages
+		model.addAttribute("nbreStages", stageService.listerStages().size());
+		// étudiants qui n'ont pas encore d'encadrant
+		model.addAttribute("nbreSansEncadrant", stageService.compterEtudiantsSansEncadrant());
+		model.addAttribute("etudiantsSansEncadrant", etudiantService.listerEtudiantsSansEncadrant());
+		return "statistiques";
+	}
+
 	// placer dans le "Model" les listes des composants "select" du formulaire
 	private void placerListes (Model model, Stage stage)
 	{
