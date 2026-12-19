@@ -32,7 +32,7 @@ public class ReunionController
 	{
 		Stage s = stageService.getStage(idStage);
 		// seul l'encadrant de l'étudiant peut ajouter une réunion
-		if (!estEncadrant(session, s))
+		if (!VerificationAcces.estEncadrant(session, s))
 			return "redirect:/enseignant/etudiants";
 		// placer un objet de type "Reunion" (rattaché au stage) dans le modèle
 		Reunion r = new Reunion();
@@ -46,7 +46,7 @@ public class ReunionController
 	@RequestMapping (value="/save", method=RequestMethod.POST)
 	public String save (Model model, HttpSession session, @Valid Reunion reunion, BindingResult bindingResult)
 	{
-		if (!estEncadrant(session, reunion.getStage()))
+		if (!VerificationAcces.estEncadrant(session, reunion.getStage()))
 			return "redirect:/enseignant/etudiants";
 		if (bindingResult.hasErrors())
 			// en cas d'erreurs de validation
@@ -63,7 +63,7 @@ public class ReunionController
 	{
 		// récupérer la réunion ayant l'id spécifié
 		Reunion r = reunionService.getReunion(id);
-		if (r == null || !estEncadrant(session, r.getStage()))
+		if (r == null || !VerificationAcces.estEncadrant(session, r.getStage()))
 			return "redirect:/enseignant/etudiants";
 		// placer la réunion trouvée dans le modèle
 		model.addAttribute("reunion", r);
@@ -75,7 +75,10 @@ public class ReunionController
 	@RequestMapping (value="/update", method=RequestMethod.POST)
 	public String update (Model model, HttpSession session, @Valid Reunion reunion, BindingResult bindingResult)
 	{
-		if (!estEncadrant(session, reunion.getStage()))
+		// vérifier aussi la réunion enregistrée dans la BD (l'id reçu du formulaire peut être modifié)
+		Reunion r = reunion.getId() == null ? null : reunionService.getReunion(reunion.getId());
+		if (r == null || !VerificationAcces.estEncadrant(session, r.getStage())
+				|| !VerificationAcces.estEncadrant(session, reunion.getStage()))
 			return "redirect:/enseignant/etudiants";
 		if (bindingResult.hasErrors())
 			// en cas d'erreurs de validation
@@ -91,19 +94,10 @@ public class ReunionController
 	public String delete (HttpSession session, Long id)
 	{
 		Reunion r = reunionService.getReunion(id);
-		if (r == null || !estEncadrant(session, r.getStage()))
+		if (r == null || !VerificationAcces.estEncadrant(session, r.getStage()))
 			return "redirect:/enseignant/etudiants";
 		Long idEtudiant = r.getStage().getEtudiant().getId();
 		reunionService.supprimerReunion(id);
 		return "redirect:/enseignant/suivi?id="+idEtudiant;
-	}
-
-	// vérifier que l'enseignant connecté est l'encadrant de l'étudiant du stage
-	private boolean estEncadrant (HttpSession session, Stage s)
-	{
-		if (!"ENSEIGNANT".equals(session.getAttribute("profil")) || s == null
-				|| s.getEtudiant() == null || s.getEtudiant().getEncadrant() == null)
-			return false;
-		return s.getEtudiant().getEncadrant().getId().equals(session.getAttribute("idUtilisateur"));
 	}
 }

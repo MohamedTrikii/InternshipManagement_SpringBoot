@@ -34,7 +34,7 @@ public class ObservationController
 	{
 		Stage s = stageService.getStage(idStage);
 		// seul l'encadrant de l'étudiant peut ajouter une observation
-		if (!estEncadrant(session, s))
+		if (!VerificationAcces.estEncadrant(session, s))
 			return "redirect:/enseignant/etudiants";
 		// placer un objet de type "Observation" (rattaché au stage, daté du jour) dans le modèle
 		Observation o = new Observation();
@@ -49,7 +49,7 @@ public class ObservationController
 	@RequestMapping (value="/save", method=RequestMethod.POST)
 	public String save (Model model, HttpSession session, @Valid Observation observation, BindingResult bindingResult)
 	{
-		if (!estEncadrant(session, observation.getStage()))
+		if (!VerificationAcces.estEncadrant(session, observation.getStage()))
 			return "redirect:/enseignant/etudiants";
 		if (bindingResult.hasErrors())
 			// en cas d'erreurs de validation
@@ -65,19 +65,10 @@ public class ObservationController
 	public String delete (HttpSession session, Long id)
 	{
 		Observation o = observationService.getObservation(id);
-		if (o == null || !estEncadrant(session, o.getStage()))
+		if (o == null || !VerificationAcces.estEncadrant(session, o.getStage()))
 			return "redirect:/enseignant/etudiants";
 		Long idEtudiant = o.getStage().getEtudiant().getId();
 		observationService.supprimerObservation(id);
 		return "redirect:/enseignant/suivi?id="+idEtudiant;
-	}
-
-	// vérifier que l'enseignant connecté est l'encadrant de l'étudiant du stage
-	private boolean estEncadrant (HttpSession session, Stage s)
-	{
-		if (!"ENSEIGNANT".equals(session.getAttribute("profil")) || s == null
-				|| s.getEtudiant() == null || s.getEtudiant().getEncadrant() == null)
-			return false;
-		return s.getEtudiant().getEncadrant().getId().equals(session.getAttribute("idUtilisateur"));
 	}
 }
