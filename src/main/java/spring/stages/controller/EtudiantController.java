@@ -1,0 +1,114 @@
+package spring.stages.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import jakarta.validation.Valid;
+import spring.stages.model.Etudiant;
+import spring.stages.service.IEtudiantService;
+
+@Controller // pour déclarer un contrôleur
+@RequestMapping (value = "/admin/etudiant") // nom logique dans l'URL pour accéder au contrôleur
+public class EtudiantController
+{
+	@Autowired // pour l'injection de dépendances
+	private IEtudiantService etudiantService;
+
+	// nom logique pour accéder à l'action "index" ou méthode "index"
+	@RequestMapping (value = "/index")
+	public String index (Model model,
+			// paramètre pour le numéro de la page (0 par défaut)
+			@RequestParam (name="page" , defaultValue ="0") int p,
+			// paramètre "motCle"
+			@RequestParam (name="motCle", defaultValue="") String mc)
+	{
+		// récupérer la page numero "p" (de taille 6) des étudiants dont le nom contient le mot clé
+		Page <Etudiant> pg = etudiantService.chercherEtudiants(mc, p, 6);
+		// nombre total des pages
+		int nbrePages = pg.getTotalPages();
+		// créer un tableau d'entier qui contient les numéros des pages
+		int [] pages = new int[nbrePages];
+		for (int i = 0 ; i < nbrePages; i++)
+		{
+			pages[i] = i;
+		}
+		// placer le tableau dans le "Model"
+		model.addAttribute("pages", pages);
+		// placer la page des étudiants dans le "Model" comme un attribut
+		model.addAttribute("pageEtudiants", pg);
+		// retourner le numéro de la page courante
+		model.addAttribute("pageCourante", p);
+		// retourner la valeur du mot clé
+		model.addAttribute("motCle", mc);
+		// retourner le nom de la vue WEB à afficher
+		return "etudiants";
+	}
+
+	// afficher le formulaire de saisie d'un nouvel étudiant
+	@RequestMapping (value="/form", method=RequestMethod.GET)
+	public String formEtudiant (Model model)
+	{
+		// placer un objet de type "Etudiant" dans le modèle
+		model.addAttribute("etudiant", new Etudiant());
+		// retourner le nom de la vue WEB à afficher (le formulaire)
+		return "formEtudiant";
+	}
+
+	// enregistrer le nouvel étudiant
+	@RequestMapping (value="/save", method=RequestMethod.POST)
+	public String save (Model model, @Valid Etudiant etudiant, BindingResult bindingResult)
+	{
+		if (bindingResult.hasErrors())
+			// en cas d'erreurs de validation
+			return "formEtudiant";
+		// sinon : enregistrer l'étudiant dans la BD
+		etudiantService.ajouterEtudiant(etudiant);
+		// afficher une page pour confirmer l'enregistrement
+		return "confirmationEtudiant";
+	}
+
+	// afficher le formulaire de modification d'un étudiant
+	@RequestMapping (value="/edit", method=RequestMethod.GET)
+	public String edit (Model model, @RequestParam (name="id") Long id)
+	{
+		// récupérer l'étudiant ayant l'id spécifié
+		Etudiant e = etudiantService.getEtudiant(id);
+		if (e == null)
+			return "redirect:index";
+		// placer l'étudiant trouvé dans le modèle
+		model.addAttribute("etudiant", e);
+		// rediriger l'affichage vers la vue "editEtudiant"
+		return "editEtudiant";
+	}
+
+	// enregistrer les modifications d'un étudiant
+	@RequestMapping (value="/update", method=RequestMethod.POST)
+	public String update (Model model, @Valid Etudiant etudiant, BindingResult bindingResult)
+	{
+		if (bindingResult.hasErrors())
+			// en cas d'erreurs de validation
+			return "editEtudiant";
+		// enregistrer les modifications dans la BD
+		etudiantService.modifierEtudiant(etudiant);
+		// afficher une page pour confirmer l'enregistrement
+		return "confirmationEtudiant";
+	}
+
+	// supprimer un étudiant puis revenir à la même page de la liste
+	@RequestMapping (value="/delete", method=RequestMethod.GET)
+	public String delete (Long id, int page, String motCle)
+	{
+		Etudiant e = etudiantService.getEtudiant(id);
+		// un étudiant qui a un stage ne peut pas être supprimé (clé étrangère dans la table "stage")
+		if (e != null && e.getStage() != null)
+			return "redirect:index?page="+page+"&motCle="+motCle+"&erreur=stage";
+		etudiantService.supprimerEtudiant(id);
+		return "redirect:index?page="+page+"&motCle="+motCle;
+	}
+}
