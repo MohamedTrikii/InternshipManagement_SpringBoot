@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Entreprise
@@ -16,6 +18,8 @@ public class Entreprise
 	@GeneratedValue
 	private Long id;
 
+	@NotNull // interdire une valeur null
+	@Size(min=2, max=50) // spécifier la taille acceptée
 	@Column(length = 50)
 	private String nom;
 
