@@ -37,7 +37,7 @@
 <table class ="table table-striped">
 	<thead>
 		<tr>
-			<th>ID</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Niveau</th><th>Email</th><th>Téléphone</th><th>Action</th>
+			<th>ID</th><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Niveau</th><th>Email</th><th>Téléphone</th><th>Encadrant</th><th>Action</th>
 		</tr>
 	</thead>
 	<tbody>
@@ -50,6 +50,12 @@
 			<td th:text="${e.email}" ></td>
 			<td th:text="${e.telephone}" ></td>
 			<td>
+				<span th:if="${e.encadrant != null}" th:text="${e.encadrant.prenom + ' ' + e.encadrant.nom}"></span>
+				<span th:if="${e.encadrant == null}" class="red">Non affecté</span>
+			</td>
+			<td>
+				<a th:href="@{affectation(id=${e.id})}" >Affecter</a>
+				&nbsp;
 				<a th:href="@{edit(id=${e.id})}" >Editer</a>
 				&nbsp;
 				<a onclick ="return confirm('Confirmez vous la suppression de cet étudiant?')"

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.validation.Valid;
 import spring.stages.model.Etudiant;
+import spring.stages.service.IEnseignantService;
 import spring.stages.service.IEtudiantService;
 
 @Controller // pour déclarer un contrôleur
@@ -19,6 +20,9 @@ public class EtudiantController
 {
 	@Autowired // pour l'injection de dépendances
 	private IEtudiantService etudiantService;
+
+	@Autowired
+	private IEnseignantService enseignantService;
 
 	// nom logique pour accéder à l'action "index" ou méthode "index"
 	@RequestMapping (value = "/index")
@@ -98,6 +102,30 @@ public class EtudiantController
 		etudiantService.modifierEtudiant(etudiant);
 		// afficher une page pour confirmer l'enregistrement
 		return "confirmationEtudiant";
+	}
+
+	// afficher le formulaire d'affectation d'un enseignant encadrant à un étudiant
+	@RequestMapping (value="/affectation", method=RequestMethod.GET)
+	public String affectation (Model model, @RequestParam (name="id") Long id)
+	{
+		// récupérer l'étudiant ayant l'id spécifié
+		Etudiant e = etudiantService.getEtudiant(id);
+		if (e == null)
+			return "redirect:index";
+		model.addAttribute("etudiant", e);
+		// placer la liste des enseignants dans le "Model" (pour le composant "select")
+		model.addAttribute("enseignants", enseignantService.listerEnseignants());
+		return "affectation";
+	}
+
+	// enregistrer l'affectation (ou le changement) de l'encadrant
+	@RequestMapping (value="/affecter", method=RequestMethod.POST)
+	public String affecter (Model model, Etudiant etudiant)
+	{
+		// l'objet reçu du formulaire contient l'id de l'étudiant et l'enseignant choisi dans le "select"
+		etudiantService.affecterEncadrant(etudiant.getId(), etudiant.getEncadrant().getId());
+		// rediriger vers la vue "etudiants.html"
+		return "redirect:index";
 	}
 
 	// supprimer un étudiant puis revenir à la même page de la liste
