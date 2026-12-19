@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche Stage</title>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/bootstrap.min.css"
+	th:href="@{/css/bootstrap.min.css}"
+	/>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/mon_style.css"
+	th:href="@{/css/mon_style.css}"
+	/>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="col-md-6 col-sm-6 col-xs-12 spacer col-md-offset-3" >
+	<div class="panel panel-default">
+		<div class ="panel-heading">Modification d'un stage</div>
+		<div class= "panel-body">
+			<form th:action="@{update}" method="post" th:object ="${stage}">
+				<div class="form-group">
+					<label class="control-label">ID</label>
+					<input class="form-control" type="text" th:field="*{id}" readonly/>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Statut</label>
+					<select class="form-control" th:field="*{statut}">
+						<option value="EN_ATTENTE">En attente</option>
+						<option value="EN_COURS">En cours</option>
+						<option value="TERMINE">Terminé</option>
+					</select>
+					<span class ="red" th:errors ="*{statut}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Sujet</label>
+					<input class="form-control" type="text" th:field="*{sujet}"/>
+					<span class ="red" th:errors ="*{sujet}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Description</label>
+					<textarea class="form-control" rows="3" th:field="*{description}"></textarea>
+					<span class ="red" th:errors ="*{description}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Étudiant</label>
+					<select class="form-control" th:field="*{etudiant}">
+						<option th:each="e:${etudiants}" th:value="${e.id}"
+							th:text="${e.matricule + ' - ' + e.prenom + ' ' + e.nom}" />
+					</select>
+					<span class ="red" th:errors ="*{etudiant}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Entreprise d'accueil</label>
+					<select class="form-control" th:field="*{entreprise}">
+						<option th:each="en:${entreprises}" th:value="${en.id}" th:text="${en.nom}" />
+					</select>
+					<span class ="red" th:errors ="*{entreprise}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Date début</label>
+					<input class="form-control" type="date" th:field="*{dateDebut}"/>
+					<span class ="red" th:errors ="*{dateDebut}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Date fin</label>
+					<input class="form-control" type="date" th:field="*{dateFin}"/>
+					<span class ="red" th:errors ="*{dateFin}"></span>
+				</div>
+				<div>
+					<button class="btn btn-primary" type="submit">Enregistrer</button>
+					<a class="btn btn-default" th:href="@{index}">Annuler</a>
+				</div>
+			</form>
+		</div>
+		<div class="panel-footer">----Gestion des stages----</div>
+	</div>
+</div>
+</div>
+</body>
+</html>
