@@ -87,15 +87,22 @@
 		<div class="panel panel-default">
 			<div class ="panel-heading">Réunions de suivi</div>
 			<div class= "panel-body">
+				<a class="btn btn-primary" th:href="@{/enseignant/reunion/form(idStage=${stage.id})}">Nouvelle réunion</a>
 				<table class ="table table-striped" th:if="${!reunions.isEmpty()}">
 					<thead>
-						<tr><th>Date</th><th>Sujet</th><th>Compte rendu</th></tr>
+						<tr><th>Date</th><th>Sujet</th><th>Compte rendu</th><th>Action</th></tr>
 					</thead>
 					<tbody>
 						<tr th:each="r:${reunions}">
 							<td th:text="${r.dateReunion}"></td>
 							<td th:text="${r.sujet}"></td>
 							<td th:text="${r.compteRendu}"></td>
+							<td>
+								<a th:href="@{/enseignant/reunion/edit(id=${r.id})}" >Editer</a>
+								&nbsp;
+								<a onclick ="return confirm('Confirmez vous la suppression de cette réunion?')"
+									th:href="@{/enseignant/reunion/delete(id=${r.id})}" >Supprimer</a>
+							</td>
 						</tr>
 					</tbody>
 				</table>
