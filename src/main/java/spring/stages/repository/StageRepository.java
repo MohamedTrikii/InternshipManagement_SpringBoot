@@ -37,10 +37,4 @@ public interface StageRepository extends JpaRepository<Stage, Long>
 	List<Stage> findByEntreprise_Id(Long entrepriseId);
 
 	long countByStatut(String statut);
-
-	@Query("SELECT s.statut, COUNT(s) FROM Stage s GROUP BY s.statut")
-	List<Object[]> compterStagesParStatut();
-
-	@Query("SELECT e.nom, COUNT(s) FROM Stage s LEFT JOIN s.entreprise e GROUP BY e.nom")
-	List<Object[]> compterStagesParEntreprise();
 }
