@@ -2,13 +2,16 @@ package spring.stages.service.impl;
 
 import java.util.List;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import spring.stages.model.Enseignant;
+import spring.stages.model.Etudiant;
 import spring.stages.repository.EnseignantRepository;
+import spring.stages.repository.EtudiantRepository;
 import spring.stages.service.IEnseignantService;
 
 @Service
@@ -16,6 +19,9 @@ public class EnseignantServiceImpl implements IEnseignantService
 {
 	@Autowired
 	private EnseignantRepository enseignantRepository;
+
+	@Autowired
+	private EtudiantRepository etudiantRepository;
 
 	@Override
 	public Enseignant ajouterEnseignant(Enseignant e) {
@@ -28,7 +34,13 @@ public class EnseignantServiceImpl implements IEnseignantService
 	}
 
 	@Override
+	@Transactional
 	public void supprimerEnseignant(Long id) {
+		// détacher les étudiants encadrés : ils n'auront plus d'encadrant
+		for (Etudiant e : etudiantRepository.findByEncadrant_Id(id)) {
+			e.setEncadrant(null);
+			etudiantRepository.save(e);
+		}
 		enseignantRepository.deleteById(id);
 	}
 
