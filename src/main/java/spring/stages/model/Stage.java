@@ -14,6 +14,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Stage
@@ -26,16 +28,21 @@ public class Stage
 	@GeneratedValue
 	private Long id;
 
+	@NotNull // interdire une valeur null
+	@Size(min=3, max=100) // spécifier la taille acceptée
 	@Column(length = 100)
 	private String sujet;
 
+	@Size(max=500)
 	@Column(length = 500)
 	private String description;
 
+	@NotNull
 	@Temporal(TemporalType.DATE)
 	@DateTimeFormat (pattern = "yyyy-MM-dd")
 	private java.util.Date dateDebut;
 
+	@NotNull
 	@Temporal(TemporalType.DATE)
 	@DateTimeFormat (pattern = "yyyy-MM-dd")
 	private java.util.Date dateFin;
@@ -45,10 +52,12 @@ public class Stage
 	private String statut;
 
 	// l'étudiant stagiaire (entité maître : clé étrangère "etudiant_id")
+	@NotNull
 	@OneToOne
 	private Etudiant etudiant;
 
 	// l'entreprise d'accueil (clé étrangère "entreprise_id")
+	@NotNull
 	@ManyToOne
 	private Entreprise entreprise;
 
