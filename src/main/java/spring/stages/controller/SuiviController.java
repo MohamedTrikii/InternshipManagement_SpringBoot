@@ -41,7 +41,7 @@ public class SuiviController
 	@RequestMapping (value="/etudiants", method=RequestMethod.GET)
 	public String etudiants (Model model, HttpSession session)
 	{
-		Long idEnseignant = getIdEnseignant(session);
+		Long idEnseignant = VerificationAcces.getIdEnseignant(session);
 		// profil enseignant non choisi : retour à la page d'accueil
 		if (idEnseignant == null)
 			return "redirect:/";
@@ -54,12 +54,11 @@ public class SuiviController
 	@RequestMapping (value="/suivi", method=RequestMethod.GET)
 	public String suivi (Model model, HttpSession session, @RequestParam (name="id") Long id)
 	{
-		Long idEnseignant = getIdEnseignant(session);
-		if (idEnseignant == null)
+		if (VerificationAcces.getIdEnseignant(session) == null)
 			return "redirect:/";
 		// récupérer l'étudiant : il doit être encadré par l'enseignant connecté
 		Etudiant e = etudiantService.getEtudiant(id);
-		if (e == null || e.getEncadrant() == null || !e.getEncadrant().getId().equals(idEnseignant))
+		if (!VerificationAcces.estEncadrant(session, e))
 			return "redirect:etudiants";
 		model.addAttribute("etudiant", e);
 		// récupérer le stage de l'étudiant (il peut ne pas encore en avoir)
@@ -73,13 +72,5 @@ public class SuiviController
 			model.addAttribute("observations", observationService.listerObservationsParStage(s.getId()));
 		}
 		return "suivi";
-	}
-
-	// retourner l'id de l'enseignant connecté (null si le profil choisi n'est pas "ENSEIGNANT")
-	private Long getIdEnseignant (HttpSession session)
-	{
-		if (!"ENSEIGNANT".equals(session.getAttribute("profil")))
-			return null;
-		return (Long) session.getAttribute("idUtilisateur");
 	}
 }

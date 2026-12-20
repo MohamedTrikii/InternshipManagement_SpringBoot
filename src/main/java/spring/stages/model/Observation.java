@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Observation
@@ -17,13 +19,17 @@ public class Observation
 	@GeneratedValue
 	private Long id;
 
+	@NotNull // interdire une valeur null
 	@Temporal(TemporalType.DATE)
 	@DateTimeFormat (pattern = "yyyy-MM-dd")
 	private java.util.Date dateObservation;
 
+	@NotNull
+	@Size(min=3, max=500) // spécifier la taille acceptée
 	@Column(length = 500)
 	private String contenu;
 
+	@Size(max=500)
 	@Column(length = 500)
 	private String recommandation;
 
