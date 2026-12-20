@@ -65,7 +65,7 @@
 			<div class= "panel-body">
 				<table class ="table table-striped" th:if="${!etapes.isEmpty()}">
 					<thead>
-						<tr><th>Étape</th><th>Description</th><th>Avancement</th><th>Déclarée le</th><th>Validée</th></tr>
+						<tr><th>Étape</th><th>Description</th><th>Avancement</th><th>Déclarée le</th><th>Validée</th><th>Validée le</th><th>Action</th></tr>
 					</thead>
 					<tbody>
 						<tr th:each="et:${etapes}">
@@ -75,6 +75,11 @@
 							<td th:text="${et.dateDeclaration}"></td>
 							<td>
 								<input type="radio" th:value="${et.validee}" th:checked="${et.validee}" disabled />
+							</td>
+							<td th:text="${et.dateValidation}"></td>
+							<td>
+								<a th:if="${!et.validee}" onclick ="return confirm('Confirmez vous la validation de cette étape?')"
+									th:href="@{validerEtape(id=${et.id})}" >Valider</a>
 							</td>
 						</tr>
 					</tbody>

@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpSession;
+import spring.stages.model.EtapeStage;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
 import spring.stages.service.IEtapeStageService;
@@ -72,5 +73,19 @@ public class SuiviController
 			model.addAttribute("observations", observationService.listerObservationsParStage(s.getId()));
 		}
 		return "suivi";
+	}
+
+	// valider une étape déclarée par l'étudiant puis revenir à la fiche de suivi
+	@RequestMapping (value="/validerEtape", method=RequestMethod.GET)
+	public String validerEtape (HttpSession session, @RequestParam (name="id") Long id)
+	{
+		if (VerificationAcces.getIdEnseignant(session) == null)
+			return "redirect:/";
+		// récupérer l'étape : l'étudiant du stage doit être encadré par l'enseignant connecté
+		EtapeStage et = etapeStageService.getEtape(id);
+		if (et == null || !VerificationAcces.estEncadrant(session, et.getStage()))
+			return "redirect:etudiants";
+		etapeStageService.validerEtape(id);
+		return "redirect:suivi?id="+et.getStage().getEtudiant().getId();
 	}
 }
