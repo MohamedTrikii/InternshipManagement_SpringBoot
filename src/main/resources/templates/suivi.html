@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche de suivi</title>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/bootstrap.min.css"
+	th:href="@{/css/bootstrap.min.css}"
+	/>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/mon_style.css"
+	th:href="@{/css/mon_style.css}"
+	/>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="container">
+	<h3>Fiche de suivi de <span th:text="${etudiant.prenom + ' ' + etudiant.nom}"></span></h3>
+	<a th:href="@{etudiants}">&laquo; Retour à mes étudiants</a>
+
+	<!-- l'étudiant et son stage -->
+	<div class="row">
+		<div class="col-md-6 col-sm-6 col-xs-12 spacer">
+			<div class="panel panel-default">
+				<div class ="panel-heading">Étudiant</div>
+				<div class= "panel-body">
+					<div><label>Matricule:</label> <span th:text="${etudiant.matricule}"></span></div>
+					<div><label>Niveau:</label> <span th:text="${etudiant.niveau}"></span></div>
+					<div><label>Email:</label> <span th:text="${etudiant.email}"></span></div>
+					<div><label>Téléphone:</label> <span th:text="${etudiant.telephone}"></span></div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-6 col-sm-6 col-xs-12 spacer">
+			<div class="panel panel-default">
+				<div class ="panel-heading">Stage</div>
+				<div class= "panel-body" th:if="${stage != null}">
+					<div><label>Sujet:</label> <span th:text="${stage.sujet}"></span></div>
+					<div><label>Entreprise:</label> <span th:text="${stage.entreprise.nom}"></span></div>
+					<div><label>Période:</label>
+						du <span th:text="${stage.dateDebut}"></span>
+						au <span th:text="${stage.dateFin}"></span>
+					</div>
+					<div><label>Statut:</label> <span th:text="${stage.statut}"></span></div>
+					<div th:if="${stage.description != null && !stage.description.isEmpty()}">
+						<label>Description:</label> <span th:text="${stage.description}"></span>
+					</div>
+				</div>
+				<div class= "panel-body" th:if="${stage == null}">
+					Aucun stage n'est encore enregistré pour cet étudiant.
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div th:if="${stage != null}">
+
+		<!-- étapes de progression déclarées par l'étudiant -->
+		<div class="panel panel-default">
+			<div class ="panel-heading">Étapes de progression</div>
+			<div class= "panel-body">
+				<table class ="table table-striped" th:if="${!etapes.isEmpty()}">
+					<thead>
+						<tr><th>Étape</th><th>Description</th><th>Avancement</th><th>Déclarée le</th><th>Validée</th></tr>
+					</thead>
+					<tbody>
+						<tr th:each="et:${etapes}">
+							<td th:text="${et.libelle}"></td>
+							<td th:text="${et.description}"></td>
+							<td th:text="${et.avancement + ' %'}"></td>
+							<td th:text="${et.dateDeclaration}"></td>
+							<td>
+								<input type="radio" th:value="${et.validee}" th:checked="${et.validee}" disabled />
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<p th:if="${etapes.isEmpty()}">L'étudiant n'a déclaré aucune étape.</p>
+			</div>
+		</div>
+
+		<!-- réunions de suivi -->
+		<div class="panel panel-default">
+			<div class ="panel-heading">Réunions de suivi</div>
+			<div class= "panel-body">
+				<table class ="table table-striped" th:if="${!reunions.isEmpty()}">
+					<thead>
+						<tr><th>Date</th><th>Sujet</th><th>Compte rendu</th></tr>
+					</thead>
+					<tbody>
+						<tr th:each="r:${reunions}">
+							<td th:text="${r.dateReunion}"></td>
+							<td th:text="${r.sujet}"></td>
+							<td th:text="${r.compteRendu}"></td>
+						</tr>
+					</tbody>
+				</table>
+				<p th:if="${reunions.isEmpty()}">Aucune réunion de suivi.</p>
+			</div>
+		</div>
+
+		<!-- observations et recommandations (ordre chronologique) -->
+		<div class="panel panel-default">
+			<div class ="panel-heading">Observations et recommandations</div>
+			<div class= "panel-body">
+				<table class ="table table-striped" th:if="${!observations.isEmpty()}">
+					<thead>
+						<tr><th>Date</th><th>Observation</th><th>Recommandation</th></tr>
+					</thead>
+					<tbody>
+						<tr th:each="o:${observations}">
+							<td th:text="${o.dateObservation}"></td>
+							<td th:text="${o.contenu}"></td>
+							<td th:text="${o.recommandation}"></td>
+						</tr>
+					</tbody>
+				</table>
+				<p th:if="${observations.isEmpty()}">Aucune observation.</p>
+			</div>
+		</div>
+
+	</div>
+</div>
+</div>
+</body>
+</html>
