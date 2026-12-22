@@ -18,13 +18,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import spring.stages.dto.EtapeStageDTO;
-import spring.stages.dto.EtapeStageMapper;
 import spring.stages.dto.LivrableDTO;
-import spring.stages.dto.LivrableMapper;
 import spring.stages.dto.ObservationDTO;
-import spring.stages.dto.ObservationMapper;
 import spring.stages.dto.StageDTO;
-import spring.stages.dto.StageMapper;
 import spring.stages.model.EtapeStage;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Livrable;
@@ -38,7 +34,7 @@ import spring.stages.service.IStageService;
 // Contrôleur REST de l'espace étudiant : consultation du stage, avancement, livrables et observations
 @Tag(name = "Espace Étudiant", description = "Consultation du stage, déclaration d'avancement, dépôt de livrables et lecture des observations (#30)")
 @RestController
-@RequestMapping(value = "/api/etudiant/{idEtudiant}")
+@RequestMapping(value = "/api/etudiants/{idEtudiant}")
 public class EspaceEtudiantRestController
 {
 	@Autowired // injection du service étudiant
@@ -69,7 +65,7 @@ public class EspaceEtudiantRestController
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(StageMapper.toDTO(stage));
+		return ResponseEntity.ok(StageDTO.fromEntity(stage));
 	}
 
 	// Consulter ses étapes d'avancement
@@ -85,7 +81,7 @@ public class EspaceEtudiantRestController
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(EtapeStageMapper.toDTOList(
+		return ResponseEntity.ok(EtapeStageDTO.fromEntityList(
 				etapeStageService.listerEtapesParStage(stage.getId())));
 	}
 
@@ -104,9 +100,9 @@ public class EspaceEtudiantRestController
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
 			return ResponseEntity.notFound().build();
-		EtapeStage etape = EtapeStageMapper.toEntity(dto, stage);
+		EtapeStage etape = EtapeStageDTO.toEntity(dto, stage);
 		EtapeStage enregistree = etapeStageService.declarerAvancement(etape);
-		return ResponseEntity.status(HttpStatus.CREATED).body(EtapeStageMapper.toDTO(enregistree));
+		return ResponseEntity.status(HttpStatus.CREATED).body(EtapeStageDTO.fromEntity(enregistree));
 	}
 
 	// Mettre à jour l'avancement d'une étape appartenant à son stage
@@ -132,9 +128,9 @@ public class EspaceEtudiantRestController
 		// un étudiant ne peut modifier que ses propres étapes
 		if (!appartientAuStage(existante.getStage(), stage))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-		EtapeStageMapper.copierChampsDeclaration(dto, existante);
+		EtapeStageDTO.copierChampsDeclaration(dto, existante);
 		EtapeStage modifiee = etapeStageService.declarerAvancement(existante);
-		return ResponseEntity.ok(EtapeStageMapper.toDTO(modifiee));
+		return ResponseEntity.ok(EtapeStageDTO.fromEntity(modifiee));
 	}
 
 	// Lister les livrables déposés pour son stage
@@ -150,7 +146,7 @@ public class EspaceEtudiantRestController
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(LivrableMapper.toDTOList(
+		return ResponseEntity.ok(LivrableDTO.fromEntityList(
 				livrableService.listerLivrablesParStage(stage.getId())));
 	}
 
@@ -169,9 +165,9 @@ public class EspaceEtudiantRestController
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
 			return ResponseEntity.notFound().build();
-		Livrable livrable = LivrableMapper.toEntity(dto, stage);
+		Livrable livrable = LivrableDTO.toEntity(dto, stage);
 		Livrable depose = livrableService.deposerLivrable(livrable);
-		return ResponseEntity.status(HttpStatus.CREATED).body(LivrableMapper.toDTO(depose));
+		return ResponseEntity.status(HttpStatus.CREATED).body(LivrableDTO.fromEntity(depose));
 	}
 
 	// Supprimer un livrable déposé sur son propre stage
@@ -212,7 +208,7 @@ public class EspaceEtudiantRestController
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(ObservationMapper.toDTOList(
+		return ResponseEntity.ok(ObservationDTO.fromEntityList(
 				observationService.listerObservationsParStage(stage.getId())));
 	}
 

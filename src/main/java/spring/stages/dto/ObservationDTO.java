@@ -1,12 +1,18 @@
 package spring.stages.dto;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import spring.stages.model.Observation;
+import spring.stages.model.Stage;
 
 // DTO représentant une observation ou recommandation sur un stage
 @Schema(description = "Représentation d'une observation et recommandation de l'encadrant")
@@ -84,5 +90,49 @@ public class ObservationDTO
 	public void setStageId(Long stageId)
 	{
 		this.stageId = stageId;
+	}
+
+	// ===== Conversions entité <-> DTO (mapping manuel, CONVENTIONS §8) =====
+
+	// Convertir une entité Observation en DTO
+	public static ObservationDTO fromEntity(Observation o)
+	{
+		if (o == null)
+			return null;
+		ObservationDTO dto = new ObservationDTO();
+		dto.setId(o.getId());
+		dto.setDateObservation(o.getDateObservation());
+		dto.setContenu(o.getContenu());
+		dto.setRecommandation(o.getRecommandation());
+		if (o.getStage() != null)
+			dto.setStageId(o.getStage().getId());
+		return dto;
+	}
+
+	// Convertir une liste d'entités Observation en liste de DTO
+	public static List<ObservationDTO> fromEntityList(List<Observation> observations)
+	{
+		List<ObservationDTO> liste = new ArrayList<ObservationDTO>();
+		if (observations != null)
+		{
+			for (Observation o : observations)
+			{
+				liste.add(fromEntity(o));
+			}
+		}
+		return liste;
+	}
+
+	// Convertir un ObservationDTO en entité Observation rattachée à un stage
+	public static Observation toEntity(ObservationDTO dto, Stage stage)
+	{
+		if (dto == null)
+			return null;
+		Observation o = new Observation();
+		o.setDateObservation(dto.getDateObservation() != null ? dto.getDateObservation() : new Date());
+		o.setContenu(dto.getContenu());
+		o.setRecommandation(dto.getRecommandation());
+		o.setStage(stage);
+		return o;
 	}
 }

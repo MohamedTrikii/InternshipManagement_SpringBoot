@@ -1,9 +1,15 @@
 package spring.stages.dto;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import spring.stages.model.Etudiant;
 
 // DTO représentant un étudiant pour l'API REST (sans exposer les entités JPA)
 @Schema(description = "Représentation d'un étudiant")
@@ -154,5 +160,66 @@ public class EtudiantDTO
 	public void setStageId(Long stageId)
 	{
 		this.stageId = stageId;
+	}
+
+	// ===== Conversions entité <-> DTO (mapping manuel, CONVENTIONS §8) =====
+
+	// Convertir une entité Etudiant en EtudiantDTO
+	public static EtudiantDTO fromEntity(Etudiant e)
+	{
+		if (e == null)
+			return null;
+		EtudiantDTO dto = new EtudiantDTO();
+		dto.setId(e.getId());
+		dto.setNom(e.getNom());
+		dto.setPrenom(e.getPrenom());
+		dto.setEmail(e.getEmail());
+		dto.setTelephone(e.getTelephone());
+		dto.setMatricule(e.getMatricule());
+		dto.setNiveau(e.getNiveau());
+		if (e.getEncadrant() != null)
+		{
+			dto.setEncadrantId(e.getEncadrant().getId());
+			dto.setEncadrantNom(e.getEncadrant().getPrenom() + " " + e.getEncadrant().getNom());
+		}
+		if (e.getStage() != null)
+		{
+			dto.setStageId(e.getStage().getId());
+		}
+		return dto;
+	}
+
+	// Convertir une liste d'entités Etudiant en liste de EtudiantDTO
+	public static List<EtudiantDTO> fromEntityList(List<Etudiant> etudiants)
+	{
+		List<EtudiantDTO> dtos = new ArrayList<EtudiantDTO>();
+		if (etudiants == null)
+			return dtos;
+		for (Etudiant e : etudiants)
+		{
+			dtos.add(fromEntity(e));
+		}
+		return dtos;
+	}
+
+	// Convertir un EtudiantDTO en nouvelle entité Etudiant
+	public static Etudiant toEntity(EtudiantDTO dto)
+	{
+		if (dto == null)
+			return null;
+		Etudiant e = new Etudiant();
+		copierChamps(dto, e);
+		return e;
+	}
+
+	// Copier les champs modifiables du DTO vers une entité existante
+	public static void copierChamps(EtudiantDTO dto, Etudiant e)
+	{
+		e.setNom(dto.getNom());
+		e.setPrenom(dto.getPrenom());
+		e.setEmail(dto.getEmail());
+		e.setTelephone(dto.getTelephone());
+		e.setMatricule(dto.getMatricule());
+		e.setNiveau(dto.getNiveau());
 	}
 }

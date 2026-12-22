@@ -73,21 +73,21 @@ class OpenApiDocumentationTest
 				.andExpect(jsonPath("$.info.title").value("API Gestion des Stages"))
 				// Tâche #20
 				.andExpect(jsonPath("$.paths", hasKey("/api/etudiants")))
-				.andExpect(jsonPath("$.paths", hasKey("/api/etudiants/{id}/encadrant")))
+				.andExpect(jsonPath("$.paths", hasKey("/api/etudiants/{id}/encadrant/{idEns}")))
 				.andExpect(jsonPath("$.paths", hasKey("/api/enseignants")))
 				// Tâche #21
 				.andExpect(jsonPath("$.paths", hasKey("/api/entreprises")))
 				.andExpect(jsonPath("$.paths", hasKey("/api/stages")))
 				.andExpect(jsonPath("$.paths", hasKey("/api/statistiques")))
 				// Tâche #28
-				.andExpect(jsonPath("$.paths", hasKey("/api/enseignant/{idEnseignant}/etudiants")))
-				.andExpect(jsonPath("$.paths", hasKey("/api/enseignant/{idEnseignant}/stages/{idStage}/reunions")))
-				.andExpect(jsonPath("$.paths", hasKey("/api/enseignant/{idEnseignant}/stages/{idStage}/observations")))
-				.andExpect(jsonPath("$.paths", hasKey("/api/enseignant/{idEnseignant}/etapes/{idEtape}/valider")))
+				.andExpect(jsonPath("$.paths", hasKey("/api/enseignants/{id}/etudiants")))
+				.andExpect(jsonPath("$.paths", hasKey("/api/reunions")))
+				.andExpect(jsonPath("$.paths", hasKey("/api/observations")))
+				.andExpect(jsonPath("$.paths", hasKey("/api/etapes/{idEtape}/validation")))
 				// Tâche #30
-				.andExpect(jsonPath("$.paths", hasKey("/api/etudiant/{idEtudiant}/stage")))
-				.andExpect(jsonPath("$.paths", hasKey("/api/etudiant/{idEtudiant}/etapes")))
-				.andExpect(jsonPath("$.paths", hasKey("/api/etudiant/{idEtudiant}/livrables")))
-				.andExpect(jsonPath("$.paths", hasKey("/api/etudiant/{idEtudiant}/observations")));
+				.andExpect(jsonPath("$.paths", hasKey("/api/etudiants/{idEtudiant}/stage")))
+				.andExpect(jsonPath("$.paths", hasKey("/api/etudiants/{idEtudiant}/etapes")))
+				.andExpect(jsonPath("$.paths", hasKey("/api/etudiants/{idEtudiant}/livrables")))
+				.andExpect(jsonPath("$.paths", hasKey("/api/etudiants/{idEtudiant}/observations")));
 	}
 }

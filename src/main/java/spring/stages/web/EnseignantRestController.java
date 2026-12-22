@@ -19,9 +19,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import spring.stages.dto.EnseignantDTO;
-import spring.stages.dto.EnseignantMapper;
 import spring.stages.dto.EtudiantDTO;
-import spring.stages.dto.EtudiantMapper;
 import spring.stages.model.Enseignant;
 import spring.stages.service.IEnseignantService;
 import spring.stages.service.IEtudiantService;
@@ -51,10 +49,10 @@ public class EnseignantRestController
 	{
 		if (mc != null && !mc.trim().isEmpty())
 		{
-			return EnseignantMapper.toDTOList(
+			return EnseignantDTO.fromEntityList(
 					enseignantService.chercherEnseignants(mc, page, taille).getContent());
 		}
-		return EnseignantMapper.toDTOList(enseignantService.listerEnseignants());
+		return EnseignantDTO.fromEntityList(enseignantService.listerEnseignants());
 	}
 
 	// Récupérer un enseignant par son identifiant
@@ -70,7 +68,7 @@ public class EnseignantRestController
 		Enseignant e = enseignantService.getEnseignant(id);
 		if (e == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(EnseignantMapper.toDTO(e));
+		return ResponseEntity.ok(EnseignantDTO.fromEntity(e));
 	}
 
 	// Lister les étudiants encadrés par un enseignant
@@ -86,7 +84,7 @@ public class EnseignantRestController
 		Enseignant e = enseignantService.getEnseignant(id);
 		if (e == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(EtudiantMapper.toDTOList(etudiantService.listerEtudiantsParEncadrant(id)));
+		return ResponseEntity.ok(EtudiantDTO.fromEntityList(etudiantService.listerEtudiantsParEncadrant(id)));
 	}
 
 	// Créer un nouvel enseignant
@@ -98,9 +96,9 @@ public class EnseignantRestController
 	@RequestMapping(value = "", method = RequestMethod.POST)
 	public ResponseEntity<EnseignantDTO> creer(@Valid @RequestBody EnseignantDTO dto)
 	{
-		Enseignant e = EnseignantMapper.toEntity(dto);
+		Enseignant e = EnseignantDTO.toEntity(dto);
 		Enseignant cree = enseignantService.ajouterEnseignant(e);
-		return ResponseEntity.status(HttpStatus.CREATED).body(EnseignantMapper.toDTO(cree));
+		return ResponseEntity.status(HttpStatus.CREATED).body(EnseignantDTO.fromEntity(cree));
 	}
 
 	// Modifier un enseignant existant
@@ -118,9 +116,9 @@ public class EnseignantRestController
 		Enseignant existant = enseignantService.getEnseignant(id);
 		if (existant == null)
 			return ResponseEntity.notFound().build();
-		EnseignantMapper.copierChamps(dto, existant);
+		EnseignantDTO.copierChamps(dto, existant);
 		Enseignant modifie = enseignantService.modifierEnseignant(existant);
-		return ResponseEntity.ok(EnseignantMapper.toDTO(modifie));
+		return ResponseEntity.ok(EnseignantDTO.fromEntity(modifie));
 	}
 
 	// Supprimer un enseignant

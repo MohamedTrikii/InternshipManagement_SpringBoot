@@ -19,9 +19,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
-import spring.stages.dto.AffectationEncadrantDTO;
 import spring.stages.dto.EtudiantDTO;
-import spring.stages.dto.EtudiantMapper;
 import spring.stages.model.Etudiant;
 import spring.stages.service.IEtudiantService;
 
@@ -47,10 +45,10 @@ public class EtudiantRestController
 	{
 		if (mc != null && !mc.trim().isEmpty())
 		{
-			return EtudiantMapper.toDTOList(
+			return EtudiantDTO.fromEntityList(
 					etudiantService.chercherEtudiants(mc, page, taille).getContent());
 		}
-		return EtudiantMapper.toDTOList(etudiantService.listerEtudiants());
+		return EtudiantDTO.fromEntityList(etudiantService.listerEtudiants());
 	}
 
 	// Lister les étudiants qui n'ont pas encore d'encadrant
@@ -61,7 +59,7 @@ public class EtudiantRestController
 	@RequestMapping(value = "/sans-encadrant", method = RequestMethod.GET)
 	public List<EtudiantDTO> listerSansEncadrant()
 	{
-		return EtudiantMapper.toDTOList(etudiantService.listerEtudiantsSansEncadrant());
+		return EtudiantDTO.fromEntityList(etudiantService.listerEtudiantsSansEncadrant());
 	}
 
 	// Récupérer un étudiant par son identifiant
@@ -77,7 +75,7 @@ public class EtudiantRestController
 		Etudiant e = etudiantService.getEtudiant(id);
 		if (e == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(EtudiantMapper.toDTO(e));
+		return ResponseEntity.ok(EtudiantDTO.fromEntity(e));
 	}
 
 	// Créer un nouvel étudiant
@@ -89,9 +87,9 @@ public class EtudiantRestController
 	@RequestMapping(value = "", method = RequestMethod.POST)
 	public ResponseEntity<EtudiantDTO> creer(@Valid @RequestBody EtudiantDTO dto)
 	{
-		Etudiant e = EtudiantMapper.toEntity(dto);
+		Etudiant e = EtudiantDTO.toEntity(dto);
 		Etudiant cree = etudiantService.ajouterEtudiant(e);
-		return ResponseEntity.status(HttpStatus.CREATED).body(EtudiantMapper.toDTO(cree));
+		return ResponseEntity.status(HttpStatus.CREATED).body(EtudiantDTO.fromEntity(cree));
 	}
 
 	// Modifier un étudiant existant
@@ -109,9 +107,9 @@ public class EtudiantRestController
 		Etudiant existant = etudiantService.getEtudiant(id);
 		if (existant == null)
 			return ResponseEntity.notFound().build();
-		EtudiantMapper.copierChamps(dto, existant);
+		EtudiantDTO.copierChamps(dto, existant);
 		Etudiant modifie = etudiantService.modifierEtudiant(existant);
-		return ResponseEntity.ok(EtudiantMapper.toDTO(modifie));
+		return ResponseEntity.ok(EtudiantDTO.fromEntity(modifie));
 	}
 
 	// Supprimer un étudiant (refusé s'il possède un stage)
@@ -139,18 +137,18 @@ public class EtudiantRestController
 	@Operation(summary = "Affecter un encadrant", description = "Associe un enseignant encadrant à un étudiant.")
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Encadrant affecté avec succès"),
-			@ApiResponse(responseCode = "400", description = "Données invalides"),
+			@ApiResponse(responseCode = "400", description = "Identifiant invalide"),
 			@ApiResponse(responseCode = "404", description = "Étudiant ou enseignant introuvable")
 	})
-	@RequestMapping(value = "/{id}/encadrant", method = RequestMethod.PUT)
+	@RequestMapping(value = "/{id}/encadrant/{idEns}", method = RequestMethod.PUT)
 	public ResponseEntity<EtudiantDTO> affecterEncadrant(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("id") Long id,
-			@Valid @RequestBody AffectationEncadrantDTO dto)
+			@Parameter(description = "Identifiant de l'enseignant encadrant", example = "2") @PathVariable("idEns") Long idEns)
 	{
 		try
 		{
-			Etudiant affecte = etudiantService.affecterEncadrant(id, dto.getEnseignantId());
-			return ResponseEntity.ok(EtudiantMapper.toDTO(affecte));
+			Etudiant affecte = etudiantService.affecterEncadrant(id, idEns);
+			return ResponseEntity.ok(EtudiantDTO.fromEntity(affecte));
 		}
 		catch (EntityNotFoundException ex)
 		{

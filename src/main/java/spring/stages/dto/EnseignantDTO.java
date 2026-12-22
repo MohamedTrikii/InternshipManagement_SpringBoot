@@ -1,9 +1,15 @@
 package spring.stages.dto;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import spring.stages.model.Enseignant;
 
 // DTO représentant un enseignant pour l'API REST (sans exposer les entités JPA)
 @Schema(description = "Représentation d'un enseignant encadrant")
@@ -126,5 +132,61 @@ public class EnseignantDTO
 	public void setNombreEtudiants(int nombreEtudiants)
 	{
 		this.nombreEtudiants = nombreEtudiants;
+	}
+
+	// ===== Conversions entité <-> DTO (mapping manuel, CONVENTIONS §8) =====
+
+	// Convertir une entité Enseignant en EnseignantDTO
+	public static EnseignantDTO fromEntity(Enseignant e)
+	{
+		if (e == null)
+			return null;
+		EnseignantDTO dto = new EnseignantDTO();
+		dto.setId(e.getId());
+		dto.setNom(e.getNom());
+		dto.setPrenom(e.getPrenom());
+		dto.setEmail(e.getEmail());
+		dto.setTelephone(e.getTelephone());
+		dto.setGrade(e.getGrade());
+		dto.setDepartement(e.getDepartement());
+		if (e.getEtudiants() != null)
+		{
+			dto.setNombreEtudiants(e.getEtudiants().size());
+		}
+		return dto;
+	}
+
+	// Convertir une liste d'entités Enseignant en liste de EnseignantDTO
+	public static List<EnseignantDTO> fromEntityList(List<Enseignant> enseignants)
+	{
+		List<EnseignantDTO> dtos = new ArrayList<EnseignantDTO>();
+		if (enseignants == null)
+			return dtos;
+		for (Enseignant e : enseignants)
+		{
+			dtos.add(fromEntity(e));
+		}
+		return dtos;
+	}
+
+	// Convertir un EnseignantDTO en nouvelle entité Enseignant
+	public static Enseignant toEntity(EnseignantDTO dto)
+	{
+		if (dto == null)
+			return null;
+		Enseignant e = new Enseignant();
+		copierChamps(dto, e);
+		return e;
+	}
+
+	// Copier les champs modifiables du DTO vers une entité existante
+	public static void copierChamps(EnseignantDTO dto, Enseignant e)
+	{
+		e.setNom(dto.getNom());
+		e.setPrenom(dto.getPrenom());
+		e.setEmail(dto.getEmail());
+		e.setTelephone(dto.getTelephone());
+		e.setGrade(dto.getGrade());
+		e.setDepartement(dto.getDepartement());
 	}
 }

@@ -97,17 +97,23 @@ class SuiviEnseignantRestControllerTest
 	}
 
 	@Test
-	void listerMesEtudiants_retourneEtudiantsAffectes() throws Exception
+	void ajouterReunion_sansStage_retourne400() throws Exception
 	{
-		Enseignant prof = creerEnseignant(2L, "Trabelsi");
-		Etudiant et = creerEtudiant(1L, "Ben Ali", prof);
-		when(enseignantService.getEnseignant(2L)).thenReturn(prof);
-		when(etudiantService.listerEtudiantsParEncadrant(2L)).thenReturn(List.of(et));
+		when(enseignantService.getEnseignant(2L)).thenReturn(creerEnseignant(2L, "Trabelsi"));
 
-		mockMvc.perform(get("/api/enseignant/2/etudiants"))
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$[0].id").value(1))
-				.andExpect(jsonPath("$[0].nom").value("Ben Ali"));
+		String body = """
+				{
+					"dateReunion": "2026-03-15",
+					"sujet": "Point d'avancement"
+				}
+				""";
+
+		mockMvc.perform(post("/api/reunions").param("idEnseignant", "2")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(body))
+				.andExpect(status().isBadRequest());
+
+		verify(reunionService, never()).ajouterReunion(any(Reunion.class));
 	}
 
 	@Test
@@ -120,7 +126,7 @@ class SuiviEnseignantRestControllerTest
 		when(enseignantService.getEnseignant(2L)).thenReturn(prof2);
 		when(etudiantService.getEtudiant(1L)).thenReturn(et);
 
-		mockMvc.perform(get("/api/enseignant/2/etudiants/1/stage"))
+		mockMvc.perform(get("/api/enseignants/2/etudiants/1/stage"))
 				.andExpect(status().isForbidden());
 	}
 
@@ -146,11 +152,12 @@ class SuiviEnseignantRestControllerTest
 				{
 					"dateReunion": "2026-03-15",
 					"sujet": "Point d'avancement",
-					"compteRendu": "RAS"
+					"compteRendu": "RAS",
+					"stageId": 10
 				}
 				""";
 
-		mockMvc.perform(post("/api/enseignant/2/stages/10/reunions")
+		mockMvc.perform(post("/api/reunions").param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isCreated())
@@ -172,11 +179,12 @@ class SuiviEnseignantRestControllerTest
 		String body = """
 				{
 					"dateReunion": "2026-03-15",
-					"sujet": "Point d'avancement"
+					"sujet": "Point d'avancement",
+					"stageId": 10
 				}
 				""";
 
-		mockMvc.perform(post("/api/enseignant/2/stages/10/reunions")
+		mockMvc.perform(post("/api/reunions").param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isForbidden());
@@ -209,7 +217,7 @@ class SuiviEnseignantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(put("/api/enseignant/2/reunions/5")
+		mockMvc.perform(put("/api/reunions/5").param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isOk())
@@ -230,7 +238,7 @@ class SuiviEnseignantRestControllerTest
 		when(enseignantService.getEnseignant(2L)).thenReturn(prof);
 		when(reunionService.getReunion(5L)).thenReturn(existante);
 
-		mockMvc.perform(delete("/api/enseignant/2/reunions/5"))
+		mockMvc.perform(delete("/api/reunions/5").param("idEnseignant", "2"))
 				.andExpect(status().isNoContent());
 
 		verify(reunionService).supprimerReunion(5L);
@@ -257,11 +265,12 @@ class SuiviEnseignantRestControllerTest
 		String body = """
 				{
 					"contenu": "Bon travail sur les services",
-					"recommandation": "Ajouter les tests unitaires"
+					"recommandation": "Ajouter les tests unitaires",
+					"stageId": 10
 				}
 				""";
 
-		mockMvc.perform(post("/api/enseignant/2/stages/10/observations")
+		mockMvc.perform(post("/api/observations").param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isCreated())
@@ -295,7 +304,7 @@ class SuiviEnseignantRestControllerTest
 		when(etapeStageService.getEtape(3L)).thenReturn(etape);
 		when(etapeStageService.validerEtape(3L)).thenReturn(etapeValidee);
 
-		mockMvc.perform(put("/api/enseignant/2/etapes/3/valider"))
+		mockMvc.perform(put("/api/etapes/3/validation").param("idEnseignant", "2"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.validee").value(true));
 	}
@@ -315,7 +324,7 @@ class SuiviEnseignantRestControllerTest
 		when(enseignantService.getEnseignant(2L)).thenReturn(prof2);
 		when(etapeStageService.getEtape(3L)).thenReturn(etape);
 
-		mockMvc.perform(put("/api/enseignant/2/etapes/3/valider"))
+		mockMvc.perform(put("/api/etapes/3/validation").param("idEnseignant", "2"))
 				.andExpect(status().isForbidden());
 
 		verify(etapeStageService, never()).validerEtape(3L);

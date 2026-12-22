@@ -1,12 +1,18 @@
 package spring.stages.dto;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import spring.stages.model.Livrable;
+import spring.stages.model.Stage;
 
 // DTO représentant un livrable déposé par l'étudiant pour l'API REST
 @Schema(description = "Représentation d'un livrable déposé par l'étudiant")
@@ -99,5 +105,51 @@ public class LivrableDTO
 	public void setStageId(Long stageId)
 	{
 		this.stageId = stageId;
+	}
+
+	// ===== Conversions entité <-> DTO (mapping manuel, CONVENTIONS §8) =====
+
+	// Convertir une entité Livrable en DTO
+	public static LivrableDTO fromEntity(Livrable l)
+	{
+		if (l == null)
+			return null;
+		LivrableDTO dto = new LivrableDTO();
+		dto.setId(l.getId());
+		dto.setTitre(l.getTitre());
+		dto.setLien(l.getLien());
+		dto.setDescription(l.getDescription());
+		dto.setDateDepot(l.getDateDepot());
+		if (l.getStage() != null)
+			dto.setStageId(l.getStage().getId());
+		return dto;
+	}
+
+	// Convertir une liste d'entités Livrable en liste de DTO
+	public static List<LivrableDTO> fromEntityList(List<Livrable> livrables)
+	{
+		List<LivrableDTO> liste = new ArrayList<LivrableDTO>();
+		if (livrables != null)
+		{
+			for (Livrable l : livrables)
+			{
+				liste.add(fromEntity(l));
+			}
+		}
+		return liste;
+	}
+
+	// Convertir un LivrableDTO en entité Livrable rattachée à un stage
+	public static Livrable toEntity(LivrableDTO dto, Stage stage)
+	{
+		if (dto == null)
+			return null;
+		Livrable l = new Livrable();
+		l.setTitre(dto.getTitre());
+		l.setLien(dto.getLien());
+		l.setDescription(dto.getDescription());
+		l.setDateDepot(dto.getDateDepot() != null ? dto.getDateDepot() : new Date());
+		l.setStage(stage);
+		return l;
 	}
 }

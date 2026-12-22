@@ -201,20 +201,16 @@ class EtudiantRestControllerTest
 
 		when(etudiantService.affecterEncadrant(1L, 5L)).thenReturn(affecte);
 
-		mockMvc.perform(put("/api/etudiants/1/encadrant")
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"enseignantId\":5}"))
+		mockMvc.perform(put("/api/etudiants/1/encadrant/5"))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.encadrantId").value(5))
 			.andExpect(jsonPath("$.encadrantNom").value("Mohamed Zayani"));
 	}
 
 	@Test
-	void affecterEncadrantSansIdEnseignantRetourne400() throws Exception
+	void affecterEncadrantAvecIdInvalideRetourne400() throws Exception
 	{
-		mockMvc.perform(put("/api/etudiants/1/encadrant")
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{}"))
+		mockMvc.perform(put("/api/etudiants/1/encadrant/abc"))
 			.andExpect(status().isBadRequest());
 
 		verify(etudiantService, never()).affecterEncadrant(any(), any());
@@ -226,9 +222,7 @@ class EtudiantRestControllerTest
 		when(etudiantService.affecterEncadrant(1L, 99L))
 			.thenThrow(new EntityNotFoundException("Enseignant introuvable : 99"));
 
-		mockMvc.perform(put("/api/etudiants/1/encadrant")
-				.contentType(MediaType.APPLICATION_JSON)
-				.content("{\"enseignantId\":99}"))
+		mockMvc.perform(put("/api/etudiants/1/encadrant/99"))
 			.andExpect(status().isNotFound());
 	}
 }

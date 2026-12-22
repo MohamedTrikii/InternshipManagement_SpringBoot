@@ -89,7 +89,7 @@ class EspaceEtudiantRestControllerTest
 		when(etudiantService.getEtudiant(1L)).thenReturn(et);
 		when(stageService.getStageParEtudiant(1L)).thenReturn(stage);
 
-		mockMvc.perform(get("/api/etudiant/1/stage"))
+		mockMvc.perform(get("/api/etudiants/1/stage"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(10))
 				.andExpect(jsonPath("$.sujet").value("API REST Spring Boot"));
@@ -100,7 +100,7 @@ class EspaceEtudiantRestControllerTest
 	{
 		when(etudiantService.getEtudiant(99L)).thenReturn(null);
 
-		mockMvc.perform(get("/api/etudiant/99/stage"))
+		mockMvc.perform(get("/api/etudiants/99/stage"))
 				.andExpect(status().isNotFound());
 	}
 
@@ -130,7 +130,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/etudiant/1/etapes")
+		mockMvc.perform(post("/api/etudiants/1/etapes")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isCreated())
@@ -149,7 +149,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/etudiant/1/etapes")
+		mockMvc.perform(post("/api/etudiants/1/etapes")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isBadRequest());
@@ -178,7 +178,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(put("/api/etudiant/1/etapes/9")
+		mockMvc.perform(put("/api/etudiants/1/etapes/9")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isForbidden());
@@ -211,7 +211,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/etudiant/1/livrables")
+		mockMvc.perform(post("/api/etudiants/1/livrables")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isCreated())
@@ -235,7 +235,7 @@ class EspaceEtudiantRestControllerTest
 		when(stageService.getStageParEtudiant(1L)).thenReturn(stage1);
 		when(livrableService.getLivrable(8L)).thenReturn(livrableAutre);
 
-		mockMvc.perform(delete("/api/etudiant/1/livrables/8"))
+		mockMvc.perform(delete("/api/etudiants/1/livrables/8"))
 				.andExpect(status().isForbidden());
 
 		verify(livrableService, never()).supprimerLivrable(8L);
@@ -258,7 +258,7 @@ class EspaceEtudiantRestControllerTest
 		when(stageService.getStageParEtudiant(1L)).thenReturn(stage);
 		when(observationService.listerObservationsParStage(10L)).thenReturn(List.of(obs));
 
-		mockMvc.perform(get("/api/etudiant/1/observations"))
+		mockMvc.perform(get("/api/etudiants/1/observations"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].contenu").value("Très bon avancement"))
 				.andExpect(jsonPath("$[0].recommandation").value("Continuer ainsi"));

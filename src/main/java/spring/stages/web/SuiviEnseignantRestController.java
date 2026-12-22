@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -18,15 +19,9 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import spring.stages.dto.EtapeStageDTO;
-import spring.stages.dto.EtapeStageMapper;
-import spring.stages.dto.EtudiantDTO;
-import spring.stages.dto.EtudiantMapper;
 import spring.stages.dto.ObservationDTO;
-import spring.stages.dto.ObservationMapper;
 import spring.stages.dto.ReunionDTO;
-import spring.stages.dto.ReunionMapper;
 import spring.stages.dto.StageDTO;
-import spring.stages.dto.StageMapper;
 import spring.stages.model.Enseignant;
 import spring.stages.model.EtapeStage;
 import spring.stages.model.Etudiant;
@@ -43,7 +38,7 @@ import spring.stages.service.IStageService;
 // Contrôleur REST de l'espace enseignant : étudiants affectés, réunions, observations et validation des étapes
 @Tag(name = "Espace Enseignant", description = "Suivi des étudiants affectés, réunions, observations et validation des étapes (#28)")
 @RestController
-@RequestMapping(value = "/api/enseignant/{idEnseignant}")
+@RequestMapping(value = "/api")
 public class SuiviEnseignantRestController
 {
 	@Autowired // injection du service enseignant
@@ -64,23 +59,6 @@ public class SuiviEnseignantRestController
 	@Autowired // injection du service étape de stage
 	private IEtapeStageService etapeStageService;
 
-	// Lister les étudiants affectés à l'enseignant
-	@Operation(summary = "Lister mes étudiants affectés", description = "Retourne la liste des étudiants encadrés par cet enseignant.")
-	@ApiResponses({
-			@ApiResponse(responseCode = "200", description = "Liste des étudiants récupérée avec succès"),
-			@ApiResponse(responseCode = "404", description = "Enseignant introuvable")
-	})
-	@RequestMapping(value = "/etudiants", method = RequestMethod.GET)
-	public ResponseEntity<List<EtudiantDTO>> listerMesEtudiants(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant)
-	{
-		Enseignant enseignant = enseignantService.getEnseignant(idEnseignant);
-		if (enseignant == null)
-			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(EtudiantMapper.toDTOList(
-				etudiantService.listerEtudiantsParEncadrant(idEnseignant)));
-	}
-
 	// Consulter le stage d'un étudiant affecté à l'enseignant
 	@Operation(summary = "Consulter le stage d'un étudiant", description = "Retourne le stage d'un étudiant affecté à cet enseignant.")
 	@ApiResponses({
@@ -88,7 +66,7 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "403", description = "Accès refusé : l'étudiant n'est pas affecté à cet enseignant"),
 			@ApiResponse(responseCode = "404", description = "Enseignant, étudiant ou stage introuvable")
 	})
-	@RequestMapping(value = "/etudiants/{idEtudiant}/stage", method = RequestMethod.GET)
+	@RequestMapping(value = "/enseignants/{idEnseignant}/etudiants/{idEtudiant}/stage", method = RequestMethod.GET)
 	public ResponseEntity<StageDTO> consulterStageEtudiant(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant)
@@ -103,7 +81,7 @@ public class SuiviEnseignantRestController
 		Stage stage = stageService.getStageParEtudiant(idEtudiant);
 		if (stage == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(StageMapper.toDTO(stage));
+		return ResponseEntity.ok(StageDTO.fromEntity(stage));
 	}
 
 	// Lister les réunions d'un stage encadré par l'enseignant
@@ -113,10 +91,10 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "403", description = "Accès refusé : ce stage n'appartient pas à un étudiant de cet enseignant"),
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
-	@RequestMapping(value = "/stages/{idStage}/reunions", method = RequestMethod.GET)
+	@RequestMapping(value = "/reunions", method = RequestMethod.GET)
 	public ResponseEntity<List<ReunionDTO>> listerReunions(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
-			@Parameter(description = "Identifiant du stage", example = "10") @PathVariable("idStage") Long idStage)
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant du stage", example = "10") @RequestParam(name = "idStage") Long idStage)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
 			return ResponseEntity.notFound().build();
@@ -125,7 +103,7 @@ public class SuiviEnseignantRestController
 			return ResponseEntity.notFound().build();
 		if (!estEncadrant(idEnseignant, stage))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-		return ResponseEntity.ok(ReunionMapper.toDTOList(
+		return ResponseEntity.ok(ReunionDTO.fromEntityList(
 				reunionService.listerReunionsParStage(idStage)));
 	}
 
@@ -137,22 +115,23 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "403", description = "Accès refusé : ce stage n'appartient pas à un étudiant de cet enseignant"),
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
-	@RequestMapping(value = "/stages/{idStage}/reunions", method = RequestMethod.POST)
+	@RequestMapping(value = "/reunions", method = RequestMethod.POST)
 	public ResponseEntity<ReunionDTO> ajouterReunion(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
-			@Parameter(description = "Identifiant du stage", example = "10") @PathVariable("idStage") Long idStage,
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Valid @RequestBody ReunionDTO dto)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
 			return ResponseEntity.notFound().build();
-		Stage stage = stageService.getStage(idStage);
+		if (dto.getStageId() == null)
+			return ResponseEntity.badRequest().build();
+		Stage stage = stageService.getStage(dto.getStageId());
 		if (stage == null)
 			return ResponseEntity.notFound().build();
 		if (!estEncadrant(idEnseignant, stage))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-		Reunion r = ReunionMapper.toEntity(dto, stage);
+		Reunion r = ReunionDTO.toEntity(dto, stage);
 		Reunion creee = reunionService.ajouterReunion(r);
-		return ResponseEntity.status(HttpStatus.CREATED).body(ReunionMapper.toDTO(creee));
+		return ResponseEntity.status(HttpStatus.CREATED).body(ReunionDTO.fromEntity(creee));
 	}
 
 	// Modifier une réunion existante d'un stage encadré par l'enseignant
@@ -165,7 +144,7 @@ public class SuiviEnseignantRestController
 	})
 	@RequestMapping(value = "/reunions/{idReunion}", method = RequestMethod.PUT)
 	public ResponseEntity<ReunionDTO> modifierReunion(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de la réunion", example = "1") @PathVariable("idReunion") Long idReunion,
 			@Valid @RequestBody ReunionDTO dto)
 	{
@@ -176,9 +155,9 @@ public class SuiviEnseignantRestController
 			return ResponseEntity.notFound().build();
 		if (!estEncadrant(idEnseignant, existante.getStage()))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-		ReunionMapper.copierChamps(dto, existante, existante.getStage());
+		ReunionDTO.copierChamps(dto, existante, existante.getStage());
 		Reunion modifiee = reunionService.modifierReunion(existante);
-		return ResponseEntity.ok(ReunionMapper.toDTO(modifiee));
+		return ResponseEntity.ok(ReunionDTO.fromEntity(modifiee));
 	}
 
 	// Supprimer une réunion d'un stage encadré par l'enseignant
@@ -190,7 +169,7 @@ public class SuiviEnseignantRestController
 	})
 	@RequestMapping(value = "/reunions/{idReunion}", method = RequestMethod.DELETE)
 	public ResponseEntity<Void> supprimerReunion(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de la réunion", example = "1") @PathVariable("idReunion") Long idReunion)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
@@ -211,10 +190,10 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "403", description = "Accès refusé"),
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
-	@RequestMapping(value = "/stages/{idStage}/observations", method = RequestMethod.GET)
+	@RequestMapping(value = "/observations", method = RequestMethod.GET)
 	public ResponseEntity<List<ObservationDTO>> listerObservations(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
-			@Parameter(description = "Identifiant du stage", example = "10") @PathVariable("idStage") Long idStage)
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant du stage", example = "10") @RequestParam(name = "idStage") Long idStage)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
 			return ResponseEntity.notFound().build();
@@ -223,7 +202,7 @@ public class SuiviEnseignantRestController
 			return ResponseEntity.notFound().build();
 		if (!estEncadrant(idEnseignant, stage))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-		return ResponseEntity.ok(ObservationMapper.toDTOList(
+		return ResponseEntity.ok(ObservationDTO.fromEntityList(
 				observationService.listerObservationsParStage(idStage)));
 	}
 
@@ -235,22 +214,23 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "403", description = "Accès refusé"),
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
-	@RequestMapping(value = "/stages/{idStage}/observations", method = RequestMethod.POST)
+	@RequestMapping(value = "/observations", method = RequestMethod.POST)
 	public ResponseEntity<ObservationDTO> ajouterObservation(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
-			@Parameter(description = "Identifiant du stage", example = "10") @PathVariable("idStage") Long idStage,
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Valid @RequestBody ObservationDTO dto)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
 			return ResponseEntity.notFound().build();
-		Stage stage = stageService.getStage(idStage);
+		if (dto.getStageId() == null)
+			return ResponseEntity.badRequest().build();
+		Stage stage = stageService.getStage(dto.getStageId());
 		if (stage == null)
 			return ResponseEntity.notFound().build();
 		if (!estEncadrant(idEnseignant, stage))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-		Observation o = ObservationMapper.toEntity(dto, stage);
+		Observation o = ObservationDTO.toEntity(dto, stage);
 		Observation creee = observationService.ajouterObservation(o);
-		return ResponseEntity.status(HttpStatus.CREATED).body(ObservationMapper.toDTO(creee));
+		return ResponseEntity.status(HttpStatus.CREATED).body(ObservationDTO.fromEntity(creee));
 	}
 
 	// Supprimer une observation d'un stage encadré par l'enseignant
@@ -262,7 +242,7 @@ public class SuiviEnseignantRestController
 	})
 	@RequestMapping(value = "/observations/{idObservation}", method = RequestMethod.DELETE)
 	public ResponseEntity<Void> supprimerObservation(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de l'observation", example = "1") @PathVariable("idObservation") Long idObservation)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
@@ -283,10 +263,10 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "403", description = "Accès refusé"),
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
-	@RequestMapping(value = "/stages/{idStage}/etapes", method = RequestMethod.GET)
+	@RequestMapping(value = "/etapes", method = RequestMethod.GET)
 	public ResponseEntity<List<EtapeStageDTO>> listerEtapes(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
-			@Parameter(description = "Identifiant du stage", example = "10") @PathVariable("idStage") Long idStage)
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant du stage", example = "10") @RequestParam(name = "idStage") Long idStage)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
 			return ResponseEntity.notFound().build();
@@ -295,7 +275,7 @@ public class SuiviEnseignantRestController
 			return ResponseEntity.notFound().build();
 		if (!estEncadrant(idEnseignant, stage))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-		return ResponseEntity.ok(EtapeStageMapper.toDTOList(
+		return ResponseEntity.ok(EtapeStageDTO.fromEntityList(
 				etapeStageService.listerEtapesParStage(idStage)));
 	}
 
@@ -306,9 +286,9 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "403", description = "Accès refusé"),
 			@ApiResponse(responseCode = "404", description = "Enseignant ou étape introuvable")
 	})
-	@RequestMapping(value = "/etapes/{idEtape}/valider", method = RequestMethod.PUT)
+	@RequestMapping(value = "/etapes/{idEtape}/validation", method = RequestMethod.PUT)
 	public ResponseEntity<EtapeStageDTO> validerEtape(
-			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de l'étape", example = "1") @PathVariable("idEtape") Long idEtape)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
@@ -319,7 +299,7 @@ public class SuiviEnseignantRestController
 		if (!estEncadrant(idEnseignant, etape.getStage()))
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
 		EtapeStage validee = etapeStageService.validerEtape(idEtape);
-		return ResponseEntity.ok(EtapeStageMapper.toDTO(validee));
+		return ResponseEntity.ok(EtapeStageDTO.fromEntity(validee));
 	}
 
 	// Vérifier que l'enseignant est bien l'encadrant de l'étudiant

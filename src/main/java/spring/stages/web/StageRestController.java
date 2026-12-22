@@ -19,7 +19,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import spring.stages.dto.StageDTO;
-import spring.stages.dto.StageMapper;
 import spring.stages.model.Entreprise;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
@@ -56,10 +55,10 @@ public class StageRestController
 	{
 		if ((mc != null && !mc.trim().isEmpty()) || !"Tous".equals(statut))
 		{
-			return StageMapper.toDTOList(
+			return StageDTO.fromEntityList(
 					stageService.chercherStages(mc == null ? "" : mc, statut, page, taille).getContent());
 		}
-		return StageMapper.toDTOList(stageService.listerStages());
+		return StageDTO.fromEntityList(stageService.listerStages());
 	}
 
 	// Récupérer un stage par son identifiant
@@ -75,7 +74,7 @@ public class StageRestController
 		Stage s = stageService.getStage(id);
 		if (s == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(StageMapper.toDTO(s));
+		return ResponseEntity.ok(StageDTO.fromEntity(s));
 	}
 
 	// Récupérer le stage d'un étudiant
@@ -91,7 +90,7 @@ public class StageRestController
 		Stage s = stageService.getStageParEtudiant(idEtudiant);
 		if (s == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(StageMapper.toDTO(s));
+		return ResponseEntity.ok(StageDTO.fromEntity(s));
 	}
 
 	// Créer un nouveau stage
@@ -113,9 +112,9 @@ public class StageRestController
 		if (stageService.getStageParEtudiant(etudiant.getId()) != null)
 			return ResponseEntity.status(HttpStatus.CONFLICT).build();
 
-		Stage s = StageMapper.toEntity(dto, etudiant, entreprise);
+		Stage s = StageDTO.toEntity(dto, etudiant, entreprise);
 		Stage cree = stageService.ajouterStage(s);
-		return ResponseEntity.status(HttpStatus.CREATED).body(StageMapper.toDTO(cree));
+		return ResponseEntity.status(HttpStatus.CREATED).body(StageDTO.fromEntity(cree));
 	}
 
 	// Modifier un stage existant
@@ -138,9 +137,9 @@ public class StageRestController
 		if (etudiant == null || entreprise == null)
 			return ResponseEntity.notFound().build();
 
-		StageMapper.copierChamps(dto, existant, etudiant, entreprise);
+		StageDTO.copierChamps(dto, existant, etudiant, entreprise);
 		Stage modifie = stageService.modifierStage(existant);
-		return ResponseEntity.ok(StageMapper.toDTO(modifie));
+		return ResponseEntity.ok(StageDTO.fromEntity(modifie));
 	}
 
 	// Supprimer un stage (refusé s'il possède déjà un suivi)

@@ -19,7 +19,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import spring.stages.dto.EntrepriseDTO;
-import spring.stages.dto.EntrepriseMapper;
 import spring.stages.model.Entreprise;
 import spring.stages.service.IEntrepriseService;
 
@@ -45,10 +44,10 @@ public class EntrepriseRestController
 	{
 		if (mc != null && !mc.trim().isEmpty())
 		{
-			return EntrepriseMapper.toDTOList(
+			return EntrepriseDTO.fromEntityList(
 					entrepriseService.chercherEntreprises(mc, page, taille).getContent());
 		}
-		return EntrepriseMapper.toDTOList(entrepriseService.listerEntreprises());
+		return EntrepriseDTO.fromEntityList(entrepriseService.listerEntreprises());
 	}
 
 	// Récupérer une entreprise par son identifiant
@@ -64,7 +63,7 @@ public class EntrepriseRestController
 		Entreprise e = entrepriseService.getEntreprise(id);
 		if (e == null)
 			return ResponseEntity.notFound().build();
-		return ResponseEntity.ok(EntrepriseMapper.toDTO(e));
+		return ResponseEntity.ok(EntrepriseDTO.fromEntity(e));
 	}
 
 	// Créer une nouvelle entreprise
@@ -76,9 +75,9 @@ public class EntrepriseRestController
 	@RequestMapping(value = "", method = RequestMethod.POST)
 	public ResponseEntity<EntrepriseDTO> creer(@Valid @RequestBody EntrepriseDTO dto)
 	{
-		Entreprise e = EntrepriseMapper.toEntity(dto);
+		Entreprise e = EntrepriseDTO.toEntity(dto);
 		Entreprise cree = entrepriseService.ajouterEntreprise(e);
-		return ResponseEntity.status(HttpStatus.CREATED).body(EntrepriseMapper.toDTO(cree));
+		return ResponseEntity.status(HttpStatus.CREATED).body(EntrepriseDTO.fromEntity(cree));
 	}
 
 	// Modifier une entreprise existante
@@ -96,9 +95,9 @@ public class EntrepriseRestController
 		Entreprise existante = entrepriseService.getEntreprise(id);
 		if (existante == null)
 			return ResponseEntity.notFound().build();
-		EntrepriseMapper.copierChamps(dto, existante);
+		EntrepriseDTO.copierChamps(dto, existante);
 		Entreprise modifiee = entrepriseService.modifierEntreprise(existante);
-		return ResponseEntity.ok(EntrepriseMapper.toDTO(modifiee));
+		return ResponseEntity.ok(EntrepriseDTO.fromEntity(modifiee));
 	}
 
 	// Supprimer une entreprise (refusé si elle accueille des stages)
