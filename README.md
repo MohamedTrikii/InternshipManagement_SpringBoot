@@ -76,9 +76,27 @@ L'application est ensuite accessible sur http://localhost:8080.
 
 ### Lancer avec Docker
 
+1. Construire le JAR exécutable de l'application :
+
 ```bash
 mvn package
-docker compose up
 ```
 
-*(disponible une fois l'issue #35 terminée)*
+*(ou `./mvnw package` sous Linux/macOS, `.\mvnw.cmd package` sous Windows)*
+
+2. Lancer les conteneurs MySQL 8 et l'application Spring Boot :
+
+```bash
+docker compose up --build
+```
+
+Docker démarre d'abord le service `mysql` (`mysql:8`), attend qu'il soit prêt, puis lance l'application avec la variable d'environnement `SPRING_DATASOURCE_URL` pointant vers le conteneur MySQL.
+Au premier démarrage, le jeu d'essai de démonstration est inséré automatiquement si la base est vide.
+
+3. Accéder à l'application sur http://localhost:8080
+
+4. Arrêter les conteneurs :
+
+```bash
+docker compose down
+```

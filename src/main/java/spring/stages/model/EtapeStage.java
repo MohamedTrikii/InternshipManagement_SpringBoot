@@ -9,6 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class EtapeStage
@@ -17,13 +21,18 @@ public class EtapeStage
 	@GeneratedValue
 	private Long id;
 
+	@NotNull // interdire une valeur null
+	@Size(min=2, max=100) // spécifier la taille acceptée
 	@Column(length = 100)
 	private String libelle;
 
+	@Size(max=500)
 	@Column(length = 500)
 	private String description;
 
 	// pourcentage d'avancement déclaré par l'étudiant (0 à 100)
+	@Min(0)
+	@Max(100)
 	private int avancement;
 
 	@Temporal(TemporalType.DATE)

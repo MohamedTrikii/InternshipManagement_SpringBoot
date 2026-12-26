@@ -52,6 +52,8 @@ public class Stage
 	private String statut;
 
 	// l'étudiant stagiaire (entité maître : clé étrangère "etudiant_id")
+	// Choix de cascade : aucune cascade vers Etudiant et Entreprise car ces entités existent indépendamment du stage ;
+	// supprimer ou modifier un stage ne doit ni supprimer ni altérer l'étudiant ou l'entreprise associés.
 	@NotNull
 	@OneToOne
 	private Etudiant etudiant;
@@ -61,6 +63,9 @@ public class Stage
 	@ManyToOne
 	private Entreprise entreprise;
 
+	// Choix de cascade : aucune cascade sur les collections (réunions, observations, étapes, livrables) ;
+	// le cycle de vie de ces entités de suivi est géré explicitement via leurs services et repositories dédiés,
+	// afin d'éviter toute suppression ou persistance en cascade involontaire lors des opérations sur Stage.
 	@OneToMany (mappedBy = "stage")
 	private Collection <Reunion> reunions = new ArrayList<Reunion>();
 

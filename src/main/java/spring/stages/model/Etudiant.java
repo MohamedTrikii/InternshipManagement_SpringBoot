@@ -30,6 +30,12 @@ public class Etudiant extends Personne
 		super();
 	}
 
+	public Etudiant(String nom, String prenom, String email, String telephone, String matricule, String niveau) {
+		super(nom, prenom, email, telephone);
+		this.matricule = matricule;
+		this.niveau = niveau;
+	}
+
 	public String getMatricule() {
 		return matricule;
 	}
@@ -60,5 +66,11 @@ public class Etudiant extends Personne
 
 	public void setStage(Stage stage) {
 		this.stage = stage;
+	}
+
+	@Override
+	public String toString() {
+		return "Etudiant [id=" + id + ", nom=" + nom + ", prenom=" + prenom + ", email=" + email + ", telephone="
+				+ telephone + ", matricule=" + matricule + ", niveau=" + niveau + "]";
 	}
 }

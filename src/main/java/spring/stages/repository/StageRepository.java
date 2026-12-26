@@ -12,6 +12,7 @@ import spring.stages.model.Stage;
 
 public interface StageRepository extends JpaRepository<Stage, Long>
 {
+	// rechercher les stages par mot-clé sur le sujet et/ou par statut (avec pagination)
 	@Query(value = "SELECT s FROM Stage s WHERE "
 			+ "(:mc IS NULL OR LOWER(s.sujet) LIKE LOWER(CONCAT('%', :mc, '%'))) "
 			+ "AND (:statut IS NULL OR :statut = 'Tous' OR s.statut = :statut)",
@@ -20,21 +21,29 @@ public interface StageRepository extends JpaRepository<Stage, Long>
 					+ "AND (:statut IS NULL OR :statut = 'Tous' OR s.statut = :statut)")
 	Page<Stage> chercher(@Param("mc") String mc, @Param("statut") String statut, Pageable pageable);
 
+	// récupérer le stage associé à un étudiant donné
 	Stage findByEtudiant_Id(Long idEtudiant);
 
+	// compter le nombre de stages regroupés par statut
 	@Query("SELECT s.statut, COUNT(s) FROM Stage s GROUP BY s.statut")
 	List<Object[]> compterParStatut();
 
+	// compter le nombre de stages regroupés par entreprise d'accueil
 	@Query("SELECT e.nom, COUNT(s) FROM Stage s LEFT JOIN s.entreprise e GROUP BY e.nom")
 	List<Object[]> compterParEntreprise();
 
+	// rechercher les stages dont le sujet correspond au motif LIKE donné (avec pagination)
 	Page<Stage> findBySujetLike(String sujet, Pageable pageable);
 
+	// rechercher les stages selon un motif LIKE sur le sujet et un statut donné (avec pagination)
 	Page<Stage> findBySujetLikeAndStatut(String sujet, String statut, Pageable pageable);
 
+	// rechercher les stages par statut (avec pagination)
 	Page<Stage> findByStatut(String statut, Pageable pageable);
 
+	// lister les stages accueillis par une entreprise donnée
 	List<Stage> findByEntreprise_Id(Long entrepriseId);
 
+	// compter le nombre de stages pour un statut donné
 	long countByStatut(String statut);
 }

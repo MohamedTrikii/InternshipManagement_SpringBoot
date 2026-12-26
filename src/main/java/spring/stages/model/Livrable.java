@@ -9,6 +9,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Livrable
@@ -17,13 +19,18 @@ public class Livrable
 	@GeneratedValue
 	private Long id;
 
+	@NotNull // interdire une valeur null
+	@Size(min=2, max=100) // spécifier la taille acceptée
 	@Column(length = 100)
 	private String titre;
 
 	// lien vers le livrable (dépôt Git, Drive, ...)
+	@NotNull
+	@Size(min=3, max=255)
 	@Column(length = 255)
 	private String lien;
 
+	@Size(max=500)
 	@Column(length = 500)
 	private String description;
 

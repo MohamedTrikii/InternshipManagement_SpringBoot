@@ -24,6 +24,12 @@ public class Enseignant extends Personne
 		super();
 	}
 
+	public Enseignant(String nom, String prenom, String email, String telephone, String grade, String departement) {
+		super(nom, prenom, email, telephone);
+		this.grade = grade;
+		this.departement = departement;
+	}
+
 	public String getGrade() {
 		return grade;
 	}
@@ -46,5 +52,11 @@ public class Enseignant extends Personne
 
 	public void setEtudiants(Collection<Etudiant> etudiants) {
 		this.etudiants = etudiants;
+	}
+
+	@Override
+	public String toString() {
+		return "Enseignant [id=" + id + ", nom=" + nom + ", prenom=" + prenom + ", email=" + email + ", telephone="
+				+ telephone + ", grade=" + grade + ", departement=" + departement + "]";
 	}
 }
