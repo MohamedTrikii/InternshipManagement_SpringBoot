@@ -33,12 +33,12 @@ public class StageDTO
 
 	@Schema(description = "Date de début (format yyyy-MM-dd)", example = "2026-02-01")
 	@NotNull(message = "La date de début est obligatoire")
-	@JsonFormat(pattern = "yyyy-MM-dd")
+	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Africa/Tunis")
 	private Date dateDebut;
 
 	@Schema(description = "Date de fin (format yyyy-MM-dd)", example = "2026-06-30")
 	@NotNull(message = "La date de fin est obligatoire")
-	@JsonFormat(pattern = "yyyy-MM-dd")
+	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Africa/Tunis")
 	private Date dateFin;
 
 	@Schema(description = "Statut du stage (EN_ATTENTE, EN_COURS, TERMINE)", example = "EN_COURS")
