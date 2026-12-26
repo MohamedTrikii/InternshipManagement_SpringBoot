@@ -35,11 +35,14 @@ if not exist "%XAMPP%\mysql\bin\mysqld.exe" (
     echo Demarrer MySQL puis relancer start.bat.
     goto :erreur
 )
+set "RELANCE="
+:demarrer_mysql
 echo MySQL  : demarrage...
 call :mysql
 set /a n=0
 :attente_mysql
-call :port 3306
+rem Attendre une vraie reponse : le port peut s'ouvrir juste avant un plantage de MySQL
+"%XAMPP%\mysql\bin\mysqladmin.exe" -u root --connect-timeout=2 ping >nul 2>&1
 if not errorlevel 1 (
     echo lance par start.bat> "%MARQUE%"
     goto :application
@@ -64,12 +67,8 @@ set /a n=0
 :attente_app
 curl.exe -s -f -o nul %URL%/
 if not errorlevel 1 goto :pret
-findstr /c:"BUILD FAILURE" app.log >nul
-if not errorlevel 1 (
-    echo L'application n'a pas demarre. Erreurs :
-    findstr /c:"ERROR" app.log
-    goto :erreur
-)
+findstr /c:"BUILD FAILURE" /c:"Application run failed" app.log >nul
+if not errorlevel 1 goto :echec_app
 set /a n+=1
 if %n% geq 180 (
     echo Demarrage trop long : voir app.log
@@ -77,6 +76,20 @@ if %n% geq 180 (
 )
 call :pause1s
 goto :attente_app
+
+:echec_app
+rem Si MySQL lance par ce script a plante entre-temps, recommencer une fois
+if not exist "%MARQUE%" goto :afficher_erreurs
+if defined RELANCE goto :afficher_erreurs
+"%XAMPP%\mysql\bin\mysqladmin.exe" -u root --connect-timeout=2 ping >nul 2>&1
+if not errorlevel 1 goto :afficher_erreurs
+echo MySQL s'est arrete tout seul : nouvel essai
+set "RELANCE=1"
+goto :demarrer_mysql
+:afficher_erreurs
+echo L'application n'a pas demarre. Erreurs :
+findstr /c:"ERROR" app.log
+goto :erreur
 
 :pret
 echo Application prete : %URL%
