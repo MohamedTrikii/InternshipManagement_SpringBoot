@@ -101,7 +101,9 @@ class EspaceEtudiantRestControllerTest
 		when(etudiantService.getEtudiant(99L)).thenReturn(null);
 
 		mockMvc.perform(get("/api/etudiants/99/stage"))
-				.andExpect(status().isNotFound());
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.message").value("Étudiant ou stage introuvable"))
+				.andExpect(jsonPath("$.statut").value(404));
 	}
 
 	@Test

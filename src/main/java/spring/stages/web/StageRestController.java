@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import spring.stages.dto.StageDTO;
+import spring.stages.dto.ApiErreurDTO;
 import spring.stages.model.Entreprise;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
@@ -68,12 +69,13 @@ public class StageRestController
 			@ApiResponse(responseCode = "404", description = "Stage introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.GET)
-	public ResponseEntity<StageDTO> getParId(
+	public ResponseEntity<?> getParId(
 			@Parameter(description = "Identifiant du stage", example = "10") @PathVariable("id") Long id)
 	{
 		Stage s = stageService.getStage(id);
 		if (s == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Stage introuvable", 404));
 		return ResponseEntity.ok(StageDTO.fromEntity(s));
 	}
 
@@ -84,12 +86,13 @@ public class StageRestController
 			@ApiResponse(responseCode = "404", description = "Stage introuvable pour cet étudiant")
 	})
 	@RequestMapping(value = "/etudiant/{idEtudiant}", method = RequestMethod.GET)
-	public ResponseEntity<StageDTO> getParEtudiant(
+	public ResponseEntity<?> getParEtudiant(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant)
 	{
 		Stage s = stageService.getStageParEtudiant(idEtudiant);
 		if (s == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Stage introuvable", 404));
 		return ResponseEntity.ok(StageDTO.fromEntity(s));
 	}
 
@@ -102,15 +105,16 @@ public class StageRestController
 			@ApiResponse(responseCode = "409", description = "Conflit : l'étudiant possède déjà un stage")
 	})
 	@RequestMapping(value = "", method = RequestMethod.POST)
-	public ResponseEntity<StageDTO> creer(@Valid @RequestBody StageDTO dto)
+	public ResponseEntity<?> creer(@Valid @RequestBody StageDTO dto)
 	{
 		Etudiant etudiant = etudiantService.getEtudiant(dto.getEtudiantId());
 		Entreprise entreprise = entrepriseService.getEntreprise(dto.getEntrepriseId());
 		if (etudiant == null || entreprise == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou entreprise introuvable", 404));
 		// un étudiant ne peut avoir qu'un seul stage (relation @OneToOne)
 		if (stageService.getStageParEtudiant(etudiant.getId()) != null)
-			return ResponseEntity.status(HttpStatus.CONFLICT).build();
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErreurDTO("L'étudiant possède déjà un stage", 409));
 
 		Stage s = StageDTO.toEntity(dto, etudiant, entreprise);
 		Stage cree = stageService.ajouterStage(s);
@@ -125,17 +129,19 @@ public class StageRestController
 			@ApiResponse(responseCode = "404", description = "Stage, étudiant ou entreprise introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.PUT)
-	public ResponseEntity<StageDTO> modifier(
+	public ResponseEntity<?> modifier(
 			@Parameter(description = "Identifiant du stage", example = "10") @PathVariable("id") Long id,
 			@Valid @RequestBody StageDTO dto)
 	{
 		Stage existant = stageService.getStage(id);
 		if (existant == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Stage introuvable", 404));
 		Etudiant etudiant = etudiantService.getEtudiant(dto.getEtudiantId());
 		Entreprise entreprise = entrepriseService.getEntreprise(dto.getEntrepriseId());
 		if (etudiant == null || entreprise == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou entreprise introuvable", 404));
 
 		StageDTO.copierChamps(dto, existant, etudiant, entreprise);
 		Stage modifie = stageService.modifierStage(existant);
@@ -150,15 +156,16 @@ public class StageRestController
 			@ApiResponse(responseCode = "409", description = "Conflit : le stage possède déjà un suivi")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-	public ResponseEntity<Void> supprimer(
+	public ResponseEntity<?> supprimer(
 			@Parameter(description = "Identifiant du stage", example = "10") @PathVariable("id") Long id)
 	{
 		Stage existant = stageService.getStage(id);
 		if (existant == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Stage introuvable", 404));
 		// un stage qui a déjà un suivi (réunions, observations, étapes, livrables) n'est pas supprimé
 		if (aUnSuivi(existant))
-			return ResponseEntity.status(HttpStatus.CONFLICT).build();
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErreurDTO("Le stage possède déjà un suivi", 409));
 		stageService.supprimerStage(id);
 		return ResponseEntity.noContent().build();
 	}

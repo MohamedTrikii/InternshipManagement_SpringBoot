@@ -89,7 +89,9 @@ class EntrepriseRestControllerTest
 		when(entrepriseService.getEntreprise(99L)).thenReturn(null);
 
 		mockMvc.perform(get("/api/entreprises/99"))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.message").value("Entreprise introuvable"))
+			.andExpect(jsonPath("$.statut").value(404));
 	}
 
 	@Test
@@ -116,7 +118,9 @@ class EntrepriseRestControllerTest
 		mockMvc.perform(post("/api/entreprises")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(jsonInvalide))
-			.andExpect(status().isBadRequest());
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.message").value("Données invalides"))
+			.andExpect(jsonPath("$.statut").value(400));
 
 		verify(entrepriseService, never()).ajouterEntreprise(any());
 	}

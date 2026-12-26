@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.EntrepriseDTO;
 import spring.stages.model.Entreprise;
 import spring.stages.service.IEntrepriseService;
@@ -57,12 +58,12 @@ public class EntrepriseRestController
 			@ApiResponse(responseCode = "404", description = "Entreprise introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.GET)
-	public ResponseEntity<EntrepriseDTO> getParId(
+	public ResponseEntity<?> getParId(
 			@Parameter(description = "Identifiant de l'entreprise", example = "1") @PathVariable("id") Long id)
 	{
 		Entreprise e = entrepriseService.getEntreprise(id);
 		if (e == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Entreprise introuvable", 404));
 		return ResponseEntity.ok(EntrepriseDTO.fromEntity(e));
 	}
 
@@ -88,13 +89,13 @@ public class EntrepriseRestController
 			@ApiResponse(responseCode = "404", description = "Entreprise introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.PUT)
-	public ResponseEntity<EntrepriseDTO> modifier(
+	public ResponseEntity<?> modifier(
 			@Parameter(description = "Identifiant de l'entreprise", example = "1") @PathVariable("id") Long id,
 			@Valid @RequestBody EntrepriseDTO dto)
 	{
 		Entreprise existante = entrepriseService.getEntreprise(id);
 		if (existante == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Entreprise introuvable", 404));
 		EntrepriseDTO.copierChamps(dto, existante);
 		Entreprise modifiee = entrepriseService.modifierEntreprise(existante);
 		return ResponseEntity.ok(EntrepriseDTO.fromEntity(modifiee));
@@ -108,15 +109,15 @@ public class EntrepriseRestController
 			@ApiResponse(responseCode = "409", description = "Conflit : l'entreprise accueille des stages")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-	public ResponseEntity<Void> supprimer(
+	public ResponseEntity<?> supprimer(
 			@Parameter(description = "Identifiant de l'entreprise", example = "1") @PathVariable("id") Long id)
 	{
 		Entreprise existante = entrepriseService.getEntreprise(id);
 		if (existante == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Entreprise introuvable", 404));
 		// une entreprise qui accueille des stages ne peut pas être supprimée
 		if (existante.getStages() != null && !existante.getStages().isEmpty())
-			return ResponseEntity.status(HttpStatus.CONFLICT).build();
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErreurDTO("L'entreprise accueille déjà des stages", 409));
 		entrepriseService.supprimerEntreprise(id);
 		return ResponseEntity.noContent().build();
 	}
