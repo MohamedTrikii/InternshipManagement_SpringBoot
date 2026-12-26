@@ -107,7 +107,7 @@ Ajouter les signatures des interfaces de services et le squelette des entités (
 
 **#9 Gestion globale des erreurs** — `rest` `ssr` · T+A — *bloquée par #2*
 - [ ] Une classe `@ControllerAdvice` simple est en place.
-- [ ] Côté SSR, une page `erreur.html` s'affiche.
+- [ ] Côté SSR, une page `error.html` s'affiche.
 - [ ] Côté REST, les erreurs ont un format JSON `{message, statut}` et le code 404 est renvoyé si l'élément est introuvable.
 
 **#10 Base CSR** — `csr` · T+A — *bloquée par #2*
