@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Accueil</title>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/bootstrap.min.css"
+	th:href="@{/css/bootstrap.min.css}"
+	/>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/mon_style.css"
+	th:href="@{/css/mon_style.css}"
+	/>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="container">
+
+	<h3>Gestion des stages et du suivi des étudiants</h3>
+
+	<!-- profil déjà choisi -->
+	<div class="alert alert-info" th:if="${session.profil != null}">
+		Vous êtes connecté en tant que <strong th:text="${session.nomUtilisateur}"></strong>.
+		Utilisez le menu pour accéder à votre espace.
+	</div>
+
+	<!-- choix du profil -->
+	<div class="row" th:if="${session.profil == null}">
+
+		<!-- administrateur -->
+		<div class="col-md-4 col-sm-4 col-xs-12 spacer">
+			<div class="panel panel-default">
+				<div class ="panel-heading">Administrateur</div>
+				<div class= "panel-body">
+					<form th:action="@{/choisirProfil}" method="post">
+						<input type="hidden" name="profil" value="ADMIN"/>
+						<p>Gestion des étudiants, des enseignants, des entreprises et des stages.</p>
+						<button class="btn btn-primary" type="submit">Entrer</button>
+					</form>
+				</div>
+			</div>
+		</div>
+
+		<!-- enseignant -->
+		<div class="col-md-4 col-sm-4 col-xs-12 spacer">
+			<div class="panel panel-default">
+				<div class ="panel-heading">Enseignant</div>
+				<div class= "panel-body">
+					<form th:action="@{/choisirProfil}" method="post" th:if="${!enseignants.isEmpty()}">
+						<input type="hidden" name="profil" value="ENSEIGNANT"/>
+						<div class="form-group">
+							<label class="control-label">Je suis</label>
+							<select class="form-control" name="id">
+								<option th:each="e:${enseignants}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}"></option>
+							</select>
+						</div>
+						<button class="btn btn-primary" type="submit">Entrer</button>
+					</form>
+					<p th:if="${enseignants.isEmpty()}">Aucun enseignant enregistré.</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- étudiant -->
+		<div class="col-md-4 col-sm-4 col-xs-12 spacer">
+			<div class="panel panel-default">
+				<div class ="panel-heading">Étudiant</div>
+				<div class= "panel-body">
+					<form th:action="@{/choisirProfil}" method="post" th:if="${!etudiants.isEmpty()}">
+						<input type="hidden" name="profil" value="ETUDIANT"/>
+						<div class="form-group">
+							<label class="control-label">Je suis</label>
+							<select class="form-control" name="id">
+								<option th:each="e:${etudiants}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}"></option>
+							</select>
+						</div>
+						<button class="btn btn-primary" type="submit">Entrer</button>
+					</form>
+					<p th:if="${etudiants.isEmpty()}">Aucun étudiant enregistré.</p>
+				</div>
+			</div>
+		</div>
+
+	</div>
+
+</div>
+</div>
+</body>
+</html>

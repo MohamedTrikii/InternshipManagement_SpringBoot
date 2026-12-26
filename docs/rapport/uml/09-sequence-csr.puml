@@ -1,0 +1,34 @@
+@startuml
+!include style.inc
+hide footbox
+skinparam ParticipantPadding 2
+actor "Étudiant\n(page CSR)" as P
+box "Présentation" #F3F7FC
+participant ":EspaceEtudiant\nRestController" as C $P
+end box
+box "Métier" #FEFAF0
+participant ":Stage\nServiceImpl" as T $M
+participant ":EtapeStage\nServiceImpl" as S $M
+end box
+box "Accès aux données" #F4F9F3
+participant ":EtapeStage\nRepository" as R $A
+end box
+P -> C : POST /api/etudiants/1/etapes\n(JSON)
+alt données invalides (@Valid)
+ C --> P : 400
+else données valides
+ C -> T : getStageParEtudiant(1)
+ T --> C : stage ou null
+ alt aucun stage
+  C --> P : 404
+ else stage trouvé
+  C -> C : toEntity(dto, stage)
+  C -> S : declarerAvancement(étape)
+  S -> R : save(étape datée)
+  R --> S : étape enregistrée
+  S --> C : étape enregistrée
+  C --> P : 201 + EtapeStageDTO\n(JSON)
+  P -> P : mise à jour\nde la liste
+ end
+end
+@enduml

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html
+	xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+<meta charset="utf-8">
+<title>Gestion des stages</title>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/bootstrap.min.css"
+	th:href="@{/css/bootstrap.min.css}"
+	/>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/mon_style.css"
+	th:href="@{/css/mon_style.css}"
+	/>
+</head>
+<body>
+
+	<header>
+		<div class ="navbar navbar-default">
+			<div class ="container-fluid">
+				<ul class="nav navbar-nav">
+					<li> <a th:href="@{/}">Accueil</a> </li>
+
+					<!-- menu de l'espace administrateur -->
+					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/etudiant/index}">Étudiants</a> </li>
+					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/enseignant/index}">Enseignants</a> </li>
+					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/entreprise/index}">Entreprises</a> </li>
+					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/stage/index}">Stages</a> </li>
+					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/stage/statistiques}">Statistiques</a> </li>
+					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/csr/admin-stats.html}">Tableau de bord</a> </li>
+
+					<!-- menu de l'espace enseignant -->
+					<li th:if="${session.profil == 'ENSEIGNANT'}"> <a th:href="@{/enseignant/etudiants}">Mes étudiants</a> </li>
+
+					<!-- menu de l'espace étudiant (interface CSR) -->
+					<li th:if="${session.profil == 'ETUDIANT'}"> <a th:href="@{/csr/index.html(idEtudiant=${session.idUtilisateur})}">Mon stage</a> </li>
+				</ul>
+
+				<!-- profil choisi et lien pour en changer -->
+				<p class="navbar-text navbar-right" th:if="${session.profil != null}">
+					<span th:text="${session.nomUtilisateur}"></span>
+					&nbsp;|&nbsp;
+					<a class="navbar-link" th:href="@{/deconnexion}">Changer de profil</a>
+					&nbsp;&nbsp;
+				</p>
+			</div>
+		</div>
+	</header>
+
+	<section layout:fragment="content">
+
+	</section>
+
+	<footer class="navbar-fixed-bottom">
+		<hr/>
+		<div class ="container">
+			<small>
+				----Gestion des stages et du suivi des étudiants----
+			</small>
+		</div>
+	</footer>
+
+</body>
+</html>

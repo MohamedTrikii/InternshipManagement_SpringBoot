@@ -1,0 +1,6 @@
+# fins de ligne normalisées dans le dépôt (équipe sous Windows)
+* text=auto
+mvnw text eol=lf
+*.cmd text eol=crlf
+*.jar binary
+*.png binary

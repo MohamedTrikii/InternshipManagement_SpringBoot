@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Liste des entreprises</title>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/bootstrap.min.css"
+	th:href="@{/css/bootstrap.min.css}"
+	/>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/mon_style.css"
+	th:href="@{/css/mon_style.css}"
+	/>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="container">
+	<h3>Liste des entreprises d'accueil</h3>
+
+	<!-- message en cas de suppression refusée -->
+	<div class="alert alert-danger" th:if="${param.erreur != null}">
+		Impossible de supprimer cette entreprise : elle accueille des stages.
+	</div>
+
+	<form th:action="@{index}" method="get" >
+		<label>Mot Clé (nom):</label>
+		<input type="text" name ="motCle" th:value="${motCle}"/>
+		<button class ="btn btn-primary"> Chercher </button>
+		<a class="btn btn-default" th:href="@{form}">Nouvelle entreprise</a>
+	</form>
+</div>
+<div class ="container spacer">
+<table class ="table table-striped">
+	<thead>
+		<tr>
+			<th>ID</th><th>Nom</th><th>Secteur</th><th>Adresse</th><th>Email</th><th>Téléphone</th><th>Stages</th><th>Action</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr th:each="e:${pageEntreprises.content}">
+			<td th:text="${e.id}" ></td>
+			<td th:text="${e.nom}" ></td>
+			<td th:text="${e.secteur}" ></td>
+			<td th:text="${e.adresse}" ></td>
+			<td th:text="${e.email}" ></td>
+			<td th:text="${e.telephone}" ></td>
+			<td th:text="${e.stages.size()}" ></td>
+			<td>
+				<a th:href="@{edit(id=${e.id})}" >Editer</a>
+				&nbsp;
+				<a onclick ="return confirm('Confirmez vous la suppression de cette entreprise?')"
+					th:href="@{delete(id=${e.id},page=${pageCourante},motCle=${motCle})}" >Supprimer</a>
+			</td>
+		</tr>
+	</tbody>
+</table>
+</div>
+<div class ="container">
+	<ul class ="nav nav-pills" >
+		<li th:each ="p:${pages}" th:class="${p==pageCourante}?active:''">
+			<a th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle})}"></a>
+		</li>
+	</ul>
+</div>
+</div>
+</body>
+</html>

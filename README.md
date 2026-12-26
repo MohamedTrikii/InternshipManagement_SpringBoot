@@ -1,2 +1,102 @@
-# InternshipManagementSystem_SpringBoot
-Academic Spring Boot project for managing student internships, supervisors, host companies, progress tracking and deliverables.
+# Gestion des stages et du suivi des étudiants
+
+Mini-projet du cours **Architectures logicielles évoluées : Framework Spring** (M. Mohamed Zayani),
+IIT Sfax — Génie Logiciel, A.U. 2026/2027.
+
+L'application permet à un établissement universitaire de gérer les étudiants en stage, les
+entreprises d'accueil, les enseignants encadrants et les étapes du suivi des stages.
+
+## Fonctionnalités
+
+| Acteur | Fonctionnalités | Interface |
+|---|---|---|
+| Administrateur pédagogique | Gérer les étudiants, les enseignants et les entreprises d'accueil ; affecter un enseignant à un étudiant ; consulter les stages et leurs statistiques | SSR (Thymeleaf) + tableau de bord CSR |
+| Enseignant encadrant | Consulter ses étudiants ; gérer les réunions de suivi ; ajouter des observations et recommandations ; valider les étapes du stage | SSR (Thymeleaf) |
+| Étudiant stagiaire | Consulter son stage ; déclarer l'avancement ; déposer ses livrables ; consulter les observations de son encadrant | CSR (JavaScript + API REST) |
+
+## Technologies
+
+Java 17 · Spring Boot 3.5 · Spring MVC · Spring Data JPA (Hibernate) · Thymeleaf + Layout Dialect ·
+Bootstrap 3.3.7 · MySQL · API REST + JavaScript (`fetch`) · Docker / Docker Compose · JUnit 5.
+
+## Architecture
+
+Architecture multi-couches : **Contrôleurs → Services → Repositories**.
+
+```
+spring.stages
+├── model        entités JPA
+├── repository   interfaces Spring Data JPA
+├── service      interfaces IXxxService + implémentations XxxServiceImpl
+├── controller   contrôleurs MVC (SSR, vues Thymeleaf)
+├── web          contrôleurs REST (API consommée par le CSR)
+└── dto          objets de transfert pour l'API REST
+```
+
+Les règles de codage sont dans [CONVENTIONS.md](CONVENTIONS.md). Tout le code doit les respecter.
+
+## Équipe et rôles
+
+| Rôle | Membre(s) | Responsabilités |
+|---|---|---|
+| Étudiant 1 — SSR et interface web | Mohamed ([@MohamedTrikii](https://github.com/MohamedTrikii)) | Pages Thymeleaf, contrôleurs MVC, formulaires, navigation |
+| Étudiant 2 — API REST et CSR | Tasnime ([@Tasnimekammoun](https://github.com/Tasnimekammoun)), Amina ([@aminakallel](https://github.com/aminakallel)) | Contrôleurs REST, DTO, interface CSR, appels HTTP, UML, gestion globale des erreurs |
+| Étudiant 3 — Métier, persistance et intégration | Ibrahim ([@Ibrahim5501](https://github.com/Ibrahim5501)) | Entités JPA, repositories, services, Docker, tests de persistance |
+
+Le suivi des tâches se fait dans les [issues](../../issues), les [milestones](../../milestones) et le
+[tableau Kanban](https://github.com/users/MohamedTrikii/projects/8).
+
+## Workflow Git
+
+- `main` : version stable ; on y merge seulement `develop`, par Pull Request.
+- `develop` : branche d'intégration.
+- `feature/<rôle>-<sujet>` : une branche par issue, créée depuis `develop`.
+
+Une issue suit le chemin suivant : branche → commits `feat: ... (#12)` → Pull Request vers `develop` → relecture par un
+autre membre → merge. Le détail est dans [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Installation
+
+### Prérequis
+
+- JDK 17, Maven 3.9 (ou le wrapper `mvnw` du projet)
+- XAMPP avec MySQL démarré sur le port 3306 (utilisateur `root`, mot de passe vide)
+- Eclipse avec Spring Tools 4 (recommandé)
+
+### Lancer en local
+
+```bash
+git clone https://github.com/MohamedTrikii/InternshipManagementSystem_SpringBoot.git
+cd InternshipManagementSystem_SpringBoot
+mvn spring-boot:run
+```
+
+La base `gestion-stages` est créée automatiquement (`createDatabaseIfNotExist=true`).
+L'application est ensuite accessible sur http://localhost:8080.
+
+### Lancer avec Docker
+
+1. Construire le JAR exécutable de l'application :
+
+```bash
+mvn package
+```
+
+*(ou `./mvnw package` sous Linux/macOS, `.\mvnw.cmd package` sous Windows)*
+
+2. Lancer les conteneurs MySQL 8 et l'application Spring Boot :
+
+```bash
+docker compose up --build
+```
+
+Docker démarre d'abord le service `mysql` (`mysql:8`), attend qu'il soit prêt, puis lance l'application avec la variable d'environnement `SPRING_DATASOURCE_URL` pointant vers le conteneur MySQL.
+Au premier démarrage, le jeu d'essai de démonstration est inséré automatiquement si la base est vide.
+
+3. Accéder à l'application sur http://localhost:8080
+
+4. Arrêter les conteneurs :
+
+```bash
+docker compose down
+```

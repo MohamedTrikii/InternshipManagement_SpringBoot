@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Fiche Entreprise</title>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/bootstrap.min.css"
+	th:href="@{/css/bootstrap.min.css}"
+	/>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/mon_style.css"
+	th:href="@{/css/mon_style.css}"
+	/>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="col-md-6 col-sm-6 col-xs-12 spacer col-md-offset-3" >
+	<div class="panel panel-default">
+		<div class ="panel-heading">Saisie d'une entreprise d'accueil</div>
+		<div class= "panel-body">
+			<form th:action="@{save}" method="post" th:object ="${entreprise}">
+				<div class="form-group">
+					<label class="control-label">Nom</label>
+					<input class="form-control" type="text" th:field="*{nom}"/>
+					<span class ="red" th:errors ="*{nom}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Secteur</label>
+					<input class="form-control" type="text" th:field="*{secteur}"/>
+					<span class ="red" th:errors ="*{secteur}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Adresse</label>
+					<input class="form-control" type="text" th:field="*{adresse}"/>
+					<span class ="red" th:errors ="*{adresse}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Email</label>
+					<input class="form-control" type="email" th:field="*{email}"/>
+					<span class ="red" th:errors ="*{email}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Téléphone</label>
+					<input class="form-control" type="text" th:field="*{telephone}"/>
+					<span class ="red" th:errors ="*{telephone}"></span>
+				</div>
+				<div>
+					<button class="btn btn-primary" type="submit">Enregistrer</button>
+					<a class="btn btn-default" th:href="@{index}">Annuler</a>
+				</div>
+			</form>
+		</div>
+		<div class="panel-footer">----Gestion des entreprises----</div>
+	</div>
+</div>
+</div>
+</body>
+</html>
