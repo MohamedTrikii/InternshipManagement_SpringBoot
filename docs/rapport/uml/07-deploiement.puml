@@ -1,0 +1,22 @@
+@startuml
+!include style.inc
+left to right direction
+skinparam nodeBorderColor #17406D
+skinparam artifactBorderColor #17406D
+skinparam databaseBorderColor #17406D
+skinparam artifactBackgroundColor #FFFFFF
+skinparam databaseBackgroundColor #FFFFFF
+node "<<poste client>>\nPoste utilisateur" as poste $P {
+ artifact "Navigateur web\n(pages SSR + JavaScript CSR)" as nav
+}
+node "<<serveur>>\nHôte Docker (cible)" as hote #FFFFFF {
+ node "<<conteneur>>\napplication" as capp $M {
+  artifact "gestion-stages.jar\nSpring Boot + Tomcat embarqué" as jar
+ }
+ node "<<conteneur>>\nbase de données" as cdb $A {
+  database "MySQL 8\nschéma gestion-stages" as db
+ }
+}
+nav --> jar : HTTP 8080\nHTML ou JSON
+jar --> db : JDBC 3306
+@enduml

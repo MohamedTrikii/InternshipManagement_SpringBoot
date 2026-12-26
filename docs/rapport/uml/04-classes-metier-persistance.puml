@@ -1,0 +1,63 @@
+@startuml
+!include style.inc
+package "Couche métier" {
+interface IEnseignantService $M {
+ + ajouterEnseignant(e)
+ + supprimerEnseignant(id)
+ + chercherEnseignants(mc, page, taille)
+}
+interface IEtudiantService $M {
+ + ajouterEtudiant(e)
+ + chercherEtudiants(mc, page, taille)
+ + affecterEncadrant(idEtudiant, idEns)
+}
+interface IStageService $M {
+ + ajouterStage(s)
+ + chercherStages(mc, statut, page, taille)
+ + compterStagesParStatut()
+}
+class EnseignantServiceImpl <<@Service>> $M {
+ - enseignantRepository
+ - etudiantRepository
+}
+class EtudiantServiceImpl <<@Service>> $M {
+ - etudiantRepository
+ - enseignantRepository
+}
+class StageServiceImpl <<@Service>> $M {
+ - stageRepository
+ - etudiantRepository
+}
+}
+package "Couche accès\naux données" {
+interface EnseignantRepository $A {
+ + findByNomContainingIgnoreCase(...)
+}
+interface EtudiantRepository $A {
+ + findByNomContainingIgnoreCase(...)
+ + findByEncadrant_Id(idEnseignant)
+ + findByEncadrantIsNull()
+}
+interface StageRepository $A {
+ + chercher(mc, statut, pageable) <<@Query>>
+ + findByEtudiant_Id(idEtudiant)
+}
+interface JpaRepository <<Spring Data JPA>> $A {
+ + save() / findById() / findAll() / deleteById()
+}
+}
+hide class methods
+IEnseignantService <|.. EnseignantServiceImpl
+IEtudiantService <|.. EtudiantServiceImpl
+IStageService <|.. StageServiceImpl
+EnseignantServiceImpl --> EnseignantRepository
+EnseignantServiceImpl --> EtudiantRepository
+EtudiantServiceImpl --> EtudiantRepository
+EtudiantServiceImpl --> EnseignantRepository
+StageServiceImpl --> StageRepository
+StageServiceImpl --> EtudiantRepository
+EnseignantRepository --|> JpaRepository
+EtudiantRepository --|> JpaRepository
+StageRepository --|> JpaRepository
+hide interface fields
+@enduml

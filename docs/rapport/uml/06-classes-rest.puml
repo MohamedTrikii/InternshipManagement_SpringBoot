@@ -1,0 +1,50 @@
+@startuml
+!include style.inc
+class EspaceEtudiantRestController <<@RestController>> $P {
+ consulterMonStage(idEtudiant)
+ declarerAvancement(idEtudiant, dto)
+ modifierAvancement(idEtudiant, idEtape, dto)
+ deposerLivrable(idEtudiant, dto)
+ lireMesObservations(idEtudiant)
+}
+class StageRestController <<@RestController>> $P {
+ {method} lister / consulter / creer
+ {method} modifier / supprimer
+}
+class StageDTO <<DTO>> $P {
+ id, sujet, dateDebut, dateFin, statut
+ etudiantId, etudiantNom
+ entrepriseId, entrepriseNom
+ {static} fromEntity(s) : StageDTO
+ {static} toEntity(dto, etudiant, entreprise) : Stage
+}
+class EtapeStageDTO <<DTO>> $P {
+ id, libelle, description, avancement
+ dateDeclaration, validee, dateValidation
+}
+class LivrableDTO <<DTO>> $P {
+ id, titre, lien, dateDepot
+}
+interface IEtudiantService $M
+interface IStageService $M
+interface IEntrepriseService $M
+interface IEtapeStageService $M
+interface ILivrableService $M
+interface IObservationService $M
+hide interface members
+hide <<@RestController>> fields
+hide <<DTO>> methods
+show StageDTO methods
+IEtudiantService <-- EspaceEtudiantRestController
+IStageService <-- EspaceEtudiantRestController
+IEtapeStageService <-- EspaceEtudiantRestController
+ILivrableService <-- EspaceEtudiantRestController
+IObservationService <-- EspaceEtudiantRestController
+IStageService <-- StageRestController
+IEtudiantService <-- StageRestController
+IEntrepriseService <-- StageRestController
+EspaceEtudiantRestController ..> StageDTO
+EspaceEtudiantRestController ..> EtapeStageDTO
+EspaceEtudiantRestController ..> LivrableDTO
+StageRestController ..> StageDTO
+@enduml

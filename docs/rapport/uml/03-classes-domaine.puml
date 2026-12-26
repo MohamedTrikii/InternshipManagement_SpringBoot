@@ -1,0 +1,74 @@
+@startuml
+!include style.inc
+hide methods
+skinparam nodesep 25
+skinparam ranksep 38
+class Personne <<@MappedSuperclass>> $D {
+ # id : Long
+ # nom : String
+ # prenom : String
+ # email : String
+ # telephone : String
+}
+class Etudiant <<@Entity>> $D {
+ - matricule : String
+ - niveau : String
+}
+class Enseignant <<@Entity>> $D {
+ - grade : String
+ - departement : String
+}
+class Entreprise <<@Entity>> $D {
+ - id : Long
+ - nom : String
+ - adresse : String
+ - secteur : String
+ - email : String
+ - telephone : String
+}
+class Stage <<@Entity>> $D {
+ - id : Long
+ - sujet : String
+ - description : String
+ - dateDebut : Date
+ - dateFin : Date
+ - statut : String
+}
+class Reunion <<@Entity>> $D {
+ - id : Long
+ - dateReunion : Date
+ - sujet : String
+ - compteRendu : String
+}
+class Observation <<@Entity>> $D {
+ - id : Long
+ - dateObservation : Date
+ - contenu : String
+ - recommandation : String
+}
+class EtapeStage <<@Entity>> $D {
+ - id : Long
+ - libelle : String
+ - description : String
+ - avancement : int
+ - dateDeclaration : Date
+ - validee : boolean
+ - dateValidation : Date
+}
+class Livrable <<@Entity>> $D {
+ - id : Long
+ - titre : String
+ - lien : String
+ - description : String
+ - dateDepot : Date
+}
+Personne <|-- Enseignant
+Personne <|-- Etudiant
+Enseignant "1  " <-right-> "  N" Etudiant : encadre
+Etudiant "1  " <-right-> "  1" Stage : effectue
+Stage "N  " <-right-> "  1" Entreprise : accueille
+Stage "1  " <--> "  N  " Reunion
+Stage "1  " <--> "  N  " Observation
+Stage "1  " <--> "  N  " EtapeStage
+Stage "1  " <--> "  N  " Livrable
+@enduml

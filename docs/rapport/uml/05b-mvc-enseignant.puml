@@ -1,0 +1,39 @@
+@startuml
+!include style.inc
+class SuiviController <<@Controller>> $P {
+ etudiants(model, session)
+ suivi(model, session, id)
+ validerEtape(session, id)
+}
+class ReunionController <<@Controller>> $P {
+ {method} form / save / edit
+ {method} update / delete
+}
+class ObservationController <<@Controller>> $P {
+ {method} form / save / delete
+}
+class VerificationAcces <<utilitaire>> $P {
+ {static} getIdEnseignant(session) : Long
+ {static} estEncadrant(session, e) : boolean
+ {static} estEncadrant(session, s) : boolean
+}
+interface IEtudiantService $M
+interface IStageService $M
+interface IReunionService $M
+interface IObservationService $M
+interface IEtapeStageService $M
+hide interface members
+hide class fields
+VerificationAcces <.. SuiviController
+VerificationAcces <.. ReunionController
+VerificationAcces <.. ObservationController
+SuiviController --> IEtudiantService
+SuiviController --> IStageService
+SuiviController --> IEtapeStageService
+SuiviController --> IReunionService
+SuiviController --> IObservationService
+ReunionController --> IReunionService
+ReunionController --> IStageService
+ObservationController --> IObservationService
+ObservationController --> IStageService
+@enduml
