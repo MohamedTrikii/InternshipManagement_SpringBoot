@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.EtapeStageDTO;
 import spring.stages.dto.ObservationDTO;
 import spring.stages.dto.ReunionDTO;
@@ -67,20 +68,20 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant, étudiant ou stage introuvable")
 	})
 	@RequestMapping(value = "/enseignants/{idEnseignant}/etudiants/{idEtudiant}/stage", method = RequestMethod.GET)
-	public ResponseEntity<StageDTO> consulterStageEtudiant(
+	public ResponseEntity<?> consulterStageEtudiant(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		Etudiant etudiant = etudiantService.getEtudiant(idEtudiant);
 		if (etudiant == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Étudiant introuvable", 404));
 		if (!estEncadrant(idEnseignant, etudiant))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé : cet étudiant n'est pas affecté à cet enseignant", 403));
 		Stage stage = stageService.getStageParEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Stage introuvable", 404));
 		return ResponseEntity.ok(StageDTO.fromEntity(stage));
 	}
 
@@ -92,17 +93,17 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
 	@RequestMapping(value = "/reunions", method = RequestMethod.GET)
-	public ResponseEntity<List<ReunionDTO>> listerReunions(
+	public ResponseEntity<?> listerReunions(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant du stage", example = "10") @RequestParam(name = "idStage") Long idStage)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		Stage stage = stageService.getStage(idStage);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Stage introuvable", 404));
 		if (!estEncadrant(idEnseignant, stage))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		return ResponseEntity.ok(ReunionDTO.fromEntityList(
 				reunionService.listerReunionsParStage(idStage)));
 	}
@@ -116,19 +117,19 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
 	@RequestMapping(value = "/reunions", method = RequestMethod.POST)
-	public ResponseEntity<ReunionDTO> ajouterReunion(
+	public ResponseEntity<?> ajouterReunion(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Valid @RequestBody ReunionDTO dto)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		if (dto.getStageId() == null)
-			return ResponseEntity.badRequest().build();
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiErreurDTO("Données invalides : le stage est obligatoire", 400));
 		Stage stage = stageService.getStage(dto.getStageId());
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Stage introuvable", 404));
 		if (!estEncadrant(idEnseignant, stage))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		Reunion r = ReunionDTO.toEntity(dto, stage);
 		Reunion creee = reunionService.ajouterReunion(r);
 		return ResponseEntity.status(HttpStatus.CREATED).body(ReunionDTO.fromEntity(creee));
@@ -143,18 +144,18 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou réunion introuvable")
 	})
 	@RequestMapping(value = "/reunions/{idReunion}", method = RequestMethod.PUT)
-	public ResponseEntity<ReunionDTO> modifierReunion(
+	public ResponseEntity<?> modifierReunion(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de la réunion", example = "1") @PathVariable("idReunion") Long idReunion,
 			@Valid @RequestBody ReunionDTO dto)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		Reunion existante = reunionService.getReunion(idReunion);
 		if (existante == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Réunion introuvable", 404));
 		if (!estEncadrant(idEnseignant, existante.getStage()))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		ReunionDTO.copierChamps(dto, existante, existante.getStage());
 		Reunion modifiee = reunionService.modifierReunion(existante);
 		return ResponseEntity.ok(ReunionDTO.fromEntity(modifiee));
@@ -168,17 +169,17 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou réunion introuvable")
 	})
 	@RequestMapping(value = "/reunions/{idReunion}", method = RequestMethod.DELETE)
-	public ResponseEntity<Void> supprimerReunion(
+	public ResponseEntity<?> supprimerReunion(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de la réunion", example = "1") @PathVariable("idReunion") Long idReunion)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		Reunion existante = reunionService.getReunion(idReunion);
 		if (existante == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Réunion introuvable", 404));
 		if (!estEncadrant(idEnseignant, existante.getStage()))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		reunionService.supprimerReunion(idReunion);
 		return ResponseEntity.noContent().build();
 	}
@@ -191,17 +192,17 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
 	@RequestMapping(value = "/observations", method = RequestMethod.GET)
-	public ResponseEntity<List<ObservationDTO>> listerObservations(
+	public ResponseEntity<?> listerObservations(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant du stage", example = "10") @RequestParam(name = "idStage") Long idStage)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		Stage stage = stageService.getStage(idStage);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Stage introuvable", 404));
 		if (!estEncadrant(idEnseignant, stage))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		return ResponseEntity.ok(ObservationDTO.fromEntityList(
 				observationService.listerObservationsParStage(idStage)));
 	}
@@ -215,19 +216,19 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
 	@RequestMapping(value = "/observations", method = RequestMethod.POST)
-	public ResponseEntity<ObservationDTO> ajouterObservation(
+	public ResponseEntity<?> ajouterObservation(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Valid @RequestBody ObservationDTO dto)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		if (dto.getStageId() == null)
-			return ResponseEntity.badRequest().build();
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiErreurDTO("Données invalides : le stage est obligatoire", 400));
 		Stage stage = stageService.getStage(dto.getStageId());
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Stage introuvable", 404));
 		if (!estEncadrant(idEnseignant, stage))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		Observation o = ObservationDTO.toEntity(dto, stage);
 		Observation creee = observationService.ajouterObservation(o);
 		return ResponseEntity.status(HttpStatus.CREATED).body(ObservationDTO.fromEntity(creee));
@@ -241,17 +242,17 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou observation introuvable")
 	})
 	@RequestMapping(value = "/observations/{idObservation}", method = RequestMethod.DELETE)
-	public ResponseEntity<Void> supprimerObservation(
+	public ResponseEntity<?> supprimerObservation(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de l'observation", example = "1") @PathVariable("idObservation") Long idObservation)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		Observation existante = observationService.getObservation(idObservation);
 		if (existante == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Observation introuvable", 404));
 		if (!estEncadrant(idEnseignant, existante.getStage()))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		observationService.supprimerObservation(idObservation);
 		return ResponseEntity.noContent().build();
 	}
@@ -264,17 +265,17 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
 	})
 	@RequestMapping(value = "/etapes", method = RequestMethod.GET)
-	public ResponseEntity<List<EtapeStageDTO>> listerEtapes(
+	public ResponseEntity<?> listerEtapes(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant du stage", example = "10") @RequestParam(name = "idStage") Long idStage)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		Stage stage = stageService.getStage(idStage);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Stage introuvable", 404));
 		if (!estEncadrant(idEnseignant, stage))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		return ResponseEntity.ok(EtapeStageDTO.fromEntityList(
 				etapeStageService.listerEtapesParStage(idStage)));
 	}
@@ -287,17 +288,17 @@ public class SuiviEnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant ou étape introuvable")
 	})
 	@RequestMapping(value = "/etapes/{idEtape}/validation", method = RequestMethod.PUT)
-	public ResponseEntity<EtapeStageDTO> validerEtape(
+	public ResponseEntity<?> validerEtape(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
 			@Parameter(description = "Identifiant de l'étape", example = "1") @PathVariable("idEtape") Long idEtape)
 	{
 		if (enseignantService.getEnseignant(idEnseignant) == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		EtapeStage etape = etapeStageService.getEtape(idEtape);
 		if (etape == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Étape introuvable", 404));
 		if (!estEncadrant(idEnseignant, etape.getStage()))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		EtapeStage validee = etapeStageService.validerEtape(idEtape);
 		return ResponseEntity.ok(EtapeStageDTO.fromEntity(validee));
 	}

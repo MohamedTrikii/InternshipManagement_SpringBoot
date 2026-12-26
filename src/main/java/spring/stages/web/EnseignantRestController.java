@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.EnseignantDTO;
 import spring.stages.dto.EtudiantDTO;
 import spring.stages.model.Enseignant;
@@ -62,12 +63,12 @@ public class EnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.GET)
-	public ResponseEntity<EnseignantDTO> getParId(
+	public ResponseEntity<?> getParId(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("id") Long id)
 	{
 		Enseignant e = enseignantService.getEnseignant(id);
 		if (e == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		return ResponseEntity.ok(EnseignantDTO.fromEntity(e));
 	}
 
@@ -78,12 +79,12 @@ public class EnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant introuvable")
 	})
 	@RequestMapping(value = "/{id}/etudiants", method = RequestMethod.GET)
-	public ResponseEntity<List<EtudiantDTO>> listerEtudiantsEncadres(
+	public ResponseEntity<?> listerEtudiantsEncadres(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("id") Long id)
 	{
 		Enseignant e = enseignantService.getEnseignant(id);
 		if (e == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		return ResponseEntity.ok(EtudiantDTO.fromEntityList(etudiantService.listerEtudiantsParEncadrant(id)));
 	}
 
@@ -109,13 +110,13 @@ public class EnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.PUT)
-	public ResponseEntity<EnseignantDTO> modifier(
+	public ResponseEntity<?> modifier(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("id") Long id,
 			@Valid @RequestBody EnseignantDTO dto)
 	{
 		Enseignant existant = enseignantService.getEnseignant(id);
 		if (existant == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		EnseignantDTO.copierChamps(dto, existant);
 		Enseignant modifie = enseignantService.modifierEnseignant(existant);
 		return ResponseEntity.ok(EnseignantDTO.fromEntity(modifie));
@@ -128,12 +129,12 @@ public class EnseignantRestController
 			@ApiResponse(responseCode = "404", description = "Enseignant introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-	public ResponseEntity<Void> supprimer(
+	public ResponseEntity<?> supprimer(
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("id") Long id)
 	{
 		Enseignant existant = enseignantService.getEnseignant(id);
 		if (existant == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
 		enseignantService.supprimerEnseignant(id);
 		return ResponseEntity.noContent().build();
 	}

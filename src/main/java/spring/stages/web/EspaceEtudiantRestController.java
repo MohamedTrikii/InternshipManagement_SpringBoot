@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import spring.stages.dto.EtapeStageDTO;
+import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.LivrableDTO;
 import spring.stages.dto.ObservationDTO;
 import spring.stages.dto.StageDTO;
@@ -59,12 +60,13 @@ public class EspaceEtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant ou stage introuvable")
 	})
 	@RequestMapping(value = "/stage", method = RequestMethod.GET)
-	public ResponseEntity<StageDTO> consulterMonStage(
+	public ResponseEntity<?> consulterMonStage(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant)
 	{
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		return ResponseEntity.ok(StageDTO.fromEntity(stage));
 	}
 
@@ -75,12 +77,13 @@ public class EspaceEtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant ou stage introuvable")
 	})
 	@RequestMapping(value = "/etapes", method = RequestMethod.GET)
-	public ResponseEntity<List<EtapeStageDTO>> listerMesEtapes(
+	public ResponseEntity<?> listerMesEtapes(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant)
 	{
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		return ResponseEntity.ok(EtapeStageDTO.fromEntityList(
 				etapeStageService.listerEtapesParStage(stage.getId())));
 	}
@@ -93,13 +96,14 @@ public class EspaceEtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant ou stage introuvable")
 	})
 	@RequestMapping(value = "/etapes", method = RequestMethod.POST)
-	public ResponseEntity<EtapeStageDTO> declarerAvancement(
+	public ResponseEntity<?> declarerAvancement(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant,
 			@Valid @RequestBody EtapeStageDTO dto)
 	{
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		EtapeStage etape = EtapeStageDTO.toEntity(dto, stage);
 		EtapeStage enregistree = etapeStageService.declarerAvancement(etape);
 		return ResponseEntity.status(HttpStatus.CREATED).body(EtapeStageDTO.fromEntity(enregistree));
@@ -114,20 +118,22 @@ public class EspaceEtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant, stage ou étape introuvable")
 	})
 	@RequestMapping(value = "/etapes/{idEtape}", method = RequestMethod.PUT)
-	public ResponseEntity<EtapeStageDTO> modifierAvancement(
+	public ResponseEntity<?> modifierAvancement(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant,
 			@Parameter(description = "Identifiant de l'étape", example = "1") @PathVariable("idEtape") Long idEtape,
 			@Valid @RequestBody EtapeStageDTO dto)
 	{
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		EtapeStage existante = etapeStageService.getEtape(idEtape);
 		if (existante == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étape introuvable", 404));
 		// un étudiant ne peut modifier que ses propres étapes
 		if (!appartientAuStage(existante.getStage(), stage))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé : cette étape appartient à un autre étudiant", 403));
 		EtapeStageDTO.copierChampsDeclaration(dto, existante);
 		EtapeStage modifiee = etapeStageService.declarerAvancement(existante);
 		return ResponseEntity.ok(EtapeStageDTO.fromEntity(modifiee));
@@ -140,12 +146,13 @@ public class EspaceEtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant ou stage introuvable")
 	})
 	@RequestMapping(value = "/livrables", method = RequestMethod.GET)
-	public ResponseEntity<List<LivrableDTO>> listerMesLivrables(
+	public ResponseEntity<?> listerMesLivrables(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant)
 	{
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		return ResponseEntity.ok(LivrableDTO.fromEntityList(
 				livrableService.listerLivrablesParStage(stage.getId())));
 	}
@@ -158,13 +165,14 @@ public class EspaceEtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant ou stage introuvable")
 	})
 	@RequestMapping(value = "/livrables", method = RequestMethod.POST)
-	public ResponseEntity<LivrableDTO> deposerLivrable(
+	public ResponseEntity<?> deposerLivrable(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant,
 			@Valid @RequestBody LivrableDTO dto)
 	{
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		Livrable livrable = LivrableDTO.toEntity(dto, stage);
 		Livrable depose = livrableService.deposerLivrable(livrable);
 		return ResponseEntity.status(HttpStatus.CREATED).body(LivrableDTO.fromEntity(depose));
@@ -178,19 +186,21 @@ public class EspaceEtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant, stage ou livrable introuvable")
 	})
 	@RequestMapping(value = "/livrables/{idLivrable}", method = RequestMethod.DELETE)
-	public ResponseEntity<Void> supprimerLivrable(
+	public ResponseEntity<?> supprimerLivrable(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant,
 			@Parameter(description = "Identifiant du livrable", example = "1") @PathVariable("idLivrable") Long idLivrable)
 	{
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		Livrable existant = livrableService.getLivrable(idLivrable);
 		if (existant == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Livrable introuvable", 404));
 		// un étudiant ne peut supprimer que ses propres livrables
 		if (!appartientAuStage(existant.getStage(), stage))
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé : ce livrable appartient à un autre étudiant", 403));
 		livrableService.supprimerLivrable(idLivrable);
 		return ResponseEntity.noContent().build();
 	}
@@ -202,12 +212,13 @@ public class EspaceEtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant ou stage introuvable")
 	})
 	@RequestMapping(value = "/observations", method = RequestMethod.GET)
-	public ResponseEntity<List<ObservationDTO>> lireMesObservations(
+	public ResponseEntity<?> lireMesObservations(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant)
 	{
 		Stage stage = getStageEtudiant(idEtudiant);
 		if (stage == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		return ResponseEntity.ok(ObservationDTO.fromEntityList(
 				observationService.listerObservationsParStage(stage.getId())));
 	}

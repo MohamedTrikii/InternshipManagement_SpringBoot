@@ -129,7 +129,9 @@ class EtudiantRestControllerTest
 		mockMvc.perform(post("/api/etudiants")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(jsonInvalide))
-			.andExpect(status().isBadRequest());
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.message").value("Données invalides"))
+			.andExpect(jsonPath("$.statut").value(400));
 
 		verify(etudiantService, never()).ajouterEtudiant(any());
 	}

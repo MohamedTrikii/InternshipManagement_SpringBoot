@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import spring.stages.dto.EtudiantDTO;
+import spring.stages.dto.ApiErreurDTO;
 import spring.stages.model.Etudiant;
 import spring.stages.service.IEtudiantService;
 
@@ -69,12 +70,13 @@ public class EtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.GET)
-	public ResponseEntity<EtudiantDTO> getParId(
+	public ResponseEntity<?> getParId(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("id") Long id)
 	{
 		Etudiant e = etudiantService.getEtudiant(id);
 		if (e == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant introuvable", 404));
 		return ResponseEntity.ok(EtudiantDTO.fromEntity(e));
 	}
 
@@ -100,13 +102,14 @@ public class EtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant introuvable")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.PUT)
-	public ResponseEntity<EtudiantDTO> modifier(
+	public ResponseEntity<?> modifier(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("id") Long id,
 			@Valid @RequestBody EtudiantDTO dto)
 	{
 		Etudiant existant = etudiantService.getEtudiant(id);
 		if (existant == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant introuvable", 404));
 		EtudiantDTO.copierChamps(dto, existant);
 		Etudiant modifie = etudiantService.modifierEtudiant(existant);
 		return ResponseEntity.ok(EtudiantDTO.fromEntity(modifie));
@@ -120,15 +123,16 @@ public class EtudiantRestController
 			@ApiResponse(responseCode = "409", description = "Conflit : l'étudiant possède un stage")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-	public ResponseEntity<Void> supprimer(
+	public ResponseEntity<?> supprimer(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("id") Long id)
 	{
 		Etudiant existant = etudiantService.getEtudiant(id);
 		if (existant == null)
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant introuvable", 404));
 		// un étudiant qui a un stage ne peut pas être supprimé (clé étrangère)
 		if (existant.getStage() != null)
-			return ResponseEntity.status(HttpStatus.CONFLICT).build();
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErreurDTO("L'étudiant possède déjà un stage", 409));
 		etudiantService.supprimerEtudiant(id);
 		return ResponseEntity.noContent().build();
 	}
@@ -141,7 +145,7 @@ public class EtudiantRestController
 			@ApiResponse(responseCode = "404", description = "Étudiant ou enseignant introuvable")
 	})
 	@RequestMapping(value = "/{id}/encadrant/{idEns}", method = RequestMethod.PUT)
-	public ResponseEntity<EtudiantDTO> affecterEncadrant(
+	public ResponseEntity<?> affecterEncadrant(
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("id") Long id,
 			@Parameter(description = "Identifiant de l'enseignant encadrant", example = "2") @PathVariable("idEns") Long idEns)
 	{
@@ -152,7 +156,8 @@ public class EtudiantRestController
 		}
 		catch (EntityNotFoundException ex)
 		{
-			return ResponseEntity.notFound().build();
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou enseignant introuvable", 404));
 		}
 	}
 }
