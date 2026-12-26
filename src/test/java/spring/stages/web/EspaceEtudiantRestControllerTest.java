@@ -107,6 +107,25 @@ class EspaceEtudiantRestControllerTest
 	}
 
 	@Test
+	void deposerLivrable_lienJavascript_retourne400() throws Exception
+	{
+		String json = """
+				{
+					"titre": "Rapport",
+					"lien": "javascript:alert(1)"
+				}
+				""";
+
+		mockMvc.perform(post("/api/etudiants/1/livrables")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.erreurs.lien").value("Le lien doit commencer par http:// ou https://"));
+
+		verify(livrableService, never()).deposerLivrable(any());
+	}
+
+	@Test
 	void declarerAvancement_valide_retourne201() throws Exception
 	{
 		Etudiant et = creerEtudiant(1L, "Ben Ali");

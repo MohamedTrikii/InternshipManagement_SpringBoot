@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import spring.stages.model.Livrable;
@@ -29,6 +30,7 @@ public class LivrableDTO
 	@Schema(description = "Lien vers le livrable (Git, Drive, etc.)", example = "https://github.com/exemple/rapport-stage")
 	@NotNull(message = "Le lien du livrable est obligatoire")
 	@Size(min = 3, max = 255, message = "Le lien doit contenir entre 3 et 255 caractères")
+	@Pattern(regexp = "^https?://[^\\s\"'<>]+$", message = "Le lien doit commencer par http:// ou https://")
 	private String lien;
 
 	@Schema(description = "Description complémentaire du livrable", example = "Version 1 du rapport incluant l'état de l'art")

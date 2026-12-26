@@ -85,6 +85,24 @@ class EtudiantRestControllerTest
 	}
 
 	@Test
+	void getEtudiantIdInvalideRetourne400() throws Exception
+	{
+		mockMvc.perform(get("/api/etudiants/abc"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.message").value("Paramètre invalide : id"))
+			.andExpect(jsonPath("$.statut").value(400));
+	}
+
+	@Test
+	void methodeNonAutoriseeRetourne405() throws Exception
+	{
+		mockMvc.perform(delete("/api/etudiants"))
+			.andExpect(status().isMethodNotAllowed())
+			.andExpect(jsonPath("$.message").value("Méthode non autorisée"))
+			.andExpect(jsonPath("$.statut").value(405));
+	}
+
+	@Test
 	void getEtudiantExistantRetourne200() throws Exception
 	{
 		Etudiant e = creerEtudiant(1L, "Ben Ali", "Sami", "ETU001");
