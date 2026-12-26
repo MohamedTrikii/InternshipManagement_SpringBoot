@@ -36,7 +36,7 @@ public class LivrableDTO
 	private String description;
 
 	@Schema(description = "Date de dépôt (format yyyy-MM-dd, date du jour par défaut)", example = "2026-04-01")
-	@JsonFormat(pattern = "yyyy-MM-dd")
+	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Africa/Tunis")
 	private Date dateDepot;
 
 	@Schema(description = "Identifiant du stage concerné", example = "10")

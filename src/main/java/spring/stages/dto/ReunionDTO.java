@@ -23,7 +23,7 @@ public class ReunionDTO
 
 	@Schema(description = "Date de la réunion (format yyyy-MM-dd)", example = "2026-03-15")
 	@NotNull(message = "La date de réunion est obligatoire")
-	@JsonFormat(pattern = "yyyy-MM-dd")
+	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Africa/Tunis")
 	private Date dateReunion;
 
 	@Schema(description = "Sujet de la réunion", example = "Point d'avancement sur l'architecture")

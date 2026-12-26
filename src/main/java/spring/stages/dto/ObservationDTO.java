@@ -22,7 +22,7 @@ public class ObservationDTO
 	private Long id;
 
 	@Schema(description = "Date de l'observation (format yyyy-MM-dd, date du jour par défaut)", example = "2026-03-20")
-	@JsonFormat(pattern = "yyyy-MM-dd")
+	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Africa/Tunis")
 	private Date dateObservation;
 
 	@Schema(description = "Contenu de l'observation", example = "Bon avancement sur la couche service et les tests unitaires")

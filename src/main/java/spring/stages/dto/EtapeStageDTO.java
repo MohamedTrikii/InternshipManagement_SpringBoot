@@ -38,14 +38,14 @@ public class EtapeStageDTO
 	private int avancement;
 
 	@Schema(description = "Date de déclaration par l'étudiant (format yyyy-MM-dd)", example = "2026-03-10")
-	@JsonFormat(pattern = "yyyy-MM-dd")
+	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Africa/Tunis")
 	private Date dateDeclaration;
 
 	@Schema(description = "Indique si l'étape a été validée par l'encadrant", example = "false")
 	private boolean validee;
 
 	@Schema(description = "Date de validation par l'encadrant (format yyyy-MM-dd)", example = "2026-03-12")
-	@JsonFormat(pattern = "yyyy-MM-dd")
+	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Africa/Tunis")
 	private Date dateValidation;
 
 	@Schema(description = "Identifiant du stage concerné", example = "10")
