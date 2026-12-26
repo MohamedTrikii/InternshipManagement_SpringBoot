@@ -16,17 +16,17 @@ for %%a in (%*) do (
     if /i "%%~a"=="/local" set "MODE=local"
 )
 
-if not defined MODE (
-    if defined QUIET (
-        set "MODE=local"
-    ) else (
-        echo Choisir le mode d'arret :
-        echo   [1] Local ^(arreter l'application et MySQL^) [defaut]
-        echo   [2] Docker ^(docker compose down^)
-        set /p "CHOIX=Votre choix (1 ou 2) : "
-        if "%CHOIX%"=="2" (set "MODE=docker") else (set "MODE=local")
-    )
-)
+if defined MODE goto :mode_choisi
+set "MODE=local"
+if defined QUIET goto :mode_choisi
+rem Hors parentheses : dans un bloc, %CHOIX% serait lu avant la saisie
+echo Choisir le mode d'arret :
+echo   [1] Local (arreter l'application et MySQL) [defaut]
+echo   [2] Docker (docker compose down)
+set "CHOIX="
+set /p "CHOIX=Votre choix (1 ou 2) : "
+if "%CHOIX%"=="2" set "MODE=docker"
+:mode_choisi
 
 if /i "%MODE%"=="docker" goto :docker_stop
 

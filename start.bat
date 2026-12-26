@@ -16,17 +16,17 @@ for %%a in (%*) do (
     if /i "%%~a"=="/local" set "MODE=local"
 )
 
-if not defined MODE (
-    if defined QUIET (
-        set "MODE=local"
-    ) else (
-        echo Choisir le mode de demarrage :
-        echo   [1] Local ^(XAMPP MySQL + Maven^) [defaut]
-        echo   [2] Docker ^(docker compose up -d --build^)
-        set /p "CHOIX=Votre choix (1 ou 2) : "
-        if "%CHOIX%"=="2" (set "MODE=docker") else (set "MODE=local")
-    )
-)
+if defined MODE goto :mode_choisi
+set "MODE=local"
+if defined QUIET goto :mode_choisi
+rem Hors parentheses : dans un bloc, %CHOIX% serait lu avant la saisie
+echo Choisir le mode de demarrage :
+echo   [1] Local (XAMPP MySQL + Maven) [defaut]
+echo   [2] Docker (docker compose up -d --build)
+set "CHOIX="
+set /p "CHOIX=Votre choix (1 ou 2) : "
+if "%CHOIX%"=="2" set "MODE=docker"
+:mode_choisi
 
 rem --- Le port 8080 doit etre libre ---
 call :port 8080
@@ -35,8 +35,6 @@ if not errorlevel 1 (
     echo Ouvrir %URL% ou lancer stop.bat.
     goto :erreur
 )
-
-if /i "%MODE%"=="docker" goto :docker_start
 
 rem --- Choix du JDK : 21 ou 17, sinon JAVA_HOME ---
 set "JDK="
@@ -47,6 +45,8 @@ if not defined JAVA_HOME (
     goto :erreur
 )
 echo JDK    : %JAVA_HOME%
+
+if /i "%MODE%"=="docker" goto :docker_start
 
 rem --- MySQL ---
 call :port 3306
@@ -122,18 +122,18 @@ if errorlevel 1 (
     echo Docker est introuvable dans le PATH. Installer Docker Desktop puis reessayer.
     goto :erreur
 )
-if not exist "target\gestion-stages-0.0.1-SNAPSHOT.jar" (
-    echo JAR absent : construction avec mvnw package...
-    call .\mvnw.cmd package -DskipTests
-    if errorlevel 1 (
-        echo Echec de la construction du JAR.
-        goto :erreur
-    )
+rem Toujours reconstruire : un ancien JAR lancerait une ancienne version du code
+echo Construction du JAR...
+call .\mvnw.cmd -q package -DskipTests
+if errorlevel 1 (
+    echo Echec de la construction du JAR.
+    goto :erreur
 )
 echo Docker : demarrage de mysql et de l'application...
 docker compose up -d --build
 if errorlevel 1 (
-    echo Echec de docker compose up. Verifier que Docker Desktop est demarre.
+    echo Echec de docker compose up. Verifier que Docker Desktop est demarre
+    echo et que le port 3306 est libre : arreter le MySQL de XAMPP.
     goto :erreur
 )
 echo Application Docker : attente de disponibilite...
