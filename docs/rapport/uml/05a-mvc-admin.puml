@@ -1,0 +1,42 @@
+@startuml
+!include style.inc
+class AccueilController <<@Controller>> $P {
+ accueil(model)
+ choisirProfil(session, profil, id)
+ deconnexion(session)
+}
+class EtudiantController <<@Controller>> $P {
+ {method} index / form / save
+ {method} edit / update / delete
+ {method} affectation / affecter
+}
+class EnseignantController <<@Controller>> $P {
+ {method} index / form / save
+ {method} edit / update / delete
+}
+class EntrepriseController <<@Controller>> $P {
+ {method} index / form / save
+ {method} edit / update / delete
+}
+class StageController <<@Controller>> $P {
+ {method} index / form / save
+ {method} edit / update / delete
+ statistiques(model)
+}
+interface IEtudiantService $M
+interface IEnseignantService $M
+interface IEntrepriseService $M
+interface IStageService $M
+hide interface members
+hide class fields
+AccueilController --> IEnseignantService
+AccueilController --> IEtudiantService
+EtudiantController --> IEtudiantService
+EtudiantController --> IEnseignantService
+EnseignantController --> IEnseignantService
+EnseignantController --> IEtudiantService
+EntrepriseController --> IEntrepriseService
+StageController --> IStageService
+StageController --> IEtudiantService
+StageController --> IEntrepriseService
+@enduml

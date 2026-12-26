@@ -1,0 +1,29 @@
+@startuml
+!include style.inc
+skinparam folderBorderColor #17406D
+package "Couche présentation (UI Layer)" as CP {
+ folder "**templates**\nvues Thymeleaf (View)" as tpl $P
+ folder "**controller**\n@Controller (SSR)" as ctl $P
+ folder "**web**\n@RestController (REST)" as web $P
+ folder "**dto**\nobjets échangés en JSON" as dto $P
+}
+package "Couche métier (Business Layer)" as CM {
+ folder "**service**\ninterfaces IXxxService" as svc $M
+ folder "**service.impl**\n@Service" as impl $M
+}
+package "Couche accès aux données\n(Data Access Layer)" as CA {
+ folder "**repository**\ninterfaces JpaRepository" as rep $A
+}
+package "Domaine" as CD {
+ folder "**model**\n@Entity (Model)" as mod $D
+}
+ctl ..> tpl
+web ..> dto
+ctl ..> svc
+web ..> svc
+impl .left.|> svc
+impl ..> rep
+rep ..> mod
+svc ..> mod
+dto ..> mod
+@enduml

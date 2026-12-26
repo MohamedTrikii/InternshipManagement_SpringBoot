@@ -1,0 +1,34 @@
+@startuml
+!include style.inc
+hide footbox
+skinparam ParticipantPadding 2
+actor "Enseignant\n(navigateur)" as N
+box "Présentation" #F3F7FC
+participant ":Suivi\nController" as C $P
+participant ":Verification\nAcces" as V $P
+end box
+box "Métier" #FEFAF0
+participant ":EtapeStage\nServiceImpl" as S $M
+end box
+box "Accès aux données" #F4F9F3
+participant ":EtapeStage\nRepository" as R $A
+end box
+N -> C : GET /enseignant/\nvaliderEtape?id=2
+C -> V : getIdEnseignant(session)
+V --> C : idEnseignant
+C -> S : getEtape(2)
+S -> R : findById(2)
+R --> S : étape
+S --> C : étape
+C -> V : estEncadrant(session, stage)
+V --> C : vrai ou faux
+alt étape absente ou enseignant non encadrant
+ C --> N : redirection vers\n/enseignant/etudiants
+else accès autorisé
+ C -> S : validerEtape(2)
+ S -> R : save(étape validée)
+ C --> N : redirection vers\n/enseignant/suivi?id=1
+ N -> C : GET /enseignant/\nsuivi?id=1
+ C --> N : page HTML\n(Thymeleaf)
+end
+@enduml
