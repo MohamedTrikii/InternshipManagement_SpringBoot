@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Tableau de bord</title>
+	<link rel="stylesheet" href="../css/bootstrap.min.css">
+</head>
+<body>
+	<div class="container">
+		<h1>Tableau de bord</h1>
+		<div id="erreur" class="alert alert-danger" style="display:none"></div>
+
+		<h2>Stages par statut</h2>
+		<table class="table table-bordered table-striped">
+			<thead><tr><th>Statut</th><th>Nombre</th></tr></thead>
+			<tbody id="statuts-corps"></tbody>
+		</table>
+
+		<h2>Stages par entreprise</h2>
+		<table class="table table-bordered table-striped">
+			<thead><tr><th>Entreprise</th><th>Nombre</th></tr></thead>
+			<tbody id="entreprises-corps"></tbody>
+		</table>
+
+		<h2>Étudiants sans encadrant</h2>
+		<table class="table table-bordered table-striped">
+			<thead><tr><th>Nombre d'étudiants</th></tr></thead>
+			<tbody id="sans-encadrant-corps"></tbody>
+		</table>
+	</div>
+
+	<script src="api.js"></script>
+	<script>
+	(function () {
+		var api = window.CsrApi;
+		var erreur = document.getElementById('erreur');
+
+		function remplirTable(corpsId, donnees) {
+			var corps = document.getElementById(corpsId);
+			corps.innerHTML = '';
+			Object.keys(donnees || {}).forEach(function (cle) {
+				var ligne = document.createElement('tr');
+				var celluleCle = document.createElement('td');
+				var celluleValeur = document.createElement('td');
+				celluleCle.textContent = cle;
+				celluleValeur.textContent = donnees[cle];
+				ligne.appendChild(celluleCle);
+				ligne.appendChild(celluleValeur);
+				corps.appendChild(ligne);
+			});
+		}
+
+		api.get('/api/statistiques').then(function (stats) {
+			remplirTable('statuts-corps', stats.stagesParStatut);
+			remplirTable('entreprises-corps', stats.stagesParEntreprise);
+
+			var corps = document.getElementById('sans-encadrant-corps');
+			corps.innerHTML = '';
+			var ligne = document.createElement('tr');
+			var cellule = document.createElement('td');
+			cellule.textContent = stats.etudiantsSansEncadrant;
+			ligne.appendChild(cellule);
+			corps.appendChild(ligne);
+		}).catch(function (e) {
+			api.afficherErreur(erreur, e);
+		});
+	})();
+	</script>
+</body>
+</html>
