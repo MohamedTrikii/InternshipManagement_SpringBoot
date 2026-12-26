@@ -1,10 +1,32 @@
 @echo off
-rem Lance MySQL (XAMPP) si besoin, puis l'application sur http://localhost:8080
+rem Lance l'application en mode local (XAMPP MySQL + Maven) ou Docker (docker compose)
 setlocal
 cd /d "%~dp0"
 set "XAMPP=C:\xampp"
 set "URL=http://localhost:8080"
 set "MARQUE=%TEMP%\gestion-stages-mysql.txt"
+set "QUIET="
+set "MODE="
+
+for %%a in (%*) do (
+    if /i "%%~a"=="/q" set "QUIET=1"
+    if /i "%%~a"=="docker" set "MODE=docker"
+    if /i "%%~a"=="/docker" set "MODE=docker"
+    if /i "%%~a"=="local" set "MODE=local"
+    if /i "%%~a"=="/local" set "MODE=local"
+)
+
+if not defined MODE (
+    if defined QUIET (
+        set "MODE=local"
+    ) else (
+        echo Choisir le mode de demarrage :
+        echo   [1] Local ^(XAMPP MySQL + Maven^) [defaut]
+        echo   [2] Docker ^(docker compose up -d --build^)
+        set /p "CHOIX=Votre choix (1 ou 2) : "
+        if "%CHOIX%"=="2" (set "MODE=docker") else (set "MODE=local")
+    )
+)
 
 rem --- Le port 8080 doit etre libre ---
 call :port 8080
@@ -13,6 +35,8 @@ if not errorlevel 1 (
     echo Ouvrir %URL% ou lancer stop.bat.
     goto :erreur
 )
+
+if /i "%MODE%"=="docker" goto :docker_start
 
 rem --- Choix du JDK : 21 ou 17, sinon JAVA_HOME ---
 set "JDK="
@@ -58,7 +82,7 @@ if %n% geq 30 (
 call :pause1s
 goto :attente_mysql
 
-rem --- Application ---
+rem --- Application (local) ---
 :application
 echo Application : demarrage, patienter (journal : app.log)...
 type nul > app.log
@@ -91,13 +115,47 @@ echo L'application n'a pas demarre. Erreurs :
 findstr /c:"ERROR" app.log
 goto :erreur
 
+rem --- Application (Docker) ---
+:docker_start
+where docker >nul 2>&1
+if errorlevel 1 (
+    echo Docker est introuvable dans le PATH. Installer Docker Desktop puis reessayer.
+    goto :erreur
+)
+if not exist "target\gestion-stages-0.0.1-SNAPSHOT.jar" (
+    echo JAR absent : construction avec mvnw package...
+    call .\mvnw.cmd package -DskipTests
+    if errorlevel 1 (
+        echo Echec de la construction du JAR.
+        goto :erreur
+    )
+)
+echo Docker : demarrage de mysql et de l'application...
+docker compose up -d --build
+if errorlevel 1 (
+    echo Echec de docker compose up. Verifier que Docker Desktop est demarre.
+    goto :erreur
+)
+echo Application Docker : attente de disponibilite...
+set /a n=0
+:attente_docker
+curl.exe -s -f -o nul %URL%/
+if not errorlevel 1 goto :pret
+set /a n+=1
+if %n% geq 120 (
+    echo Demarrage Docker trop long : verifier avec "docker compose logs"
+    goto :erreur
+)
+call :pause1s
+goto :attente_docker
+
 :pret
 echo Application prete : %URL%
-if /i not "%~1"=="/q" start "" %URL%
+if not defined QUIET start "" %URL%
 exit /b 0
 
 :erreur
-if /i not "%~1"=="/q" pause
+if not defined QUIET pause
 exit /b 1
 
 rem Retourne 0 si le port est ecoute

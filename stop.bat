@@ -1,10 +1,34 @@
 @echo off
-rem Arrete l'application, puis MySQL seulement si start.bat l'avait lance
+rem Arrete l'application en mode local (et MySQL si lance par start.bat) ou Docker (docker compose down)
 setlocal
 cd /d "%~dp0"
 set "XAMPP=C:\xampp"
 set "MARQUE=%TEMP%\gestion-stages-mysql.txt"
 set "CODE=0"
+set "QUIET="
+set "MODE="
+
+for %%a in (%*) do (
+    if /i "%%~a"=="/q" set "QUIET=1"
+    if /i "%%~a"=="docker" set "MODE=docker"
+    if /i "%%~a"=="/docker" set "MODE=docker"
+    if /i "%%~a"=="local" set "MODE=local"
+    if /i "%%~a"=="/local" set "MODE=local"
+)
+
+if not defined MODE (
+    if defined QUIET (
+        set "MODE=local"
+    ) else (
+        echo Choisir le mode d'arret :
+        echo   [1] Local ^(arreter l'application et MySQL^) [defaut]
+        echo   [2] Docker ^(docker compose down^)
+        set /p "CHOIX=Votre choix (1 ou 2) : "
+        if "%CHOIX%"=="2" (set "MODE=docker") else (set "MODE=local")
+    )
+)
+
+if /i "%MODE%"=="docker" goto :docker_stop
 
 powershell -NoProfile -Command "$c = Get-NetTCPConnection -State Listen -LocalPort 8080 -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $c) { 'Application : deja arretee'; exit 0 }; $p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $c.OwningProcess); if ($p.CommandLine -notmatch 'GestionStagesApplication|gestion-stages.*\.jar') { 'Le port 8080 est utilise par un autre programme (' + $p.Name + ') : rien n''est arrete.'; exit 1 }; Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop; 'Application : arretee'"
 if errorlevel 1 set "CODE=1"
@@ -23,7 +47,24 @@ if errorlevel 1 (
     echo MySQL  : arrete
 )
 del "%MARQUE%"
+goto :fin
+
+:docker_stop
+where docker >nul 2>&1
+if errorlevel 1 (
+    echo Docker est introuvable dans le PATH.
+    set "CODE=1"
+    goto :fin
+)
+echo Docker : arret des conteneurs...
+docker compose down
+if errorlevel 1 (
+    echo Docker : echec de docker compose down.
+    set "CODE=1"
+) else (
+    echo Docker : conteneurs arretes
+)
 
 :fin
-if /i not "%~1"=="/q" pause
+if not defined QUIET pause
 exit /b %CODE%
