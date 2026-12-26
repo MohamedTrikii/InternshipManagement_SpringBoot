@@ -274,7 +274,7 @@ On reste au plus simple et on garde le même style que les contrôleurs MVC :
   pages HTML + JavaScript natif (`fetch`) dans `src/main/resources/static/csr/`, avec le même
   Bootstrap 3.3.7, sans framework ni build npm.
 - **Gestion globale des erreurs** ❓ (confiée à Tasnime/Amina) : non vue en cours. Proposition :
-  une seule classe `@ControllerAdvice` simple, plus une page `erreur.html` côté SSR.
+  une seule classe `@ControllerAdvice` simple, plus une page `error.html` (nom cherché par Spring Boot) côté SSR.
 
 ## 9. Templates Thymeleaf
 

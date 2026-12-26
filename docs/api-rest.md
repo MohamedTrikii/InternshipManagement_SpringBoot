@@ -19,7 +19,7 @@ Documentation des endpoints REST (tâches #20, #21, #28, #30 – documentation #
 | 404 | Ressource introuvable |
 | 409 | Conflit : suppression ou création impossible à cause des données liées |
 
-> Les erreurs n'ont pas encore de corps JSON commun : le format `{message, statut}` sera ajouté par la gestion globale des erreurs (#9).
+> Toutes les erreurs ont le même corps JSON : `{message, statut, erreurs}`. Pour une donnée invalide, `erreurs` associe à chaque champ son message (#9).
 
 ---
 
