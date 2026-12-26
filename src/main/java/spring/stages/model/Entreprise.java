@@ -36,6 +36,9 @@ public class Entreprise
 	private String telephone;
 
 	// les stages accueillis (relation maintenue par l'entité "Stage")
+	// Choix de cascade : aucune cascade (CascadeType) n'est définie ici car Entreprise est une entité
+	// de référence indépendante ; la suppression ou modification d'une entreprise ne doit pas entraîner
+	// la suppression automatique de l'historique des stages associés (chaque stage gère son propre cycle de vie).
 	@OneToMany (mappedBy = "entreprise")
 	private Collection <Stage> stages = new ArrayList<Stage>();
 

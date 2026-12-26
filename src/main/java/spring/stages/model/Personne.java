@@ -35,6 +35,14 @@ public class Personne
 		super();
 	}
 
+	public Personne(String nom, String prenom, String email, String telephone) {
+		super();
+		this.nom = nom;
+		this.prenom = prenom;
+		this.email = email;
+		this.telephone = telephone;
+	}
+
 	public Long getId() {
 		return id;
 	}
@@ -73,5 +81,11 @@ public class Personne
 
 	public void setTelephone(String telephone) {
 		this.telephone = telephone;
+	}
+
+	@Override
+	public String toString() {
+		return "Personne [id=" + id + ", nom=" + nom + ", prenom=" + prenom + ", email=" + email + ", telephone="
+				+ telephone + "]";
 	}
 }
