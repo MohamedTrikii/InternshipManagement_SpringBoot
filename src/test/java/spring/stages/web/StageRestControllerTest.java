@@ -16,6 +16,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.MediaType;
@@ -30,6 +31,7 @@ import spring.stages.service.IEntrepriseService;
 import spring.stages.service.IEtudiantService;
 import spring.stages.service.IStageService;
 
+@AutoConfigureMockMvc(addFilters = false) // la sécurité est testée dans SecurityConfigTest
 @WebMvcTest(StageRestController.class)
 class StageRestControllerTest
 {

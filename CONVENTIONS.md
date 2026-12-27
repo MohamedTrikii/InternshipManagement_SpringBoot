@@ -77,7 +77,7 @@ Dépendances utilisées dans les TP (THY-01, THY-02, THY-04, THY-06) :
   version du driver donnée par défaut »* (JPA-01 §15). On **garde le driver par défaut**
   `mysql-connector-j`, celui que le cours magistral montre (C-PERS, « Dépendances Maven »).
   La version 5.1.6 date de 2008. Elle pose problème avec Hibernate 6 et avec l'image Docker MySQL 8. ❓
-- **Interdit** (absent du cours) : Lombok, MapStruct, Spring Security, ModelMapper, Swagger/OpenAPI,
+- **Interdit** (absent du cours) : Lombok, MapStruct, ModelMapper, Swagger/OpenAPI,
   WebJars, H2 en production.
 
 ## 3. Structure et noms des paquetages
@@ -147,7 +147,8 @@ private Collection <Etudiant> etudiants = new ArrayList<Etudiant>();
 - **Fetch** : on laisse la valeur par défaut (LAZY). Le problème « no Session » se règle par
   `enable_lazy_load_no_trans=true` dans `application.properties` (JPA-06 §9), pas par `EAGER`.
 - **Héritage** (`Personne` → `Etudiant`, `Enseignant`, `Administrateur`) : stratégies vues en JPA-09..12.
-  Proposition : `@MappedSuperclass` sur `Personne` (JPA-09), avec `protected` sur les champs communs.
+  Choix : `Personne` est une `@Entity` avec `InheritanceType.JOINED` et des champs communs `protected`.
+  L'administrateur est une `Personne` ayant le rôle ADMIN.
   ❓ Si on a besoin d'un repository polymorphe (un login commun), on prend
   `@Inheritance(strategy = InheritanceType.SINGLE_TABLE)` + `@DiscriminatorColumn(name = "TYPE_PERSONNE")` (JPA-10).
 
@@ -376,14 +377,14 @@ chaque démarrage (THY-02 §12), on n'insère que si `count() == 0`.
 
 ## Points à valider (❓)
 
-1. **Authentification des 3 acteurs** (admin, enseignant, étudiant) : Spring Security n'est pas vu
-   en cours (seulement cité dans la présentation du framework). Proposition : **pas de Spring
-   Security**. Chaque acteur a son espace d'URL (`/admin/...`, `/enseignant/...`, `/etudiant/...`) et
-   on choisit « qui je suis » dans une liste en session. À confirmer.
+1. **Authentification des 3 acteurs** (admin, enseignant, étudiant) : **Spring Security, approche
+   Stateful** de l'atelier 06 partie 01 (`SecurityConfig`, `WebMVCConfig`, utilisateurs
+   en base avec `jdbcAuthentication`). Le login, le mot de passe et le rôle sont dans l'entité `Personne`. Les rôles sont vérifiés avec `@Secured`, et
+   `VerificationAcces` vérifie que chacun n'accède qu'à ses propres données.
 2. **Paquetage racine** : `spring.stages` (groupe `dev.spring`, artifact `gestion-stages`) ?
 3. **Couche service** : paquetage `service` avec `IXxxService` / `XxxServiceImpl` ? (ou `metier`)
 4. **Driver MySQL** : `mysql-connector-j` par défaut (recommandé) plutôt que `5.1.6` ?
 5. **Spring Boot 3.5.5** (IOC-TP) plutôt que 3.1.5 (THY-01) ?
 6. **Client CSR** : JavaScript natif + `fetch` dans `static/` (le plus simple), ou un framework
    (Angular / React) ?
-7. **Héritage `Personne`** : `@MappedSuperclass` (JPA-09) ou `SINGLE_TABLE` (JPA-10) ?
+7. **Héritage `Personne`** : `JOINED` (une table `personne`, complétée par `etudiant` et `enseignant`).

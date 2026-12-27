@@ -1,6 +1,7 @@
 package spring.stages.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,6 +19,7 @@ import spring.stages.service.IStageService;
 // Réunions de suivi gérées par l'enseignant encadrant (espace enseignant).
 @Controller // pour déclarer un contrôleur
 @RequestMapping (value = "/enseignant/reunion") // nom logique dans l'URL pour accéder au contrôleur
+@Secured(value = {"ROLE_ENSEIGNANT"})
 public class ReunionController
 {
 	@Autowired // pour l'injection de dépendances

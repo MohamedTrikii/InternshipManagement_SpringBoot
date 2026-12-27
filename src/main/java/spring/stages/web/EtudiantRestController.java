@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +21,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpSession;
+import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.EtudiantDTO;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.model.Etudiant;
@@ -28,6 +32,7 @@ import spring.stages.service.IEtudiantService;
 @Tag(name = "Étudiants (Admin)", description = "Gestion des étudiants et affectation d'un enseignant encadrant (#20)")
 @RestController
 @RequestMapping(value = "/api/etudiants")
+@Secured(value = {"ROLE_ADMIN"})
 public class EtudiantRestController
 {
 	@Autowired // injection du service métier
@@ -69,10 +74,15 @@ public class EtudiantRestController
 			@ApiResponse(responseCode = "200", description = "Étudiant trouvé"),
 			@ApiResponse(responseCode = "404", description = "Étudiant introuvable")
 	})
+	@Secured(value = {"ROLE_ADMIN", "ROLE_ETUDIANT"})
 	@RequestMapping(value = "/{id}", method = RequestMethod.GET)
-	public ResponseEntity<?> getParId(
+	public ResponseEntity<?> getParId(HttpSession session,
 			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("id") Long id)
 	{
+		// un étudiant ne consulte que sa propre fiche
+		if ("ETUDIANT".equals(session.getAttribute("profil"))
+				&& !VerificationAcces.estConnecte(session, "ETUDIANT", id))
+			throw new AccessDeniedException("Accès refusé");
 		Etudiant e = etudiantService.getEtudiant(id);
 		if (e == null)
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)

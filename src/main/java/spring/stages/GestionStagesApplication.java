@@ -22,6 +22,9 @@ import spring.stages.repository.LivrableRepository;
 import spring.stages.repository.ObservationRepository;
 import spring.stages.repository.ReunionRepository;
 import spring.stages.repository.StageRepository;
+import spring.stages.service.IEnseignantService;
+import spring.stages.service.IEtudiantService;
+import spring.stages.service.IPersonneService;
 
 @SpringBootApplication
 public class GestionStagesApplication
@@ -40,16 +43,24 @@ public class GestionStagesApplication
 		ObservationRepository observationRepos = contexte.getBean(ObservationRepository.class);
 		EtapeStageRepository etapeStageRepos = contexte.getBean(EtapeStageRepository.class);
 		LivrableRepository livrableRepos = contexte.getBean(LivrableRepository.class);
+		// les services créent aussi le compte des personnes ajoutées
+		IPersonneService personneService = contexte.getBean(IPersonneService.class);
+		IEnseignantService enseignantService = contexte.getBean(IEnseignantService.class);
+		IEtudiantService etudiantService = contexte.getBean(IEtudiantService.class);
+
+		// ajouter l'administrateur s'il n'existe pas
+		if (personneService.getPersonne("admin") == null)
+			personneService.ajouterAdmin();
 
 		// insérer le jeu d'essai uniquement si la base est vide (count() == 0)
 		if (enseignantRepos.count() == 0 && entrepriseRepos.count() == 0 && etudiantRepos.count() == 0)
 		{
 			// 1. Insertion de 3 enseignants
-			Enseignant ens1 = enseignantRepos.save(new Enseignant(
+			Enseignant ens1 = enseignantService.ajouterEnseignant(new Enseignant(
 					"Zayani", "Mohamed", "mohamed.zayani@iit.tn", "21100200", "Maître-Assistant", "Génie Logiciel"));
-			Enseignant ens2 = enseignantRepos.save(new Enseignant(
+			Enseignant ens2 = enseignantService.ajouterEnseignant(new Enseignant(
 					"Manaa", "Mohamed", "mohamed.manaa@iit.tn", "22300400", "Professeur", "Systèmes d'Information"));
-			Enseignant ens3 = enseignantRepos.save(new Enseignant(
+			Enseignant ens3 = enseignantService.ajouterEnseignant(new Enseignant(
 					"Koubaa", "Mohamed", "mohamed.koubaa@iit.tn", "23500600", "Assistant", "Réseaux et Sécurité"));
 
 			// 2. Insertion de 3 entreprises d'accueil
@@ -80,26 +91,26 @@ public class GestionStagesApplication
 			// 3. Insertion de 6 étudiants (5 avec encadrant, 1 sans encadrant)
 			Etudiant etu1 = new Etudiant("Triki", "Mohamed", "mohamed.triki@iit.tn", "50100101", "GLID301", "3ème année GLID");
 			etu1.setEncadrant(ens1);
-			etu1 = etudiantRepos.save(etu1);
+			etu1 = etudiantService.ajouterEtudiant(etu1);
 
 			Etudiant etu2 = new Etudiant("Kammoun", "Tasnime", "tasnime.kammoun@iit.tn", "50100102", "GLID302", "3ème année GLID");
 			etu2.setEncadrant(ens1);
-			etu2 = etudiantRepos.save(etu2);
+			etu2 = etudiantService.ajouterEtudiant(etu2);
 
 			Etudiant etu3 = new Etudiant("Kallel", "Amina", "amina.kallel@iit.tn", "50100103", "GLID303", "3ème année GLID");
 			etu3.setEncadrant(ens2);
-			etu3 = etudiantRepos.save(etu3);
+			etu3 = etudiantService.ajouterEtudiant(etu3);
 
 			Etudiant etu4 = new Etudiant("Ben Abdallah", "Ibrahim", "ibrahim.benabdallah@iit.tn", "50100104", "GLID304", "3ème année GLID");
 			etu4.setEncadrant(ens2);
-			etu4 = etudiantRepos.save(etu4);
+			etu4 = etudiantService.ajouterEtudiant(etu4);
 
 			Etudiant etu5 = new Etudiant("Souissi", "Skandar", "skandar.souissi@iit.tn", "50100105", "GLID305", "3ème année GLID");
 			etu5.setEncadrant(ens3);
-			etu5 = etudiantRepos.save(etu5);
+			etu5 = etudiantService.ajouterEtudiant(etu5);
 
 			Etudiant etu6 = new Etudiant("Koubaa", "Yassine", "yassine.koubaa@iit.tn", "50100106", "GLID306", "3ème année GLID");
-			etu6 = etudiantRepos.save(etu6);
+			etu6 = etudiantService.ajouterEtudiant(etu6);
 
 			// 4. Insertion des stages
 			Stage stg1 = new Stage();

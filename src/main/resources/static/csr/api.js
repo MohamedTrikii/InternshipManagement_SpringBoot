@@ -3,6 +3,9 @@
 
 	async function request(url, options) {
 		var reponse = await fetch(url, options);
+		// session expirée : Spring Security redirige vers la page d'authentification
+		if (reponse.redirected && reponse.url.indexOf('/login') !== -1)
+			window.location.href = '../login';
 		var texte = await reponse.text();
 		var donnees = null;
 

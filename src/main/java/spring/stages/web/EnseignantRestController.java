@@ -5,6 +5,8 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +20,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpSession;
+import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.EnseignantDTO;
 import spring.stages.dto.EtudiantDTO;
@@ -29,6 +33,7 @@ import spring.stages.service.IEtudiantService;
 @Tag(name = "Enseignants (Admin)", description = "Gestion des enseignants encadrants (#20)")
 @RestController
 @RequestMapping(value = "/api/enseignants")
+@Secured(value = {"ROLE_ADMIN"})
 public class EnseignantRestController
 {
 	@Autowired // injection du service enseignant
@@ -78,10 +83,15 @@ public class EnseignantRestController
 			@ApiResponse(responseCode = "200", description = "Liste des étudiants récupérée avec succès"),
 			@ApiResponse(responseCode = "404", description = "Enseignant introuvable")
 	})
+	@Secured(value = {"ROLE_ADMIN", "ROLE_ENSEIGNANT"})
 	@RequestMapping(value = "/{id}/etudiants", method = RequestMethod.GET)
-	public ResponseEntity<?> listerEtudiantsEncadres(
+	public ResponseEntity<?> listerEtudiantsEncadres(HttpSession session,
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("id") Long id)
 	{
+		// un enseignant ne consulte que ses propres étudiants
+		if ("ENSEIGNANT".equals(session.getAttribute("profil"))
+				&& !VerificationAcces.estConnecte(session, "ENSEIGNANT", id))
+			throw new AccessDeniedException("Accès refusé");
 		Enseignant e = enseignantService.getEnseignant(id);
 		if (e == null)
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));

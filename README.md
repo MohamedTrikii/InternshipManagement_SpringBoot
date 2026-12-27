@@ -55,6 +55,30 @@ Le suivi des tâches se fait dans les [issues](../../issues), les [milestones](.
 Une issue suit le chemin suivant : branche → commits `feat: ... (#12)` → Pull Request vers `develop` → relecture par un
 autre membre → merge. Le détail est dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Authentification
+
+L'accès demande une connexion (Spring Security, approche *Stateful* de l'atelier 06, partie 01). Le login, le
+mot de passe et le rôle de chaque personne sont dans la table `personne`.
+
+| Rôle | Login | Mot de passe | Accès |
+|---|---|---|---|
+| Administrateur | `admin` | `admin` | `/admin/**`, tableau de bord |
+| Enseignant | `mohamed.zayani` | `mohamed.zayani` | ses étudiants encadrés |
+| Étudiant | `mohamed.triki` | `mohamed.triki` | son propre stage |
+
+> **Base créée avec une ancienne version :** les étudiants et les enseignants sont maintenant enregistrés dans la table
+> commune `personne`. Il faut supprimer l'ancienne base `gestion-stages` avant de lancer l'application : elle est recréée
+> avec les données de démonstration.
+
+Les autres comptes de démonstration suivent la même règle : le login est le début de l'email et le mot de passe
+est identique au login. C'est aussi le cas des étudiants et des enseignants ajoutés par l'API.
+
+Pour un nouvel étudiant ou un nouvel enseignant, l'administrateur saisit le login et le mot de passe dans le formulaire d'ajout. Un étudiant
+peut aussi s'inscrire lui-même avec le bouton **S'inscrire** de la page d'authentification.
+
+> Comme dans l'atelier, les mots de passe ne sont pas chiffrés (`NoOpPasswordEncoder`) et la protection CSRF est
+> désactivée : cette configuration convient à une démonstration, pas à une mise en production.
+
 ## Installation
 
 ### Prérequis
