@@ -42,14 +42,21 @@ public class SuiviController
 
 	// afficher la liste des étudiants affectés à l'enseignant connecté
 	@RequestMapping (value="/etudiants", method=RequestMethod.GET)
-	public String etudiants (Model model, HttpSession session)
+	public String etudiants (Model model, HttpSession session,
+			// paramètre "motCle" (recherche dans le nom)
+			@RequestParam (name="motCle", defaultValue="") String mc,
+			// paramètre "statut" du stage : Tous, SansStage, EN_ATTENTE, EN_COURS ou TERMINE
+			@RequestParam (name="statut", defaultValue="Tous") String statut)
 	{
 		Long idEnseignant = VerificationAcces.getIdEnseignant(session);
 		// profil enseignant non choisi : retour à la page d'accueil
 		if (idEnseignant == null)
 			return "redirect:/";
-		// placer la liste des étudiants encadrés dans le "Model"
-		model.addAttribute("etudiants", etudiantService.listerEtudiantsParEncadrant(idEnseignant));
+		// placer la liste des étudiants encadrés, selon les filtres choisis, dans le "Model"
+		model.addAttribute("etudiants", etudiantService.filtrerEtudiantsParEncadrant(idEnseignant, mc, statut));
+		// retourner les filtres choisis
+		model.addAttribute("motCle", mc);
+		model.addAttribute("statut", statut);
 		return "mesEtudiants";
 	}
 

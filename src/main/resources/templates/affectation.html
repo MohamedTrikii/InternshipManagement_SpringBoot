@@ -37,6 +37,7 @@
 				<div class="form-group">
 					<label class="control-label">Enseignant encadrant</label>
 					<select class="form-control" th:field="*{encadrant}">
+						<option value="">Non affecté</option>
 						<option th:each="en:${enseignants}" th:value="${en.id}"
 							th:text="${en.prenom + ' ' + en.nom + ' (' + en.departement + ')'}" />
 					</select>

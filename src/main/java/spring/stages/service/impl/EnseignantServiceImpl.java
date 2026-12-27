@@ -66,4 +66,20 @@ public class EnseignantServiceImpl implements IEnseignantService
 		return enseignantRepository.findByNomContainingIgnoreCase(mc == null ? "" : mc,
 				PageRequest.of(page, taille));
 	}
+
+	@Override
+	public Page<Enseignant> filtrerEnseignants(String mc, String departement, String grade, String encadrement,
+			int page, int taille) {
+		return enseignantRepository.filtrer(mc, departement, grade, encadrement, PageRequest.of(page, taille));
+	}
+
+	@Override
+	public List<String> listerDepartements() {
+		return enseignantRepository.listerDepartements();
+	}
+
+	@Override
+	public List<String> listerGrades() {
+		return enseignantRepository.listerGrades();
+	}
 }

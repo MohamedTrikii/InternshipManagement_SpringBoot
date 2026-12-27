@@ -70,7 +70,8 @@ public class EtudiantServiceImpl implements IEtudiantService
 	public Etudiant affecterEncadrant(Long idEtudiant, Long idEnseignant) {
 		Etudiant etudiant = etudiantRepository.findById(idEtudiant)
 				.orElseThrow(() -> new EntityNotFoundException("Étudiant introuvable : " + idEtudiant));
-		Enseignant enseignant = enseignantRepository.findById(idEnseignant)
+		// sans enseignant choisi, l'étudiant devient "Non affecté"
+		Enseignant enseignant = idEnseignant == null ? null : enseignantRepository.findById(idEnseignant)
 				.orElseThrow(() -> new EntityNotFoundException("Enseignant introuvable : " + idEnseignant));
 		etudiant.setEncadrant(enseignant);
 		return etudiantRepository.save(etudiant);
@@ -84,5 +85,20 @@ public class EtudiantServiceImpl implements IEtudiantService
 	@Override
 	public List<Etudiant> listerEtudiantsSansEncadrant() {
 		return etudiantRepository.findByEncadrantIsNull();
+	}
+
+	@Override
+	public Page<Etudiant> filtrerEtudiants(String mc, String niveau, String encadrement, int page, int taille) {
+		return etudiantRepository.filtrer(mc, niveau, encadrement, PageRequest.of(page, taille));
+	}
+
+	@Override
+	public List<Etudiant> filtrerEtudiantsParEncadrant(Long idEnseignant, String mc, String statut) {
+		return etudiantRepository.filtrerParEncadrant(idEnseignant, mc, statut);
+	}
+
+	@Override
+	public List<String> listerNiveaux() {
+		return etudiantRepository.listerNiveaux();
 	}
 }

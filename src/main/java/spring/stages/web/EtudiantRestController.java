@@ -21,6 +21,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import jakarta.servlet.http.HttpSession;
 import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.EtudiantDTO;
@@ -46,8 +47,8 @@ public class EtudiantRestController
 	@RequestMapping(value = "", method = RequestMethod.GET)
 	public List<EtudiantDTO> lister(
 			@Parameter(description = "Mot-clé de recherche sur le nom", example = "Ben Ali") @RequestParam(name = "motCle", required = false) String mc,
-			@Parameter(description = "Numéro de page (commence à 0)", example = "0") @RequestParam(name = "page", defaultValue = "0") int page,
-			@Parameter(description = "Taille de la page", example = "20") @RequestParam(name = "taille", defaultValue = "20") int taille)
+			@Parameter(description = "Numéro de page (commence à 0)", example = "0") @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+			@Parameter(description = "Taille de la page", example = "20") @RequestParam(name = "taille", defaultValue = "20") @Min(1) int taille)
 	{
 		if (mc != null && !mc.trim().isEmpty())
 		{
@@ -97,8 +98,10 @@ public class EtudiantRestController
 			@ApiResponse(responseCode = "400", description = "Données invalides")
 	})
 	@RequestMapping(value = "", method = RequestMethod.POST)
-	public ResponseEntity<EtudiantDTO> creer(@Valid @RequestBody EtudiantDTO dto)
+	public ResponseEntity<?> creer(@Valid @RequestBody EtudiantDTO dto)
 	{
+		if (etudiantService.matriculeExiste(dto.getMatricule()))
+			return matriculeUtilise();
 		Etudiant e = EtudiantDTO.toEntity(dto);
 		Etudiant cree = etudiantService.ajouterEtudiant(e);
 		return ResponseEntity.status(HttpStatus.CREATED).body(EtudiantDTO.fromEntity(cree));
@@ -120,6 +123,8 @@ public class EtudiantRestController
 		if (existant == null)
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(new ApiErreurDTO("Étudiant introuvable", 404));
+		if (!dto.getMatricule().equals(existant.getMatricule()) && etudiantService.matriculeExiste(dto.getMatricule()))
+			return matriculeUtilise();
 		EtudiantDTO.copierChamps(dto, existant);
 		Etudiant modifie = etudiantService.modifierEtudiant(existant);
 		return ResponseEntity.ok(EtudiantDTO.fromEntity(modifie));
@@ -169,5 +174,11 @@ public class EtudiantRestController
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(new ApiErreurDTO("Étudiant ou enseignant introuvable", 404));
 		}
+	}
+
+	// Réponse 409 : le matricule est celui d'un autre étudiant
+	private ResponseEntity<?> matriculeUtilise()
+	{
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErreurDTO("Ce matricule est déjà utilisé", 409));
 	}
 }

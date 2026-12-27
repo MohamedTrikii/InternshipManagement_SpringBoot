@@ -21,8 +21,12 @@
 <div class="container">
 	<h3>Liste des étudiants</h3>
 
+	<!-- message si l'élément à modifier n'existe plus -->
+	<div class="alert alert-danger" th:if="${param.erreur != null and param.erreur[0] == 'introuvable'}">
+		Enregistrement impossible : cet étudiant a été supprimé entre-temps.
+	</div>
 	<!-- message en cas de suppression refusée -->
-	<div class="alert alert-danger" th:if="${param.erreur != null}">
+	<div class="alert alert-danger" th:if="${param.erreur != null and param.erreur[0] != 'introuvable'}">
 		Impossible de supprimer cet étudiant : un stage lui est associé.
 	</div>
 
@@ -30,7 +34,20 @@
 		<label>Mot Clé (nom):</label>
 		<input type="text" name ="motCle" th:value="${motCle}"/>
 		<button class ="btn btn-primary"> Chercher </button>
+		<a class="btn btn-default" th:href="@{index}">Tout afficher</a>
 		<a class="btn btn-default" th:href="@{form}">Nouvel étudiant</a>
+		<br/>
+		<label>Niveau:</label>
+		<select name="niveau">
+			<option value="Tous">Tous les niveaux</option>
+			<option th:each="v:${niveaux}" th:value="${v}" th:text="${v}" th:selected="${v==niveau}"></option>
+		</select>
+		<input type="radio" th:name="encadrement" th:value="Tous" th:checked="${encadrement=='Tous'}" >
+		<label>Tous les étudiants</label>
+		<input type="radio" th:name="encadrement" th:value="Affectes" th:checked="${encadrement=='Affectes'}" >
+		<label>Avec encadrant</label>
+		<input type="radio" th:name="encadrement" th:value="NonAffectes" th:checked="${encadrement=='NonAffectes'}" >
+		<label>Sans encadrant</label>
 	</form>
 </div>
 <div class ="container spacer">
@@ -59,16 +76,19 @@
 				<a th:href="@{edit(id=${e.id})}" >Editer</a>
 				&nbsp;
 				<a onclick ="return confirm('Confirmez vous la suppression de cet étudiant?')"
-					th:href="@{delete(id=${e.id},page=${pageCourante},motCle=${motCle})}" >Supprimer</a>
+					th:href="@{delete(id=${e.id},page=${pageCourante},motCle=${motCle},niveau=${niveau},encadrement=${encadrement})}" >Supprimer</a>
 			</td>
 		</tr>
 	</tbody>
 </table>
+<p th:if="${pageEtudiants.isEmpty()}">Aucun étudiant ne correspond à la recherche.</p>
 </div>
 <div class ="container">
 	<ul class ="nav nav-pills" >
 		<li th:each ="p:${pages}" th:class="${p==pageCourante}?active:''">
-			<a th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle})}"></a>
+			<!-- la page courante n'est pas un lien : cliquer dessus n'envoie pas de requête -->
+			<a th:if="${p==pageCourante}" th:text ="${p}"></a>
+			<a th:if="${p!=pageCourante}" th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle} , niveau=${niveau} , encadrement=${encadrement})}"></a>
 		</li>
 	</ul>
 </div>

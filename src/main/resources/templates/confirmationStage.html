@@ -32,7 +32,8 @@
 			</div>
 			<div class="form-group">
 				<label>Étudiant:</label>
-				<label th:text="${stage.etudiant.prenom + ' ' + stage.etudiant.nom}"></label>
+				<label th:if="${stage.etudiant != null}" th:text="${stage.etudiant.prenom + ' ' + stage.etudiant.nom}"></label>
+				<label th:if="${stage.etudiant == null}" class="red">Non affecté</label>
 			</div>
 			<div class="form-group">
 				<label>Entreprise:</label>

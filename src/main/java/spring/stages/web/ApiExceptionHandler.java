@@ -12,6 +12,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -80,5 +81,13 @@ public class ApiExceptionHandler
 			throw exception;
 		ApiErreurDTO reponse = new ApiErreurDTO("Ressource introuvable", 404);
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(reponse);
+	}
+
+	// Paramètre hors limites (page négative, taille nulle, ...)
+	@ExceptionHandler(HandlerMethodValidationException.class)
+	public ResponseEntity<ApiErreurDTO> gestionParametreHorsLimites(HandlerMethodValidationException exception)
+	{
+		ApiErreurDTO reponse = new ApiErreurDTO("Paramètre invalide", 400);
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(reponse);
 	}
 }

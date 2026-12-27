@@ -1,5 +1,6 @@
 package spring.stages.service.impl;
 
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import jakarta.transaction.Transactional;
 import spring.stages.model.Stage;
 import spring.stages.repository.EtudiantRepository;
 import spring.stages.repository.StageRepository;
@@ -34,7 +36,12 @@ public class StageServiceImpl implements IStageService
 	}
 
 	@Override
+	@Transactional
 	public void supprimerStage(Long id) {
+		// détacher l'étudiant : sinon il référence encore le stage supprimé (erreur Hibernate)
+		Stage s = stageRepository.findById(id).orElse(null);
+		if (s != null && s.getEtudiant() != null)
+			s.getEtudiant().setStage(null);
 		stageRepository.deleteById(id);
 	}
 
@@ -79,5 +86,11 @@ public class StageServiceImpl implements IStageService
 	@Override
 	public long compterEtudiantsSansEncadrant() {
 		return etudiantRepository.countByEncadrantIsNull();
+	}
+
+	@Override
+	public Page<Stage> filtrerStages(String mc, String statut, Long idEntreprise, Date dateDu, Date dateAu,
+			int page, int taille) {
+		return stageRepository.filtrer(mc, statut, idEntreprise, dateDu, dateAu, PageRequest.of(page, taille));
 	}
 }

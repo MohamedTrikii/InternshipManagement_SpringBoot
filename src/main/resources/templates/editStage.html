@@ -49,6 +49,7 @@
 				<div class="form-group">
 					<label class="control-label">Étudiant</label>
 					<select class="form-control" th:field="*{etudiant}">
+						<option value="">Non affecté</option>
 						<option th:each="e:${etudiants}" th:value="${e.id}"
 							th:text="${e.matricule + ' - ' + e.prenom + ' ' + e.nom}" />
 					</select>

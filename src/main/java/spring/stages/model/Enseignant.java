@@ -6,13 +6,16 @@ import java.util.Collection;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.Size;
 
 @Entity
 public class Enseignant extends Personne
 {
+	@Size(max=50, message="50 caractères au maximum")
 	@Column(length = 50)
 	private String grade;
 
+	@Size(max=50, message="50 caractères au maximum")
 	@Column(length = 50)
 	private String departement;
 
