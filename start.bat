@@ -122,6 +122,29 @@ if errorlevel 1 (
     echo Docker est introuvable dans le PATH. Installer Docker Desktop puis reessayer.
     goto :erreur
 )
+rem Demarrer Docker Desktop si le moteur ne repond pas
+docker info >nul 2>&1
+if not errorlevel 1 goto :docker_pret
+set "DOCKER_DESKTOP="
+for %%d in (docker.exe) do set "DOCKER_DESKTOP=%%~dp$PATH:d..\..\Docker Desktop.exe"
+if not exist "%DOCKER_DESKTOP%" (
+    echo Docker ne repond pas et Docker Desktop est introuvable : le demarrer puis reessayer.
+    goto :erreur
+)
+echo Docker Desktop : demarrage, patienter...
+start "" "%DOCKER_DESKTOP%"
+set /a n=0
+:attente_moteur
+docker info >nul 2>&1
+if not errorlevel 1 goto :docker_pret
+set /a n+=1
+if %n% geq 120 (
+    echo Docker Desktop ne demarre pas : l'ouvrir pour voir l'erreur.
+    goto :erreur
+)
+call :pause1s
+goto :attente_moteur
+:docker_pret
 rem Toujours reconstruire : un ancien JAR lancerait une ancienne version du code
 echo Construction du JAR...
 call .\mvnw.cmd -q package -DskipTests
@@ -132,8 +155,8 @@ if errorlevel 1 (
 echo Docker : demarrage de mysql et de l'application...
 docker compose up -d --build
 if errorlevel 1 (
-    echo Echec de docker compose up. Verifier que Docker Desktop est demarre
-    echo et que le port 3306 est libre : arreter le MySQL de XAMPP.
+    echo Echec de docker compose up : voir l'erreur ci-dessus.
+    echo Si le port 3306 est occupe, arreter le MySQL de XAMPP.
     goto :erreur
 )
 echo Application Docker : attente de disponibilite...
