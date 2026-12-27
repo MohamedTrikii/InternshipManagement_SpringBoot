@@ -47,4 +47,14 @@ public class EntrepriseServiceImpl implements IEntrepriseService
 		return entrepriseRepository.findByNomContainingIgnoreCase(mc == null ? "" : mc,
 				PageRequest.of(page, taille));
 	}
+
+	@Override
+	public Page<Entreprise> filtrerEntreprises(String mc, String secteur, String accueil, int page, int taille) {
+		return entrepriseRepository.filtrer(mc, secteur, accueil, PageRequest.of(page, taille));
+	}
+
+	@Override
+	public List<String> listerSecteurs() {
+		return entrepriseRepository.listerSecteurs();
+	}
 }

@@ -1,5 +1,6 @@
 package spring.stages.service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -32,4 +33,9 @@ public interface IStageService
 	Map<String, Long> compterStagesParEntreprise();
 	// statistiques : nombre d'étudiants sans encadrant
 	long compterEtudiantsSansEncadrant();
+
+	// retourner la page des stages selon le sujet, le statut ("Tous" pour ne pas filtrer), l'entreprise
+	// et la date de début comprise entre dateDu et dateAu (null pour ne pas filtrer)
+	Page<Stage> filtrerStages(String mc, String statut, Long idEntreprise, Date dateDu, Date dateAu,
+			int page, int taille);
 }

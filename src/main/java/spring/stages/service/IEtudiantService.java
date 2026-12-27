@@ -19,10 +19,18 @@ public interface IEtudiantService
 	List<Etudiant> listerEtudiants();
 	// retourner la page numéro "page" des étudiants dont le nom contient le mot clé "mc"
 	Page<Etudiant> chercherEtudiants(String mc, int page, int taille);
-	// affecter un enseignant encadrant à un étudiant
+	// affecter un enseignant encadrant à un étudiant (idEnseignant null : retirer l'encadrant)
 	Etudiant affecterEncadrant(Long idEtudiant, Long idEnseignant);
 	// retourner les étudiants encadrés par un enseignant
 	List<Etudiant> listerEtudiantsParEncadrant(Long idEnseignant);
 	// retourner les étudiants qui n'ont pas encore d'encadrant
 	List<Etudiant> listerEtudiantsSansEncadrant();
+
+	// retourner la page des étudiants selon le nom, le niveau et l'encadrement
+	// ("Tous" pour ne pas filtrer ; encadrement : "Affectes" ou "NonAffectes")
+	Page<Etudiant> filtrerEtudiants(String mc, String niveau, String encadrement, int page, int taille);
+	// retourner les étudiants d'un encadrant selon le nom et le statut du stage ("Tous", "SansStage" ou un statut)
+	List<Etudiant> filtrerEtudiantsParEncadrant(Long idEnseignant, String mc, String statut);
+	// retourner les niveaux existants (sans doublons)
+	List<String> listerNiveaux();
 }

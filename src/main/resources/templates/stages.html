@@ -21,8 +21,12 @@
 <div class="container">
 	<h3>Liste des stages</h3>
 
+	<!-- message si l'élément à modifier n'existe plus -->
+	<div class="alert alert-danger" th:if="${param.erreur != null and param.erreur[0] == 'introuvable'}">
+		Enregistrement impossible : ce stage a été supprimé entre-temps.
+	</div>
 	<!-- message en cas de suppression refusée -->
-	<div class="alert alert-danger" th:if="${param.erreur != null}">
+	<div class="alert alert-danger" th:if="${param.erreur != null and param.erreur[0] != 'introuvable'}">
 		Impossible de supprimer ce stage : il a déjà un suivi (réunions, observations, étapes ou livrables).
 	</div>
 
@@ -30,6 +34,7 @@
 		<label>Mot Clé (sujet):</label>
 		<input type="text" name ="motCle" th:value="${motCle}"/>
 		<button class ="btn btn-primary"> Chercher </button>
+		<a class="btn btn-default" th:href="@{index}">Tout afficher</a>
 		<a class="btn btn-default" th:href="@{form}">Nouveau stage</a>
 		<br/>
 		<input type="radio" th:name="statut" th:value="Tous" th:checked="${statut=='Tous'}" >
@@ -40,6 +45,16 @@
 		<label>En cours</label>
 		<input type="radio" th:name="statut" th:value="TERMINE" th:checked="${statut=='TERMINE'}" >
 		<label>Terminés</label>
+		<br/>
+		<label>Entreprise:</label>
+		<select name="idEntreprise">
+			<option value="">Toutes les entreprises</option>
+			<option th:each="en:${entreprises}" th:value="${en.id}" th:text="${en.nom}" th:selected="${en.id==idEntreprise}"></option>
+		</select>
+		<label>Début à partir du:</label>
+		<input type="date" name="dateDu" th:value="${#dates.format(dateDu,'yyyy-MM-dd')}"/>
+		<label>jusqu'au:</label>
+		<input type="date" name="dateAu" th:value="${#dates.format(dateAu,'yyyy-MM-dd')}"/>
 	</form>
 </div>
 <div class ="container spacer">
@@ -53,7 +68,10 @@
 		<tr th:each="s:${pageStages.content}">
 			<td th:text="${s.id}" ></td>
 			<td th:text="${s.sujet}" ></td>
-			<td th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}" ></td>
+			<td>
+				<span th:if="${s.etudiant != null}" th:text="${s.etudiant.prenom + ' ' + s.etudiant.nom}"></span>
+				<span th:if="${s.etudiant == null}" class="red">Non affecté</span>
+			</td>
 			<td th:text="${s.entreprise.nom}" ></td>
 			<td th:text="${s.dateDebut}" ></td>
 			<td th:text="${s.dateFin}" ></td>
@@ -62,16 +80,19 @@
 				<a th:href="@{edit(id=${s.id})}" >Editer</a>
 				&nbsp;
 				<a onclick ="return confirm('Confirmez vous la suppression de ce stage?')"
-					th:href="@{delete(id=${s.id},page=${pageCourante},motCle=${motCle},statut=${statut})}" >Supprimer</a>
+					th:href="@{delete(id=${s.id},page=${pageCourante},motCle=${motCle},statut=${statut},idEntreprise=${idEntreprise},dateDu=${#dates.format(dateDu,'yyyy-MM-dd')},dateAu=${#dates.format(dateAu,'yyyy-MM-dd')})}" >Supprimer</a>
 			</td>
 		</tr>
 	</tbody>
 </table>
+<p th:if="${pageStages.isEmpty()}">Aucun stage ne correspond à la recherche.</p>
 </div>
 <div class ="container">
 	<ul class ="nav nav-pills" >
 		<li th:each ="p:${pages}" th:class="${p==pageCourante}?active:''">
-			<a th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle} , statut =${statut})}"></a>
+			<!-- la page courante n'est pas un lien : cliquer dessus n'envoie pas de requête -->
+			<a th:if="${p==pageCourante}" th:text ="${p}"></a>
+			<a th:if="${p!=pageCourante}" th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle} , statut =${statut} , idEntreprise=${idEntreprise} , dateDu=${#dates.format(dateDu , 'yyyy-MM-dd')} , dateAu=${#dates.format(dateAu , 'yyyy-MM-dd')})}"></a>
 		</li>
 	</ul>
 </div>

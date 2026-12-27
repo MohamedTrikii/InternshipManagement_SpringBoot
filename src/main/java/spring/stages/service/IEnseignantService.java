@@ -17,4 +17,13 @@ public interface IEnseignantService
 	List<Enseignant> listerEnseignants();
 	// retourner la page numéro "page" des enseignants dont le nom contient le mot clé "mc"
 	Page<Enseignant> chercherEnseignants(String mc, int page, int taille);
+
+	// retourner la page des enseignants selon le nom, le département, le grade
+	// et l'encadrement ("Tous" pour ne pas filtrer ; encadrement : "AvecEtudiants" ou "SansEtudiants")
+	Page<Enseignant> filtrerEnseignants(String mc, String departement, String grade, String encadrement,
+			int page, int taille);
+	// retourner les départements existants (sans doublons)
+	List<String> listerDepartements();
+	// retourner les grades existants (sans doublons)
+	List<String> listerGrades();
 }

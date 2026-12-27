@@ -54,7 +54,7 @@ public class Stage
 	// l'étudiant stagiaire (entité maître : clé étrangère "etudiant_id")
 	// Choix de cascade : aucune cascade vers Etudiant et Entreprise car ces entités existent indépendamment du stage ;
 	// supprimer ou modifier un stage ne doit ni supprimer ni altérer l'étudiant ou l'entreprise associés.
-	@NotNull
+	// facultatif : un stage sans étudiant est "Non affecté"
 	@OneToOne
 	private Etudiant etudiant;
 

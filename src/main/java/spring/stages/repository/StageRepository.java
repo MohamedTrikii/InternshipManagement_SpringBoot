@@ -1,5 +1,6 @@
 package spring.stages.repository;
 
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
@@ -46,4 +47,15 @@ public interface StageRepository extends JpaRepository<Stage, Long>
 
 	// compter le nombre de stages pour un statut donné
 	long countByStatut(String statut);
+
+	// filtrer les stages par sujet, statut, entreprise et date de début
+	// (idEntreprise, dateDu et dateAu sont null pour ne pas filtrer ; les deux dates sont incluses)
+	@Query("SELECT s FROM Stage s WHERE LOWER(s.sujet) LIKE LOWER(CONCAT('%', :mc, '%')) "
+			+ "AND (:statut = 'Tous' OR s.statut = :statut) "
+			+ "AND (:idEntreprise IS NULL OR s.entreprise.id = :idEntreprise) "
+			+ "AND (:dateDu IS NULL OR s.dateDebut >= :dateDu) "
+			+ "AND (:dateAu IS NULL OR s.dateDebut <= :dateAu)")
+	Page<Stage> filtrer(@Param("mc") String mc, @Param("statut") String statut,
+			@Param("idEntreprise") Long idEntreprise, @Param("dateDu") Date dateDu,
+			@Param("dateAu") Date dateAu, Pageable pageable);
 }

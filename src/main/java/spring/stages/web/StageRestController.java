@@ -19,6 +19,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import spring.stages.dto.StageDTO;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.model.Entreprise;
@@ -53,8 +54,8 @@ public class StageRestController
 	public List<StageDTO> lister(
 			@Parameter(description = "Mot-clé de recherche sur le sujet", example = "Spring Boot") @RequestParam(name = "motCle", required = false) String mc,
 			@Parameter(description = "Filtre sur le statut (Tous, EN_ATTENTE, EN_COURS, TERMINE)", example = "EN_COURS") @RequestParam(name = "statut", defaultValue = "Tous") String statut,
-			@Parameter(description = "Numéro de page (commence à 0)", example = "0") @RequestParam(name = "page", defaultValue = "0") int page,
-			@Parameter(description = "Taille de la page", example = "20") @RequestParam(name = "taille", defaultValue = "20") int taille)
+			@Parameter(description = "Numéro de page (commence à 0)", example = "0") @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+			@Parameter(description = "Taille de la page", example = "20") @RequestParam(name = "taille", defaultValue = "20") @Min(1) int taille)
 	{
 		if ((mc != null && !mc.trim().isEmpty()) || !"Tous".equals(statut))
 		{
@@ -114,6 +115,8 @@ public class StageRestController
 		if (etudiant == null || entreprise == null)
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(new ApiErreurDTO("Étudiant ou entreprise introuvable", 404));
+		if (dto.getDateFin().before(dto.getDateDebut()))
+			return datesInvalides();
 		// un étudiant ne peut avoir qu'un seul stage (relation @OneToOne)
 		if (stageService.getStageParEtudiant(etudiant.getId()) != null)
 			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErreurDTO("L'étudiant possède déjà un stage", 409));
@@ -128,7 +131,8 @@ public class StageRestController
 	@ApiResponses({
 			@ApiResponse(responseCode = "200", description = "Stage modifié avec succès"),
 			@ApiResponse(responseCode = "400", description = "Données invalides"),
-			@ApiResponse(responseCode = "404", description = "Stage, étudiant ou entreprise introuvable")
+			@ApiResponse(responseCode = "404", description = "Stage, étudiant ou entreprise introuvable"),
+			@ApiResponse(responseCode = "409", description = "Conflit : l'étudiant possède déjà un autre stage")
 	})
 	@RequestMapping(value = "/{id}", method = RequestMethod.PUT)
 	public ResponseEntity<?> modifier(
@@ -144,6 +148,13 @@ public class StageRestController
 		if (etudiant == null || entreprise == null)
 			return ResponseEntity.status(HttpStatus.NOT_FOUND)
 					.body(new ApiErreurDTO("Étudiant ou entreprise introuvable", 404));
+
+		if (dto.getDateFin().before(dto.getDateDebut()))
+			return datesInvalides();
+		// l'étudiant choisi ne doit pas avoir un autre stage
+		Stage autre = stageService.getStageParEtudiant(etudiant.getId());
+		if (autre != null && !autre.getId().equals(id))
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiErreurDTO("L'étudiant possède déjà un stage", 409));
 
 		StageDTO.copierChamps(dto, existant, etudiant, entreprise);
 		Stage modifie = stageService.modifierStage(existant);
@@ -179,5 +190,12 @@ public class StageRestController
 				|| (s.getObservations() != null && !s.getObservations().isEmpty())
 				|| (s.getEtapes() != null && !s.getEtapes().isEmpty())
 				|| (s.getLivrables() != null && !s.getLivrables().isEmpty());
+	}
+
+	// Réponse 400 : la date de fin précède la date de début
+	private ResponseEntity<?> datesInvalides()
+	{
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+				.body(new ApiErreurDTO("La date de fin doit être après la date de début", 400));
 	}
 }

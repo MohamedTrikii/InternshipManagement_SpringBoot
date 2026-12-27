@@ -15,6 +15,7 @@ public class Etudiant extends Personne
 	@Column(length = 20)
 	private String matricule;
 
+	@Size(max=50, message="50 caractères au maximum")
 	@Column(length = 50)
 	private String niveau;
 
