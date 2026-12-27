@@ -14,6 +14,7 @@ class ObservationController <<@Controller>> $P {
 }
 class VerificationAcces <<utilitaire>> $P {
  {static} getIdEnseignant(session) : Long
+ {static} estConnecte(session, profil, id) : boolean
  {static} estEncadrant(session, e) : boolean
  {static} estEncadrant(session, s) : boolean
 }

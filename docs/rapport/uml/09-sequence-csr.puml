@@ -14,7 +14,10 @@ box "Accès aux données" #F4F9F3
 participant ":EtapeStage\nRepository" as R $A
 end box
 P -> C : POST /api/etudiants/1/etapes\n(JSON)
-alt données invalides (@Valid)
+C -> C : verifierAcces(session, 1)
+alt autre étudiant que celui connecté
+ C --> P : 403
+else données invalides (@Valid)
  C --> P : 400
 else données valides
  C -> T : getStageParEtudiant(1)

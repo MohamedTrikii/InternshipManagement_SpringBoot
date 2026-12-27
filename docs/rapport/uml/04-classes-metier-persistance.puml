@@ -19,10 +19,12 @@ interface IStageService $M {
 class EnseignantServiceImpl <<@Service>> $M {
  - enseignantRepository
  - etudiantRepository
+ - personneService
 }
 class EtudiantServiceImpl <<@Service>> $M {
  - etudiantRepository
  - enseignantRepository
+ - personneService
 }
 class StageServiceImpl <<@Service>> $M {
  - stageRepository
