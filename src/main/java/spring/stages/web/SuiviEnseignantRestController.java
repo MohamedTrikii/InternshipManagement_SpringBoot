@@ -5,6 +5,9 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +21,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpSession;
+import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.EtapeStageDTO;
 import spring.stages.dto.ObservationDTO;
@@ -40,6 +45,7 @@ import spring.stages.service.IStageService;
 @Tag(name = "Espace Enseignant", description = "Suivi des étudiants affectés, réunions, observations et validation des étapes (#28)")
 @RestController
 @RequestMapping(value = "/api")
+@Secured(value = {"ROLE_ENSEIGNANT"})
 public class SuiviEnseignantRestController
 {
 	@Autowired // injection du service enseignant
@@ -59,6 +65,18 @@ public class SuiviEnseignantRestController
 
 	@Autowired // injection du service étape de stage
 	private IEtapeStageService etapeStageService;
+
+	// Avant chaque action : l'enseignant connecté n'agit qu'en son propre nom.
+	// L'id est dans le chemin ou dans les paramètres selon l'URL (s'il manque, l'action répond 400).
+	@ModelAttribute
+	public void verifierAcces(HttpSession session,
+			@PathVariable(name = "idEnseignant", required = false) Long idChemin,
+			@RequestParam(name = "idEnseignant", required = false) Long idParametre)
+	{
+		Long id = idChemin != null ? idChemin : idParametre;
+		if (id != null && !VerificationAcces.estConnecte(session, "ENSEIGNANT", id))
+			throw new AccessDeniedException("Accès refusé");
+	}
 
 	// Consulter le stage d'un étudiant affecté à l'enseignant
 	@Operation(summary = "Consulter le stage d'un étudiant", description = "Retourne le stage d'un étudiant affecté à cet enseignant.")

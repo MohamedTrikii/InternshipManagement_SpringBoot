@@ -5,6 +5,9 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.annotation.Secured;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +20,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpSession;
+import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.EtapeStageDTO;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.LivrableDTO;
@@ -36,6 +41,7 @@ import spring.stages.service.IStageService;
 @Tag(name = "Espace Étudiant", description = "Consultation du stage, déclaration d'avancement, dépôt de livrables et lecture des observations (#30)")
 @RestController
 @RequestMapping(value = "/api/etudiants/{idEtudiant}")
+@Secured(value = {"ROLE_ETUDIANT"})
 public class EspaceEtudiantRestController
 {
 	@Autowired // injection du service étudiant
@@ -52,6 +58,14 @@ public class EspaceEtudiantRestController
 
 	@Autowired // injection du service observation
 	private IObservationService observationService;
+
+	// Avant chaque action : l'étudiant connecté n'accède qu'à ses propres données
+	@ModelAttribute
+	public void verifierAcces(HttpSession session, @PathVariable("idEtudiant") Long idEtudiant)
+	{
+		if (!VerificationAcces.estConnecte(session, "ETUDIANT", idEtudiant))
+			throw new AccessDeniedException("Accès refusé");
+	}
 
 	// Consulter son propre stage
 	@Operation(summary = "Consulter son stage", description = "Retourne les informations du stage de l'étudiant.")

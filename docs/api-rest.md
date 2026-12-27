@@ -81,7 +81,7 @@ Supprimer un enseignant détache d'abord ses étudiants (ils redeviennent sans e
 
 ## 6. Espace enseignant (#28)
 
-L'enseignant connecté est identifié par le paramètre `idEnseignant`. Il ne peut agir que sur les stages des étudiants qu'il encadre, sinon la réponse est **403**.
+L'enseignant connecté est identifié par le paramètre `idEnseignant`. Ce doit être l'id de l'enseignant connecté. Il ne peut agir que sur les stages des étudiants qu'il encadre, sinon la réponse est **403**.
 
 | Méthode | URL | Corps | Réponse | Erreurs |
 |---|---|---|---|---|

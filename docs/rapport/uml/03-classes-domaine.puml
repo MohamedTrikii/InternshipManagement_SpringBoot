@@ -3,12 +3,16 @@
 hide methods
 skinparam nodesep 25
 skinparam ranksep 38
-class Personne <<@MappedSuperclass>> $D {
+class Personne <<@Entity>> $D {
  # id : Long
  # nom : String
  # prenom : String
  # email : String
  # telephone : String
+ # username : String
+ # password : String
+ # actived : boolean
+ # role : String
 }
 class Etudiant <<@Entity>> $D {
  - matricule : String
@@ -62,6 +66,9 @@ class Livrable <<@Entity>> $D {
  - description : String
  - dateDepot : Date
 }
+object "Administrateur : Personne" as admin $D {
+ role = ADMIN
+}
 Personne <|-- Enseignant
 Personne <|-- Etudiant
 Enseignant "1  " <-right-> "  N" Etudiant : encadre
@@ -71,4 +78,5 @@ Stage "1  " <--> "  N  " Reunion
 Stage "1  " <--> "  N  " Observation
 Stage "1  " <--> "  N  " EtapeStage
 Stage "1  " <--> "  N  " Livrable
+Personne <.left. admin : instance
 @enduml

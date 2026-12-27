@@ -8,7 +8,10 @@ import spring.stages.model.Etudiant;
 
 public interface IEtudiantService
 {
+	// ajouter un étudiant : sans login choisi, son compte est calculé à partir de l'email
 	Etudiant ajouterEtudiant(Etudiant e);
+	// vérifier si un étudiant possède déjà ce matricule
+	boolean matriculeExiste(String matricule);
 	Etudiant modifierEtudiant(Etudiant e);
 	void supprimerEtudiant(Long id);
 	// retourner l'étudiant ayant l'id spécifié (null s'il n'existe pas)

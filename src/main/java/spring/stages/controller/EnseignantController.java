@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,14 +16,19 @@ import jakarta.validation.Valid;
 import spring.stages.model.Enseignant;
 import spring.stages.model.Etudiant;
 import spring.stages.service.IEnseignantService;
+import spring.stages.service.IPersonneService;
 import spring.stages.service.IEtudiantService;
 
 @Controller // pour déclarer un contrôleur
 @RequestMapping (value = "/admin/enseignant") // nom logique dans l'URL pour accéder au contrôleur
+@Secured(value = {"ROLE_ADMIN"})
 public class EnseignantController
 {
 	@Autowired // pour l'injection de dépendances
 	private IEnseignantService enseignantService;
+
+	@Autowired
+	private IPersonneService personneService;
 
 	@Autowired
 	private IEtudiantService etudiantService;
@@ -71,6 +77,13 @@ public class EnseignantController
 	@RequestMapping (value="/save", method=RequestMethod.POST)
 	public String save (Model model, @Valid Enseignant enseignant, BindingResult bindingResult)
 	{
+		// le login et le mot de passe sont donnés par l'administrateur, et le login doit être libre
+		if (enseignant.getUsername() == null)
+			bindingResult.rejectValue("username", "vide", "Le login est obligatoire");
+		else if (personneService.loginExiste(enseignant.getUsername()))
+			bindingResult.rejectValue("username", "existe", "Ce login est déjà utilisé");
+		if (enseignant.getPassword() == null)
+			bindingResult.rejectValue("password", "vide", "Le mot de passe est obligatoire");
 		if (bindingResult.hasErrors())
 			// en cas d'erreurs de validation
 			return "formEnseignant";

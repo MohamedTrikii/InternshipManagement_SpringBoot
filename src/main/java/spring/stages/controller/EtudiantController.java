@@ -2,6 +2,7 @@ package spring.stages.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,9 +14,11 @@ import jakarta.validation.Valid;
 import spring.stages.model.Etudiant;
 import spring.stages.service.IEnseignantService;
 import spring.stages.service.IEtudiantService;
+import spring.stages.service.IPersonneService;
 
 @Controller // pour déclarer un contrôleur
 @RequestMapping (value = "/admin/etudiant") // nom logique dans l'URL pour accéder au contrôleur
+@Secured(value = {"ROLE_ADMIN"})
 public class EtudiantController
 {
 	@Autowired // pour l'injection de dépendances
@@ -23,6 +26,9 @@ public class EtudiantController
 
 	@Autowired
 	private IEnseignantService enseignantService;
+
+	@Autowired
+	private IPersonneService personneService;
 
 	// nom logique pour accéder à l'action "index" ou méthode "index"
 	@RequestMapping (value = "/index")
@@ -68,10 +74,17 @@ public class EtudiantController
 	@RequestMapping (value="/save", method=RequestMethod.POST)
 	public String save (Model model, @Valid Etudiant etudiant, BindingResult bindingResult)
 	{
+		// le login et le mot de passe sont donnés par l'administrateur, et le login doit être libre
+		if (etudiant.getUsername() == null)
+			bindingResult.rejectValue("username", "vide", "Le login est obligatoire");
+		else if (personneService.loginExiste(etudiant.getUsername()))
+			bindingResult.rejectValue("username", "existe", "Ce login est déjà utilisé");
+		if (etudiant.getPassword() == null)
+			bindingResult.rejectValue("password", "vide", "Le mot de passe est obligatoire");
 		if (bindingResult.hasErrors())
 			// en cas d'erreurs de validation
 			return "formEtudiant";
-		// sinon : enregistrer l'étudiant dans la BD
+		// sinon : enregistrer l'étudiant et son compte dans la BD
 		etudiantService.ajouterEtudiant(etudiant);
 		// afficher une page pour confirmer l'enregistrement
 		return "confirmationEtudiant";

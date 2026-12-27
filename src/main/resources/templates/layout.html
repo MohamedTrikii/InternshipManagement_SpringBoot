@@ -22,7 +22,7 @@
 		<div class ="navbar navbar-default">
 			<div class ="container-fluid">
 				<ul class="nav navbar-nav">
-					<li> <a th:href="@{/}">Accueil</a> </li>
+					<li th:if="${session.profil != null}"> <a th:href="@{/accueil}">Accueil</a> </li>
 
 					<!-- menu de l'espace administrateur -->
 					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/etudiant/index}">Étudiants</a> </li>
@@ -39,11 +39,11 @@
 					<li th:if="${session.profil == 'ETUDIANT'}"> <a th:href="@{/csr/index.html(idEtudiant=${session.idUtilisateur})}">Mon stage</a> </li>
 				</ul>
 
-				<!-- profil choisi et lien pour en changer -->
+				<!-- utilisateur connecté et déconnexion -->
 				<p class="navbar-text navbar-right" th:if="${session.profil != null}">
 					<span th:text="${session.nomUtilisateur}"></span>
 					&nbsp;|&nbsp;
-					<a class="navbar-link" th:href="@{/deconnexion}">Changer de profil</a>
+					<a class="navbar-link" th:href="@{/logout}" onclick="return confirm('Voulez vous vraiment quitter ?')">Déconnexion</a>
 					&nbsp;&nbsp;
 				</p>
 			</div>

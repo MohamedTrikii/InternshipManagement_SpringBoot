@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,6 +32,7 @@ import spring.stages.service.IStageService;
 @Tag(name = "Stages (Admin)", description = "Gestion des stages des étudiants (#21)")
 @RestController
 @RequestMapping(value = "/api/stages")
+@Secured(value = {"ROLE_ADMIN"})
 public class StageRestController
 {
 	@Autowired // injection du service stage

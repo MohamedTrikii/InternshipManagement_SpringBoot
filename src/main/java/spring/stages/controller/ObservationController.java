@@ -3,6 +3,7 @@ package spring.stages.controller;
 import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,6 +21,7 @@ import spring.stages.service.IStageService;
 // Observations et recommandations ajoutées par l'enseignant encadrant (espace enseignant).
 @Controller // pour déclarer un contrôleur
 @RequestMapping (value = "/enseignant/observation") // nom logique dans l'URL pour accéder au contrôleur
+@Secured(value = {"ROLE_ENSEIGNANT"})
 public class ObservationController
 {
 	@Autowired // pour l'injection de dépendances

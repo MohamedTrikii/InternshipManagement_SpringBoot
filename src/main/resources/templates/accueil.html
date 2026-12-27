@@ -22,69 +22,36 @@
 
 	<h3>Gestion des stages et du suivi des étudiants</h3>
 
-	<!-- profil déjà choisi -->
-	<div class="alert alert-info" th:if="${session.profil != null}">
+	<div class="alert alert-info">
 		Vous êtes connecté en tant que <strong th:text="${session.nomUtilisateur}"></strong>.
-		Utilisez le menu pour accéder à votre espace.
 	</div>
 
-	<!-- choix du profil -->
-	<div class="row" th:if="${session.profil == null}">
-
-		<!-- administrateur -->
-		<div class="col-md-4 col-sm-4 col-xs-12 spacer">
-			<div class="panel panel-default">
-				<div class ="panel-heading">Administrateur</div>
-				<div class= "panel-body">
-					<form th:action="@{/choisirProfil}" method="post">
-						<input type="hidden" name="profil" value="ADMIN"/>
-						<p>Gestion des étudiants, des enseignants, des entreprises et des stages.</p>
-						<button class="btn btn-primary" type="submit">Entrer</button>
-					</form>
-				</div>
-			</div>
+	<!-- espace de l'utilisateur connecté, selon son rôle -->
+	<div class="panel panel-default" th:if="${session.profil == 'ADMIN'}">
+		<div class ="panel-heading">Espace administrateur</div>
+		<div class= "panel-body">
+			<p>Gestion des étudiants, des enseignants, des entreprises et des stages.</p>
+			<a class="btn btn-primary" th:href="@{/admin/etudiant/index}">Étudiants</a>
+			<a class="btn btn-primary" th:href="@{/admin/enseignant/index}">Enseignants</a>
+			<a class="btn btn-primary" th:href="@{/admin/entreprise/index}">Entreprises</a>
+			<a class="btn btn-primary" th:href="@{/admin/stage/index}">Stages</a>
 		</div>
+	</div>
 
-		<!-- enseignant -->
-		<div class="col-md-4 col-sm-4 col-xs-12 spacer">
-			<div class="panel panel-default">
-				<div class ="panel-heading">Enseignant</div>
-				<div class= "panel-body">
-					<form th:action="@{/choisirProfil}" method="post" th:if="${!enseignants.isEmpty()}">
-						<input type="hidden" name="profil" value="ENSEIGNANT"/>
-						<div class="form-group">
-							<label class="control-label">Je suis</label>
-							<select class="form-control" name="id">
-								<option th:each="e:${enseignants}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}"></option>
-							</select>
-						</div>
-						<button class="btn btn-primary" type="submit">Entrer</button>
-					</form>
-					<p th:if="${enseignants.isEmpty()}">Aucun enseignant enregistré.</p>
-				</div>
-			</div>
+	<div class="panel panel-default" th:if="${session.profil == 'ENSEIGNANT'}">
+		<div class ="panel-heading">Espace enseignant</div>
+		<div class= "panel-body">
+			<p>Suivi des étudiants encadrés : réunions, observations et validation des étapes.</p>
+			<a class="btn btn-primary" th:href="@{/enseignant/etudiants}">Mes étudiants</a>
 		</div>
+	</div>
 
-		<!-- étudiant -->
-		<div class="col-md-4 col-sm-4 col-xs-12 spacer">
-			<div class="panel panel-default">
-				<div class ="panel-heading">Étudiant</div>
-				<div class= "panel-body">
-					<form th:action="@{/choisirProfil}" method="post" th:if="${!etudiants.isEmpty()}">
-						<input type="hidden" name="profil" value="ETUDIANT"/>
-						<div class="form-group">
-							<label class="control-label">Je suis</label>
-							<select class="form-control" name="id">
-								<option th:each="e:${etudiants}" th:value="${e.id}" th:text="${e.prenom + ' ' + e.nom}"></option>
-							</select>
-						</div>
-						<button class="btn btn-primary" type="submit">Entrer</button>
-					</form>
-					<p th:if="${etudiants.isEmpty()}">Aucun étudiant enregistré.</p>
-				</div>
-			</div>
+	<div class="panel panel-default" th:if="${session.profil == 'ETUDIANT'}">
+		<div class ="panel-heading">Espace étudiant</div>
+		<div class= "panel-body">
+			<p>Consultation du stage, avancement, livrables et observations de l'encadrant.</p>
+			<a class="btn btn-primary" th:href="@{/csr/index.html(idEtudiant=${session.idUtilisateur})}">Mon stage</a>
 		</div>
-
 	</div>
 
 </div>

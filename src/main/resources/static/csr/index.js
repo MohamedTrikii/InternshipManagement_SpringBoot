@@ -23,6 +23,14 @@
 		return;
 	}
 
+	// nom affiché dans le menu, même si l'étudiant n'a pas de stage
+	function chargerEtudiant() {
+		return api.get('/api/etudiants/' + idEtudiant).then(function (etudiant) {
+			document.getElementById('utilisateur').textContent = etudiant.prenom + ' ' + etudiant.nom;
+			return etudiant;
+		});
+	}
+
 	function chargerEtapes() {
 		return api.get('/api/etudiants/' + idEtudiant + '/etapes').then(function (etapes) {
 			var corps = document.getElementById('etapes-corps');
@@ -53,7 +61,7 @@
 
 	Promise.all([
 		api.get('/api/etudiants/' + idEtudiant + '/stage'),
-		api.get('/api/etudiants/' + idEtudiant),
+		chargerEtudiant(),
 		api.get('/api/etudiants/' + idEtudiant + '/observations'),
 		chargerEtapes(),
 		chargerLivrables()

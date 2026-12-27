@@ -13,6 +13,9 @@ public interface EtudiantRepository extends JpaRepository<Etudiant, Long>
 	// rechercher les étudiants dont le nom contient la chaîne donnée (insensible à la casse, avec pagination)
 	Page<Etudiant> findByNomContainingIgnoreCase(String nom, Pageable pageable);
 
+	// vérifier si un étudiant possède déjà ce matricule
+	boolean existsByMatricule(String matricule);
+
 	// lister les étudiants encadrés par un enseignant donné
 	List<Etudiant> findByEncadrant_Id(Long idEnseignant);
 

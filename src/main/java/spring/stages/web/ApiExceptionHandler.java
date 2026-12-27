@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -60,6 +61,16 @@ public class ApiExceptionHandler
 			throw exception;
 		ApiErreurDTO reponse = new ApiErreurDTO("Méthode non autorisée", 405);
 		return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(reponse);
+	}
+
+	// rôle insuffisant (@Secured) ou données d'un autre utilisateur
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ApiErreurDTO> gestionAccesRefuse(AccessDeniedException exception, HttpServletRequest request) throws AccessDeniedException
+	{
+		if (!estAppelApi(request))
+			throw exception;
+		ApiErreurDTO reponse = new ApiErreurDTO("Accès refusé", 403);
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(reponse);
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)

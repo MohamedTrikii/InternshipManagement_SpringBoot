@@ -1,6 +1,7 @@
 package spring.stages.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,6 +22,7 @@ import spring.stages.service.IStageService;
 // L'enseignant connecté est celui choisi sur la page d'accueil (attribut "idUtilisateur" de la session).
 @Controller // pour déclarer un contrôleur
 @RequestMapping (value = "/enseignant") // nom logique dans l'URL pour accéder au contrôleur
+@Secured(value = {"ROLE_ENSEIGNANT"})
 public class SuiviController
 {
 	@Autowired // pour l'injection de dépendances
