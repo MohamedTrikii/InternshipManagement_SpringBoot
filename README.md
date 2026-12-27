@@ -90,8 +90,8 @@ peut aussi s'inscrire lui-même avec le bouton **S'inscrire** de la page d'authe
 ### Lancer en local
 
 ```bash
-git clone https://github.com/MohamedTrikii/InternshipManagementSystem_SpringBoot.git
-cd InternshipManagementSystem_SpringBoot
+git clone https://github.com/MohamedTrikii/InternshipManagement_SpringBoot.git
+cd InternshipManagement_SpringBoot
 mvn spring-boot:run
 ```
 
