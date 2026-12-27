@@ -13,6 +13,7 @@ import spring.stages.model.Etudiant;
 import spring.stages.repository.EnseignantRepository;
 import spring.stages.repository.EtudiantRepository;
 import spring.stages.service.IEtudiantService;
+import spring.stages.service.IPersonneService;
 
 @Service
 public class EtudiantServiceImpl implements IEtudiantService
@@ -23,13 +24,24 @@ public class EtudiantServiceImpl implements IEtudiantService
 	@Autowired
 	private EnseignantRepository enseignantRepository;
 
+	@Autowired
+	private IPersonneService personneService;
+
 	@Override
 	public Etudiant ajouterEtudiant(Etudiant e) {
+		// compléter son compte pour s'authentifier
+		personneService.preparerCompte(e, "ETUDIANT");
 		return etudiantRepository.save(e);
 	}
 
 	@Override
+	public boolean matriculeExiste(String matricule) {
+		return etudiantRepository.existsByMatricule(matricule);
+	}
+
+	@Override
 	public Etudiant modifierEtudiant(Etudiant e) {
+		personneService.conserverCompte(e);
 		return etudiantRepository.save(e);
 	}
 

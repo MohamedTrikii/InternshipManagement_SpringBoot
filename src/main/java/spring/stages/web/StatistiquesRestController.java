@@ -1,6 +1,7 @@
 package spring.stages.web;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,6 +17,7 @@ import spring.stages.service.IStageService;
 @Tag(name = "Statistiques (Admin)", description = "Consultation des statistiques globales des stages (#21)")
 @RestController
 @RequestMapping(value = "/api/statistiques")
+@Secured(value = {"ROLE_ADMIN"})
 public class StatistiquesRestController
 {
 	@Autowired // injection du service stage qui porte les requêtes statistiques

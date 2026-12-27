@@ -13,6 +13,7 @@ import spring.stages.model.Etudiant;
 import spring.stages.repository.EnseignantRepository;
 import spring.stages.repository.EtudiantRepository;
 import spring.stages.service.IEnseignantService;
+import spring.stages.service.IPersonneService;
 
 @Service
 public class EnseignantServiceImpl implements IEnseignantService
@@ -23,13 +24,19 @@ public class EnseignantServiceImpl implements IEnseignantService
 	@Autowired
 	private EtudiantRepository etudiantRepository;
 
+	@Autowired
+	private IPersonneService personneService;
+
 	@Override
 	public Enseignant ajouterEnseignant(Enseignant e) {
+		// compléter son compte pour s'authentifier
+		personneService.preparerCompte(e, "ENSEIGNANT");
 		return enseignantRepository.save(e);
 	}
 
 	@Override
 	public Enseignant modifierEnseignant(Enseignant e) {
+		personneService.conserverCompte(e);
 		return enseignantRepository.save(e);
 	}
 

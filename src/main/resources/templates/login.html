@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	layout:decorate="~{layout}">
+<head>
+<meta charset="utf-8"/>
+<title>Authentification</title>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/bootstrap.min.css"
+	th:href="@{/css/bootstrap.min.css}"
+	/>
+<link rel= "stylesheet"
+	type ="text/css"
+	href= "../static/css/mon_style.css"
+	th:href="@{/css/mon_style.css}"
+	/>
+</head>
+<body>
+<div layout:fragment="content">
+<div class="col-md-6 col-sm-6 col-xs-12 spacer col-md-offset-3">
+	<div class="panel panel-default">
+		<div class="panel-heading">Authentification</div>
+		<div class="panel-body">
+			<!-- messages de Spring Security : /login?error et /login?logout -->
+			<div class="alert alert-danger" th:if="${param.error}">Login ou mot de passe incorrect.</div>
+			<div class="alert alert-info" th:if="${param.logout}">Vous êtes déconnecté.</div>
+
+			<div class="alert alert-info" th:if="${param.inscription}">Votre compte est créé : vous pouvez vous connecter.</div>
+
+			<form th:action="@{/login}" method="POST">
+				<div class="form-group">
+					<label class="control-label" for="username">Login:</label>
+					<input class="form-control" type="text" id="username" name="username"
+						placeholder="Nom utilisateur" required autofocus/>
+				</div>
+				<div class="form-group">
+					<label class="control-label" for="password">Mot de passe:</label>
+					<input class="form-control" type="password" id="password" name="password"
+						placeholder="Mot de passe" required/>
+				</div>
+				<div>
+					<input class="btn btn-primary" type="submit" value="Se connecter"/>
+					<a class="btn btn-default" th:href="@{/inscription}">S'inscrire</a>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+</div>
+</body>
+</html>

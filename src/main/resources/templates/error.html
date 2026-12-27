@@ -9,7 +9,7 @@
 	<section layout:fragment="content">
 		<div class="container">
 			<div class="alert alert-danger">
-				<h2 th:text="${status == 404 ? 'Page introuvable' : 'Une erreur est survenue'}">Erreur</h2>
+				<h2 th:text="${status == 404 ? 'Page introuvable' : (status == 403 ? 'Accès refusé' : 'Une erreur est survenue')}">Erreur</h2>
 				<p th:text="${status != null ? 'Statut : ' + status : ''}"></p>
 			</div>
 		</div>

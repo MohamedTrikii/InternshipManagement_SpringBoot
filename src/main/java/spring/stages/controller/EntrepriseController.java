@@ -2,6 +2,7 @@ package spring.stages.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,6 +16,7 @@ import spring.stages.service.IEntrepriseService;
 
 @Controller // pour déclarer un contrôleur
 @RequestMapping (value = "/admin/entreprise") // nom logique dans l'URL pour accéder au contrôleur
+@Secured(value = {"ROLE_ADMIN"})
 public class EntrepriseController
 {
 	@Autowired // pour l'injection de dépendances

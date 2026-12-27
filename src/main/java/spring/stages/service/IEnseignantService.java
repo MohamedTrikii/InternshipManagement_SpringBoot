@@ -8,6 +8,7 @@ import spring.stages.model.Enseignant;
 
 public interface IEnseignantService
 {
+	// ajouter un enseignant : sans login choisi, son compte est calculé à partir de l'email
 	Enseignant ajouterEnseignant(Enseignant e);
 	Enseignant modifierEnseignant(Enseignant e);
 	void supprimerEnseignant(Long id);

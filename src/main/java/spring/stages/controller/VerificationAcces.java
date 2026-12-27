@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpSession;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
 
-// Vérifications d'accès communes aux contrôleurs de l'espace enseignant.
+// Vérifications d'accès communes aux contrôleurs (SSR et REST).
 // Les prochaines fonctions de vérification sont à ajouter ici.
 public class VerificationAcces
 {
@@ -14,6 +14,13 @@ public class VerificationAcces
 		if (!"ENSEIGNANT".equals(session.getAttribute("profil")))
 			return null;
 		return (Long) session.getAttribute("idUtilisateur");
+	}
+
+	// vérifier que l'utilisateur connecté a ce profil et cet id (il ne consulte que ses propres données)
+	public static boolean estConnecte (HttpSession session, String profil, Long id)
+	{
+		return profil.equals(session.getAttribute("profil"))
+				&& id != null && id.equals(session.getAttribute("idUtilisateur"));
 	}
 
 	// vérifier que l'enseignant connecté est l'encadrant de l'étudiant

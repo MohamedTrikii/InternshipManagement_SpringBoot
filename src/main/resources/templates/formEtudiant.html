@@ -53,6 +53,17 @@
 					<input class="form-control" type="text" th:field="*{telephone}"/>
 					<span class ="red" th:errors ="*{telephone}"></span>
 				</div>
+				<!-- compte donné à l'étudiant pour s'authentifier -->
+				<div class="form-group">
+					<label class="control-label">Login</label>
+					<input class="form-control" type="text" th:field="*{username}"/>
+					<span class ="red" th:errors ="*{username}"></span>
+				</div>
+				<div class="form-group">
+					<label class="control-label">Mot de passe</label>
+					<input class="form-control" type="password" th:field="*{password}" autocomplete="new-password"/>
+					<span class ="red" th:errors ="*{password}"></span>
+				</div>
 				<div>
 					<button class="btn btn-primary" type="submit">Enregistrer</button>
 					<a class="btn btn-default" th:href="@{index}">Annuler</a>
