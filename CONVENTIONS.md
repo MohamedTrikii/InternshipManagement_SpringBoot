@@ -98,6 +98,7 @@ src/main/resources/
 ├── logBack.xml                   // (JPA-03 §6, THY-01 §15)
 ├── static/css/bootstrap.min.css  // Bootstrap 3.3.7 fourni     (THY-02 §3)
 ├── static/css/mon_style.css      // (THY-02 §13, THY-04 §24)
+├── static/css/csr.css            // style propre aux pages CSR (hors cours)
 └── templates/                    // vues Thymeleaf             (THY-01)
 ```
 
@@ -298,7 +299,8 @@ On reste au plus simple et on garde le même style que les contrôleurs MVC :
 | Noms de fichiers : `etudiants.html` (liste), `formEtudiant.html`, `editEtudiant.html`, `confirmation.html` | THY-01, THY-04, THY-05 |
 
 > Remarque : dans THY-06, `layout.html` pointe vers `css/style.css` alors que les pages utilisent
-> `mon_style.css`. On garde **un seul fichier, `mon_style.css`**, et des liens absolus `@{/css/...}`.
+> `mon_style.css`. On garde **un seul fichier SSR, `mon_style.css`**, et des liens absolus `@{/css/...}`.
+> Les pages CSR chargent `mon_style.css` puis `csr.css`, qui contient leur style propre.
 
 ## 10. `application.properties`
 
