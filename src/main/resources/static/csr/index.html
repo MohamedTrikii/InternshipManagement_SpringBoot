@@ -9,72 +9,109 @@
 	<link rel="stylesheet" href="../css/csr.css">
 </head>
 <body>
+
+	<!-- même menu que layout.html -->
+	<header>
+		<div class="navbar navbar-default">
+			<div class="container-fluid">
+				<ul class="nav navbar-nav">
+					<li> <a href="../">Accueil</a> </li>
+					<li> <a href="">Mon stage</a> </li>
+				</ul>
+				<p class="navbar-text navbar-right">
+					<span id="utilisateur"></span>
+					&nbsp;|&nbsp;
+					<a class="navbar-link" href="../deconnexion">Changer de profil</a>
+					&nbsp;&nbsp;
+				</p>
+			</div>
+		</div>
+	</header>
+
 	<div class="container">
-		<h1>Mon stage</h1>
+		<h3>Mon stage</h3>
 		<div id="erreur" class="alert alert-danger" style="display:none"></div>
 
+		<!-- informations du stage -->
 		<div id="stage" class="panel panel-default">
-			<div class="panel-heading"><strong>Informations du stage</strong></div>
+			<div class="panel-heading">Informations du stage</div>
 			<div class="panel-body">
-				<dl class="dl-horizontal">
-					<dt>Sujet</dt><dd id="sujet">-</dd>
-					<dt>Entreprise</dt><dd id="entreprise">-</dd>
-					<dt>Dates</dt><dd id="dates">-</dd>
-					<dt>Encadrant</dt><dd id="encadrant">-</dd>
-					<dt>Statut</dt><dd id="statut">-</dd>
-				</dl>
+				<div><label>Sujet:</label> <span id="sujet">-</span></div>
+				<div><label>Entreprise:</label> <span id="entreprise">-</span></div>
+				<div><label>Dates:</label> <span id="dates">-</span></div>
+				<div><label>Encadrant:</label> <span id="encadrant">-</span></div>
+				<div><label>Statut:</label> <span id="statut">-</span></div>
 			</div>
 		</div>
 
-		<h2>Observations</h2>
-		<div id="observations" class="list-group"></div>
+		<!-- observations de l'encadrant -->
+		<div class="panel panel-default">
+			<div class="panel-heading">Observations</div>
+			<div id="observations" class="list-group"></div>
+		</div>
 
-		<h2>Avancement</h2>
-		<form id="etape-form" class="form-horizontal">
-			<div class="form-group">
-				<label class="col-sm-2 control-label" for="libelle">Libellé</label>
-				<div class="col-sm-10"><input id="libelle" name="libelle" class="form-control" required minlength="2"></div>
+		<!-- étapes de progression -->
+		<div class="panel panel-default">
+			<div class="panel-heading">Avancement</div>
+			<div class="panel-body">
+				<form id="etape-form">
+					<div class="form-group">
+						<label class="control-label" for="libelle">Libellé:</label>
+						<input id="libelle" name="libelle" class="form-control" required minlength="2">
+					</div>
+					<div class="form-group">
+						<label class="control-label" for="description-etape">Description:</label>
+						<textarea id="description-etape" name="description" class="form-control"></textarea>
+					</div>
+					<div class="form-group">
+						<label class="control-label" for="avancement">Avancement:</label>
+						<input id="avancement" name="avancement" type="number" min="0" max="100" class="form-control" required>
+					</div>
+					<button type="submit" class="btn btn-primary">Ajouter une étape</button>
+				</form>
+				<table class="table table-striped">
+					<thead><tr><th>Libellé</th><th>Description</th><th>Avancement</th><th>Validation</th></tr></thead>
+					<tbody id="etapes-corps"></tbody>
+				</table>
 			</div>
-			<div class="form-group">
-				<label class="col-sm-2 control-label" for="description-etape">Description</label>
-				<div class="col-sm-10"><textarea id="description-etape" name="description" class="form-control"></textarea></div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-2 control-label" for="avancement">Avancement</label>
-				<div class="col-sm-10"><input id="avancement" name="avancement" type="number" min="0" max="100" class="form-control" required></div>
-			</div>
-			<div class="col-sm-offset-2 col-sm-10">
-				<button type="submit" class="btn btn-primary">Ajouter une étape</button>
-			</div>
-		</form>
-		<table class="table table-striped">
-			<thead><tr><th>Libellé</th><th>Description</th><th>Avancement</th><th>Validation</th></tr></thead>
-			<tbody id="etapes-corps"></tbody>
-		</table>
+		</div>
 
-		<h2>Livrables</h2>
-		<form id="livrable-form" class="form-horizontal">
-			<div class="form-group">
-				<label class="col-sm-2 control-label" for="titre">Titre</label>
-				<div class="col-sm-10"><input id="titre" name="titre" class="form-control" required minlength="2"></div>
+		<!-- livrables -->
+		<div class="panel panel-default">
+			<div class="panel-heading">Livrables</div>
+			<div class="panel-body">
+				<form id="livrable-form">
+					<div class="form-group">
+						<label class="control-label" for="titre">Titre:</label>
+						<input id="titre" name="titre" class="form-control" required minlength="2">
+					</div>
+					<div class="form-group">
+						<label class="control-label" for="lien">Lien:</label>
+						<input id="lien" name="lien" type="url" class="form-control" required>
+					</div>
+					<div class="form-group">
+						<label class="control-label" for="description-livrable">Description:</label>
+						<textarea id="description-livrable" name="description" class="form-control"></textarea>
+					</div>
+					<button type="submit" class="btn btn-primary">Déposer un livrable</button>
+				</form>
+				<table class="table table-striped">
+					<thead><tr><th>Titre</th><th>Lien</th><th>Description</th><th>Date</th></tr></thead>
+					<tbody id="livrables-corps"></tbody>
+				</table>
 			</div>
-			<div class="form-group">
-				<label class="col-sm-2 control-label" for="lien">Lien</label>
-				<div class="col-sm-10"><input id="lien" name="lien" type="url" class="form-control" required></div>
-			</div>
-			<div class="form-group">
-				<label class="col-sm-2 control-label" for="description-livrable">Description</label>
-				<div class="col-sm-10"><textarea id="description-livrable" name="description" class="form-control"></textarea></div>
-			</div>
-			<div class="col-sm-offset-2 col-sm-10">
-				<button type="submit" class="btn btn-success">Déposer un livrable</button>
-			</div>
-		</form>
-		<table class="table table-striped">
-			<thead><tr><th>Titre</th><th>Lien</th><th>Description</th><th>Date</th></tr></thead>
-			<tbody id="livrables-corps"></tbody>
-		</table>
+		</div>
 	</div>
+
+	<!-- même pied de page que layout.html -->
+	<footer class="navbar-fixed-bottom">
+		<hr/>
+		<div class="container">
+			<small>
+				----Gestion des stages et du suivi des étudiants----
+			</small>
+		</div>
+	</footer>
 
 	<script src="api.js"></script>
 	<script src="index.js"></script>

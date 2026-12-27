@@ -9,28 +9,83 @@
 	<link rel="stylesheet" href="../css/csr.css">
 </head>
 <body>
+
+	<!-- même menu que layout.html -->
+	<header>
+		<div class="navbar navbar-default">
+			<div class="container-fluid">
+				<ul class="nav navbar-nav">
+					<li> <a href="../">Accueil</a> </li>
+					<li> <a href="../admin/etudiant/index">Étudiants</a> </li>
+					<li> <a href="../admin/enseignant/index">Enseignants</a> </li>
+					<li> <a href="../admin/entreprise/index">Entreprises</a> </li>
+					<li> <a href="../admin/stage/index">Stages</a> </li>
+					<li> <a href="../admin/stage/statistiques">Statistiques</a> </li>
+					<li> <a href="admin-stats.html">Tableau de bord</a> </li>
+				</ul>
+				<p class="navbar-text navbar-right">
+					<span id="utilisateur">Administrateur</span>
+					&nbsp;|&nbsp;
+					<a class="navbar-link" href="../deconnexion">Changer de profil</a>
+					&nbsp;&nbsp;
+				</p>
+			</div>
+		</div>
+	</header>
+
 	<div class="container">
-		<h1>Tableau de bord</h1>
+		<h3>Tableau de bord</h3>
 		<div id="erreur" class="alert alert-danger" style="display:none"></div>
 
-		<h2>Stages par statut</h2>
-		<table class="table table-bordered table-striped">
-			<thead><tr><th>Statut</th><th>Nombre</th></tr></thead>
-			<tbody id="statuts-corps"></tbody>
-		</table>
+		<div class="row">
+			<!-- stages par statut -->
+			<div class="col-md-6 col-sm-6 col-xs-12 spacer">
+				<div class="panel panel-default">
+					<div class="panel-heading">Stages par statut</div>
+					<div class="panel-body">
+						<table class="table table-striped">
+							<thead><tr><th>Statut</th><th>Nombre de stages</th></tr></thead>
+							<tbody id="statuts-corps"></tbody>
+						</table>
+					</div>
+				</div>
+			</div>
 
-		<h2>Stages par entreprise</h2>
-		<table class="table table-bordered table-striped">
-			<thead><tr><th>Entreprise</th><th>Nombre</th></tr></thead>
-			<tbody id="entreprises-corps"></tbody>
-		</table>
+			<!-- stages par entreprise -->
+			<div class="col-md-6 col-sm-6 col-xs-12 spacer">
+				<div class="panel panel-default">
+					<div class="panel-heading">Stages par entreprise d'accueil</div>
+					<div class="panel-body">
+						<table class="table table-striped">
+							<thead><tr><th>Entreprise</th><th>Nombre de stages</th></tr></thead>
+							<tbody id="entreprises-corps"></tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
 
-		<h2>Étudiants sans encadrant</h2>
-		<table class="table table-bordered table-striped">
-			<thead><tr><th>Nombre d'étudiants</th></tr></thead>
-			<tbody id="sans-encadrant-corps"></tbody>
-		</table>
+		<!-- étudiants sans encadrant -->
+		<div class="panel panel-default">
+			<div class="panel-heading">Étudiants sans encadrant</div>
+			<div class="panel-body">
+				<table class="table table-striped">
+					<thead><tr><th>Nombre d'étudiants</th></tr></thead>
+					<tbody id="sans-encadrant-corps"></tbody>
+				</table>
+			</div>
+		</div>
 	</div>
+
+	<!-- même pied de page que layout.html -->
+	<footer class="navbar-fixed-bottom">
+		<hr/>
+		<div class="container">
+			<small>
+				----Gestion des stages et du suivi des étudiants----
+			</small>
+		</div>
+	</footer>
 
 	<script src="api.js"></script>
 	<script>
