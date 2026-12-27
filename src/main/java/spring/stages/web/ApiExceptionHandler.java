@@ -14,11 +14,19 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import jakarta.servlet.http.HttpServletRequest;
 import spring.stages.dto.ApiErreurDTO;
 
 @RestControllerAdvice
 public class ApiExceptionHandler
 {
+	// le format JSON est réservé à l'API : pour les pages SSR, l'exception est relancée
+	// et Spring Boot affiche la page error.html
+	private boolean estAppelApi(HttpServletRequest request)
+	{
+		return request.getRequestURI().startsWith(request.getContextPath() + "/api/");
+	}
+
 	@ExceptionHandler(MethodArgumentNotValidException.class)
 	public ResponseEntity<ApiErreurDTO> gestionValidation(MethodArgumentNotValidException exception)
 	{
@@ -37,22 +45,28 @@ public class ApiExceptionHandler
 	}
 
 	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
-	public ResponseEntity<ApiErreurDTO> gestionParametreInvalide(MethodArgumentTypeMismatchException exception)
+	public ResponseEntity<ApiErreurDTO> gestionParametreInvalide(MethodArgumentTypeMismatchException exception, HttpServletRequest request) throws MethodArgumentTypeMismatchException
 	{
+		if (!estAppelApi(request))
+			throw exception;
 		ApiErreurDTO reponse = new ApiErreurDTO("Paramètre invalide : " + exception.getName(), 400);
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(reponse);
 	}
 
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-	public ResponseEntity<ApiErreurDTO> gestionMethodeNonAutorisee(HttpRequestMethodNotSupportedException exception)
+	public ResponseEntity<ApiErreurDTO> gestionMethodeNonAutorisee(HttpRequestMethodNotSupportedException exception, HttpServletRequest request) throws HttpRequestMethodNotSupportedException
 	{
+		if (!estAppelApi(request))
+			throw exception;
 		ApiErreurDTO reponse = new ApiErreurDTO("Méthode non autorisée", 405);
 		return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(reponse);
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)
-	public ResponseEntity<ApiErreurDTO> gestionRessourceIntrouvable(NoResourceFoundException exception)
+	public ResponseEntity<ApiErreurDTO> gestionRessourceIntrouvable(NoResourceFoundException exception, HttpServletRequest request) throws NoResourceFoundException
 	{
+		if (!estAppelApi(request))
+			throw exception;
 		ApiErreurDTO reponse = new ApiErreurDTO("Ressource introuvable", 404);
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(reponse);
 	}
