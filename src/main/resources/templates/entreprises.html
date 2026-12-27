@@ -30,7 +30,20 @@
 		<label>Mot Clé (nom):</label>
 		<input type="text" name ="motCle" th:value="${motCle}"/>
 		<button class ="btn btn-primary"> Chercher </button>
+		<a class="btn btn-default" th:href="@{index}">Tout afficher</a>
 		<a class="btn btn-default" th:href="@{form}">Nouvelle entreprise</a>
+		<br/>
+		<label>Secteur:</label>
+		<select name="secteur">
+			<option value="Tous">Tous les secteurs</option>
+			<option th:each="v:${secteurs}" th:value="${v}" th:text="${v}" th:selected="${v==secteur}"></option>
+		</select>
+		<input type="radio" th:name="accueil" th:value="Tous" th:checked="${accueil=='Tous'}" >
+		<label>Toutes les entreprises</label>
+		<input type="radio" th:name="accueil" th:value="AvecStages" th:checked="${accueil=='AvecStages'}" >
+		<label>Avec stages</label>
+		<input type="radio" th:name="accueil" th:value="SansStages" th:checked="${accueil=='SansStages'}" >
+		<label>Sans stage</label>
 	</form>
 </div>
 <div class ="container spacer">
@@ -53,16 +66,17 @@
 				<a th:href="@{edit(id=${e.id})}" >Editer</a>
 				&nbsp;
 				<a onclick ="return confirm('Confirmez vous la suppression de cette entreprise?')"
-					th:href="@{delete(id=${e.id},page=${pageCourante},motCle=${motCle})}" >Supprimer</a>
+					th:href="@{delete(id=${e.id},page=${pageCourante},motCle=${motCle},secteur=${secteur},accueil=${accueil})}" >Supprimer</a>
 			</td>
 		</tr>
 	</tbody>
 </table>
+<p th:if="${pageEntreprises.isEmpty()}">Aucune entreprise ne correspond à la recherche.</p>
 </div>
 <div class ="container">
 	<ul class ="nav nav-pills" >
 		<li th:each ="p:${pages}" th:class="${p==pageCourante}?active:''">
-			<a th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle})}"></a>
+			<a th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle} , secteur=${secteur} , accueil=${accueil})}"></a>
 		</li>
 	</ul>
 </div>

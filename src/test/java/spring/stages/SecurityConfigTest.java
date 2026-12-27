@@ -1,9 +1,12 @@
 package spring.stages;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -16,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -226,6 +230,52 @@ class SecurityConfigTest
 				.andExpect(model().attributeHasFieldErrors("etudiant", "matricule"))
 				.andExpect(model().attributeHasFieldErrors("etudiant", "username"));
 		assertEquals("admin", personneService.getPersonne("admin").getPassword());
+	}
+
+	@Test
+	void admin_affectePuisRetireLEncadrant() throws Exception
+	{
+		MockHttpSession admin = connecter("admin");
+		String idEtudiant = etudiant.getId().toString();
+		String idEnseignant = enseignant.getId().toString();
+		mockMvc.perform(post("/admin/etudiant/affecter").session(admin)
+				.param("id", idEtudiant).param("encadrant", idEnseignant))
+				.andExpect(redirectedUrl("index"));
+		em.flush();
+		em.clear();
+		assertEquals(enseignant.getId(), etudiantService.getEtudiant(etudiant.getId()).getEncadrant().getId());
+
+		// l'encadrant actuel est sélectionné, et l'option "Non affecté" est proposée
+		mockMvc.perform(get("/admin/etudiant/affectation").param("id", idEtudiant).session(admin))
+				.andExpect(content().string(containsString("<option value=\"\">Non affecté</option>")))
+				.andExpect(content().string(matchesPattern(
+						"(?s).*<option[^>]*value=\"" + idEnseignant + "\"[^>]*selected=\"selected\".*")));
+
+		mockMvc.perform(post("/admin/etudiant/affecter").session(admin)
+				.param("id", idEtudiant).param("encadrant", ""))
+				.andExpect(redirectedUrl("index"));
+		em.flush();
+		em.clear();
+		assertNull(etudiantService.getEtudiant(etudiant.getId()).getEncadrant());
+	}
+
+	@Test
+	void pagination_commenceParUn() throws Exception
+	{
+		MockHttpSession admin = connecter("admin");
+		for (String liste : new String[] { "etudiant", "enseignant", "entreprise", "stage" })
+			for (String url : new String[] { "/index", "/index?page=0", "/index?page=1" })
+				mockMvc.perform(get("/admin/" + liste + url).session(admin))
+						.andExpect(status().isOk())
+						.andExpect(model().attribute("pageCourante", 1));
+		// 7 étudiants au total : 6 dans la page 1 et 1 dans la page 2
+		for (int i = 3; i <= 7; i++)
+			etudiantService.ajouterEtudiant(
+					new Etudiant("Test", "Etudiant" + i, "pagination" + i + "@iit.tn", "5000000" + i, "T00" + i, "GLID3"));
+		mockMvc.perform(get("/admin/etudiant/index").param("motCle", "Test").param("page", "2").session(admin))
+				.andExpect(model().attribute("pages", new int[] { 1, 2 }))
+				.andExpect(result -> assertEquals(1, ((Page<?>) result.getModelAndView().getModel()
+						.get("pageEtudiants")).getNumberOfElements()));
 	}
 
 	@Test

@@ -160,10 +160,19 @@ input[type="radio"] {
 	margin-left: 10px;
 }
 
-input[name="motCle"] {
+input[name="motCle"],
+form[method="get"] select,
+form[method="get"] input[type="date"] {
 	height: 34px;
 	padding: 6px 10px;
 	border: 1px solid #ccc;
+}
+
+/* listes déroulantes et dates des filtres */
+form[method="get"] select,
+form[method="get"] input[type="date"] {
+	margin: 8px 10px 0 0;
+	background-color: white;
 }
 
 /* boutons et pagination */

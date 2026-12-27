@@ -20,6 +20,23 @@
 <div layout:fragment="content">
 <div class="container">
 	<h3>Mes étudiants encadrés</h3>
+	<form th:action="@{etudiants}" method="get" >
+		<label>Mot Clé (nom):</label>
+		<input type="text" name ="motCle" th:value="${motCle}"/>
+		<button class ="btn btn-primary"> Chercher </button>
+		<a class="btn btn-default" th:href="@{etudiants}">Tout afficher</a>
+		<br/>
+		<input type="radio" th:name="statut" th:value="Tous" th:checked="${statut=='Tous'}" >
+		<label>Tous les étudiants</label>
+		<input type="radio" th:name="statut" th:value="SansStage" th:checked="${statut=='SansStage'}" >
+		<label>Sans stage</label>
+		<input type="radio" th:name="statut" th:value="EN_ATTENTE" th:checked="${statut=='EN_ATTENTE'}" >
+		<label>En attente</label>
+		<input type="radio" th:name="statut" th:value="EN_COURS" th:checked="${statut=='EN_COURS'}" >
+		<label>En cours</label>
+		<input type="radio" th:name="statut" th:value="TERMINE" th:checked="${statut=='TERMINE'}" >
+		<label>Terminés</label>
+	</form>
 </div>
 <div class ="container spacer">
 <table class ="table table-striped" th:if="${!etudiants.isEmpty()}">
@@ -41,7 +58,8 @@
 		</tr>
 	</tbody>
 </table>
-<p th:if="${etudiants.isEmpty()}">Aucun étudiant ne vous est affecté pour le moment.</p>
+<p th:if="${etudiants.isEmpty() && motCle=='' && statut=='Tous'}">Aucun étudiant ne vous est affecté pour le moment.</p>
+<p th:if="${etudiants.isEmpty() && !(motCle=='' && statut=='Tous')}">Aucun étudiant ne correspond à la recherche.</p>
 </div>
 </div>
 </body>

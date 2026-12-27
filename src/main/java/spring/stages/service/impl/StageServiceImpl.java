@@ -1,5 +1,6 @@
 package spring.stages.service.impl;
 
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,5 +80,11 @@ public class StageServiceImpl implements IStageService
 	@Override
 	public long compterEtudiantsSansEncadrant() {
 		return etudiantRepository.countByEncadrantIsNull();
+	}
+
+	@Override
+	public Page<Stage> filtrerStages(String mc, String statut, Long idEntreprise, Date dateDu, Date dateAu,
+			int page, int taille) {
+		return stageRepository.filtrer(mc, statut, idEntreprise, dateDu, dateAu, PageRequest.of(page, taille));
 	}
 }

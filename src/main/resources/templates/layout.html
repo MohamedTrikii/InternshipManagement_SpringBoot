@@ -30,7 +30,6 @@
 					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/entreprise/index}">Entreprises</a> </li>
 					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/stage/index}">Stages</a> </li>
 					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/admin/stage/statistiques}">Statistiques</a> </li>
-					<li th:if="${session.profil == 'ADMIN'}"> <a th:href="@{/csr/admin-stats.html}">Tableau de bord</a> </li>
 
 					<!-- menu de l'espace enseignant -->
 					<li th:if="${session.profil == 'ENSEIGNANT'}"> <a th:href="@{/enseignant/etudiants}">Mes étudiants</a> </li>

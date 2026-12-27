@@ -11,6 +11,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import spring.stages.model.Enseignant;
@@ -36,20 +37,29 @@ public class EnseignantController
 	// nom logique pour accéder à l'action "index" ou méthode "index"
 	@RequestMapping (value = "/index")
 	public String index (Model model,
-			// paramètre pour le numéro de la page (0 par défaut)
-			@RequestParam (name="page" , defaultValue ="0") int p,
+			// paramètre pour le numéro de la page (1 par défaut)
+			@RequestParam (name="page" , defaultValue ="1") int p,
 			// paramètre "motCle"
-			@RequestParam (name="motCle", defaultValue="") String mc)
+			@RequestParam (name="motCle", defaultValue="") String mc,
+			// paramètre "departement" : Tous ou l'un des départements existants
+			@RequestParam (name="departement", defaultValue="Tous") String departement,
+			// paramètre "grade" : Tous ou l'un des grades existants
+			@RequestParam (name="grade", defaultValue="Tous") String grade,
+			// paramètre "encadrement" : Tous, AvecEtudiants ou SansEtudiants
+			@RequestParam (name="encadrement", defaultValue="Tous") String encadrement)
 	{
-		// récupérer la page numero "p" (de taille 6) des enseignants dont le nom contient le mot clé
-		Page <Enseignant> pg = enseignantService.chercherEnseignants(mc, p, 6);
+		// la première page porte le numéro 1 à l'affichage, mais 0 pour Spring Data (d'où "p - 1")
+		if (p < 1)
+			p = 1;
+		// récupérer la page numero "p" (de taille 6) des enseignants selon les filtres choisis
+		Page <Enseignant> pg = enseignantService.filtrerEnseignants(mc, departement, grade, encadrement, p - 1, 6);
 		// nombre total des pages
 		int nbrePages = pg.getTotalPages();
 		// créer un tableau d'entier qui contient les numéros des pages
 		int [] pages = new int[nbrePages];
 		for (int i = 0 ; i < nbrePages; i++)
 		{
-			pages[i] = i;
+			pages[i] = i + 1;
 		}
 		// placer le tableau dans le "Model"
 		model.addAttribute("pages", pages);
@@ -59,6 +69,13 @@ public class EnseignantController
 		model.addAttribute("pageCourante", p);
 		// retourner la valeur du mot clé
 		model.addAttribute("motCle", mc);
+		// retourner les filtres choisis
+		model.addAttribute("departement", departement);
+		model.addAttribute("grade", grade);
+		model.addAttribute("encadrement", encadrement);
+		// placer les listes des "select" dans le "Model"
+		model.addAttribute("departements", enseignantService.listerDepartements());
+		model.addAttribute("grades", enseignantService.listerGrades());
 		// retourner le nom de la vue WEB à afficher
 		return "enseignants";
 	}
@@ -122,7 +139,8 @@ public class EnseignantController
 
 	// supprimer un enseignant puis revenir à la même page de la liste
 	@RequestMapping (value="/delete", method=RequestMethod.GET)
-	public String delete (Long id, int page, String motCle)
+	public String delete (Long id, int page, String motCle, String departement, String grade,
+			String encadrement, RedirectAttributes ra)
 	{
 		// détacher les étudiants encadrés : ils n'auront plus d'encadrant
 		List <Etudiant> le = etudiantService.listerEtudiantsParEncadrant(id);
@@ -132,6 +150,12 @@ public class EnseignantController
 			etudiantService.modifierEtudiant(e);
 		}
 		enseignantService.supprimerEnseignant(id);
-		return "redirect:index?page="+page+"&motCle="+motCle;
+		// garder la page et les filtres dans l'URL (les valeurs sont encodées)
+		ra.addAttribute("page", page);
+		ra.addAttribute("motCle", motCle);
+		ra.addAttribute("departement", departement);
+		ra.addAttribute("grade", grade);
+		ra.addAttribute("encadrement", encadrement);
+		return "redirect:index";
 	}
 }

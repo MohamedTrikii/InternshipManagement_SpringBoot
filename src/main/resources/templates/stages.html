@@ -30,6 +30,7 @@
 		<label>Mot Clé (sujet):</label>
 		<input type="text" name ="motCle" th:value="${motCle}"/>
 		<button class ="btn btn-primary"> Chercher </button>
+		<a class="btn btn-default" th:href="@{index}">Tout afficher</a>
 		<a class="btn btn-default" th:href="@{form}">Nouveau stage</a>
 		<br/>
 		<input type="radio" th:name="statut" th:value="Tous" th:checked="${statut=='Tous'}" >
@@ -40,6 +41,16 @@
 		<label>En cours</label>
 		<input type="radio" th:name="statut" th:value="TERMINE" th:checked="${statut=='TERMINE'}" >
 		<label>Terminés</label>
+		<br/>
+		<label>Entreprise:</label>
+		<select name="idEntreprise">
+			<option value="">Toutes les entreprises</option>
+			<option th:each="en:${entreprises}" th:value="${en.id}" th:text="${en.nom}" th:selected="${en.id==idEntreprise}"></option>
+		</select>
+		<label>Début à partir du:</label>
+		<input type="date" name="dateDu" th:value="${#dates.format(dateDu,'yyyy-MM-dd')}"/>
+		<label>jusqu'au:</label>
+		<input type="date" name="dateAu" th:value="${#dates.format(dateAu,'yyyy-MM-dd')}"/>
 	</form>
 </div>
 <div class ="container spacer">
@@ -62,16 +73,17 @@
 				<a th:href="@{edit(id=${s.id})}" >Editer</a>
 				&nbsp;
 				<a onclick ="return confirm('Confirmez vous la suppression de ce stage?')"
-					th:href="@{delete(id=${s.id},page=${pageCourante},motCle=${motCle},statut=${statut})}" >Supprimer</a>
+					th:href="@{delete(id=${s.id},page=${pageCourante},motCle=${motCle},statut=${statut},idEntreprise=${idEntreprise},dateDu=${#dates.format(dateDu,'yyyy-MM-dd')},dateAu=${#dates.format(dateAu,'yyyy-MM-dd')})}" >Supprimer</a>
 			</td>
 		</tr>
 	</tbody>
 </table>
+<p th:if="${pageStages.isEmpty()}">Aucun stage ne correspond à la recherche.</p>
 </div>
 <div class ="container">
 	<ul class ="nav nav-pills" >
 		<li th:each ="p:${pages}" th:class="${p==pageCourante}?active:''">
-			<a th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle} , statut =${statut})}"></a>
+			<a th:text ="${p}" th:href ="@{index(page =${p} , motCle =${motCle} , statut =${statut} , idEntreprise=${idEntreprise} , dateDu=${#dates.format(dateDu , 'yyyy-MM-dd')} , dateAu=${#dates.format(dateAu , 'yyyy-MM-dd')})}"></a>
 		</li>
 	</ul>
 </div>

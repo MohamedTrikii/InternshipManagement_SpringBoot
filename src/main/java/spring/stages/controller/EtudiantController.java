@@ -9,6 +9,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import spring.stages.model.Etudiant;
@@ -33,20 +34,27 @@ public class EtudiantController
 	// nom logique pour accéder à l'action "index" ou méthode "index"
 	@RequestMapping (value = "/index")
 	public String index (Model model,
-			// paramètre pour le numéro de la page (0 par défaut)
-			@RequestParam (name="page" , defaultValue ="0") int p,
+			// paramètre pour le numéro de la page (1 par défaut)
+			@RequestParam (name="page" , defaultValue ="1") int p,
 			// paramètre "motCle"
-			@RequestParam (name="motCle", defaultValue="") String mc)
+			@RequestParam (name="motCle", defaultValue="") String mc,
+			// paramètre "niveau" : Tous ou l'un des niveaux existants
+			@RequestParam (name="niveau", defaultValue="Tous") String niveau,
+			// paramètre "encadrement" : Tous, Affectes ou NonAffectes
+			@RequestParam (name="encadrement", defaultValue="Tous") String encadrement)
 	{
-		// récupérer la page numero "p" (de taille 6) des étudiants dont le nom contient le mot clé
-		Page <Etudiant> pg = etudiantService.chercherEtudiants(mc, p, 6);
+		// la première page porte le numéro 1 à l'affichage, mais 0 pour Spring Data (d'où "p - 1")
+		if (p < 1)
+			p = 1;
+		// récupérer la page numero "p" (de taille 6) des étudiants selon les filtres choisis
+		Page <Etudiant> pg = etudiantService.filtrerEtudiants(mc, niveau, encadrement, p - 1, 6);
 		// nombre total des pages
 		int nbrePages = pg.getTotalPages();
 		// créer un tableau d'entier qui contient les numéros des pages
 		int [] pages = new int[nbrePages];
 		for (int i = 0 ; i < nbrePages; i++)
 		{
-			pages[i] = i;
+			pages[i] = i + 1;
 		}
 		// placer le tableau dans le "Model"
 		model.addAttribute("pages", pages);
@@ -56,6 +64,11 @@ public class EtudiantController
 		model.addAttribute("pageCourante", p);
 		// retourner la valeur du mot clé
 		model.addAttribute("motCle", mc);
+		// retourner les filtres choisis
+		model.addAttribute("niveau", niveau);
+		model.addAttribute("encadrement", encadrement);
+		// placer la liste des niveaux du "select" dans le "Model"
+		model.addAttribute("niveaux", etudiantService.listerNiveaux());
 		// retourner le nom de la vue WEB à afficher
 		return "etudiants";
 	}
@@ -136,20 +149,30 @@ public class EtudiantController
 	public String affecter (Model model, Etudiant etudiant)
 	{
 		// l'objet reçu du formulaire contient l'id de l'étudiant et l'enseignant choisi dans le "select"
-		etudiantService.affecterEncadrant(etudiant.getId(), etudiant.getEncadrant().getId());
+		// (null si l'option "Non affecté" est choisie)
+		Long idEnseignant = etudiant.getEncadrant() == null ? null : etudiant.getEncadrant().getId();
+		etudiantService.affecterEncadrant(etudiant.getId(), idEnseignant);
 		// rediriger vers la vue "etudiants.html"
 		return "redirect:index";
 	}
 
 	// supprimer un étudiant puis revenir à la même page de la liste
 	@RequestMapping (value="/delete", method=RequestMethod.GET)
-	public String delete (Long id, int page, String motCle)
+	public String delete (Long id, int page, String motCle, String niveau, String encadrement, RedirectAttributes ra)
 	{
+		// garder la page et les filtres dans l'URL (les valeurs sont encodées)
+		ra.addAttribute("page", page);
+		ra.addAttribute("motCle", motCle);
+		ra.addAttribute("niveau", niveau);
+		ra.addAttribute("encadrement", encadrement);
 		Etudiant e = etudiantService.getEtudiant(id);
 		// un étudiant qui a un stage ne peut pas être supprimé (clé étrangère dans la table "stage")
 		if (e != null && e.getStage() != null)
-			return "redirect:index?page="+page+"&motCle="+motCle+"&erreur=stage";
+		{
+			ra.addAttribute("erreur", "stage");
+			return "redirect:index";
+		}
 		etudiantService.supprimerEtudiant(id);
-		return "redirect:index?page="+page+"&motCle="+motCle;
+		return "redirect:index";
 	}
 }

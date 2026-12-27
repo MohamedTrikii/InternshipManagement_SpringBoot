@@ -1,10 +1,12 @@
 package spring.stages.controller;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,6 +14,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.validation.Valid;
 import spring.stages.model.Etudiant;
@@ -37,22 +40,30 @@ public class StageController
 	// nom logique pour accéder à l'action "index" ou méthode "index"
 	@RequestMapping (value = "/index")
 	public String index (Model model,
-			// paramètre pour le numéro de la page (0 par défaut)
-			@RequestParam (name="page" , defaultValue ="0") int p,
+			// paramètre pour le numéro de la page (1 par défaut)
+			@RequestParam (name="page" , defaultValue ="1") int p,
 			// paramètre "motCle" (recherche dans le sujet)
 			@RequestParam (name="motCle", defaultValue="") String mc,
 			// paramètre "statut" : Tous, EN_ATTENTE, EN_COURS ou TERMINE
-			@RequestParam (name="statut", defaultValue="Tous") String statut)
+			@RequestParam (name="statut", defaultValue="Tous") String statut,
+			// paramètre "idEntreprise" (vide pour toutes les entreprises)
+			@RequestParam (name="idEntreprise", required=false) Long idEntreprise,
+			// stages qui commencent à partir de "dateDu" et jusqu'à "dateAu" (chaque date est facultative)
+			@RequestParam (name="dateDu", required=false) @DateTimeFormat (pattern = "yyyy-MM-dd") Date dateDu,
+			@RequestParam (name="dateAu", required=false) @DateTimeFormat (pattern = "yyyy-MM-dd") Date dateAu)
 	{
-		// récupérer la page numero "p" (de taille 6) des stages selon le mot clé et le statut
-		Page <Stage> pg = stageService.chercherStages(mc, statut, p, 6);
+		// la première page porte le numéro 1 à l'affichage, mais 0 pour Spring Data (d'où "p - 1")
+		if (p < 1)
+			p = 1;
+		// récupérer la page numero "p" (de taille 6) des stages selon les filtres choisis
+		Page <Stage> pg = stageService.filtrerStages(mc, statut, idEntreprise, dateDu, dateAu, p - 1, 6);
 		// nombre total des pages
 		int nbrePages = pg.getTotalPages();
 		// créer un tableau d'entier qui contient les numéros des pages
 		int [] pages = new int[nbrePages];
 		for (int i = 0 ; i < nbrePages; i++)
 		{
-			pages[i] = i;
+			pages[i] = i + 1;
 		}
 		// placer le tableau dans le "Model"
 		model.addAttribute("pages", pages);
@@ -64,6 +75,12 @@ public class StageController
 		model.addAttribute("motCle", mc);
 		// retourner la valeur du statut choisi
 		model.addAttribute("statut", statut);
+		// retourner l'entreprise et les dates choisies
+		model.addAttribute("idEntreprise", idEntreprise);
+		model.addAttribute("dateDu", dateDu);
+		model.addAttribute("dateAu", dateAu);
+		// placer la liste des entreprises du "select" dans le "Model"
+		model.addAttribute("entreprises", entrepriseService.listerEntreprises());
 		// retourner le nom de la vue WEB à afficher
 		return "stages";
 	}
@@ -131,15 +148,26 @@ public class StageController
 
 	// supprimer un stage puis revenir à la même page de la liste
 	@RequestMapping (value="/delete", method=RequestMethod.GET)
-	public String delete (Long id, int page, String motCle, String statut)
+	public String delete (Long id, int page, String motCle, String statut, Long idEntreprise,
+			String dateDu, String dateAu, RedirectAttributes ra)
 	{
+		// garder la page et les filtres dans l'URL (les valeurs sont encodées)
+		ra.addAttribute("page", page);
+		ra.addAttribute("motCle", motCle);
+		ra.addAttribute("statut", statut);
+		ra.addAttribute("idEntreprise", idEntreprise);
+		ra.addAttribute("dateDu", dateDu);
+		ra.addAttribute("dateAu", dateAu);
 		Stage s = stageService.getStage(id);
 		// un stage qui a déjà un suivi (réunions, observations, étapes, livrables) n'est pas supprimé
 		if (s != null && (!s.getReunions().isEmpty() || !s.getObservations().isEmpty()
 				|| !s.getEtapes().isEmpty() || !s.getLivrables().isEmpty()))
-			return "redirect:index?page="+page+"&motCle="+motCle+"&statut="+statut+"&erreur=suivi";
+		{
+			ra.addAttribute("erreur", "suivi");
+			return "redirect:index";
+		}
 		stageService.supprimerStage(id);
-		return "redirect:index?page="+page+"&motCle="+motCle+"&statut="+statut;
+		return "redirect:index";
 	}
 
 	// afficher les statistiques des stages
