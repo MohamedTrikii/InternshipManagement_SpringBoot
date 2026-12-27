@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -30,6 +31,9 @@ import spring.stages.service.IEtudiantService;
 @WebMvcTest(EtudiantRestController.class)
 class EtudiantRestControllerTest
 {
+	// en-tête envoyé par un vrai navigateur
+	private static final String ACCEPT_NAVIGATEUR = "text/html,application/xhtml+xml,*/*;q=0.8";
+
 	@Autowired
 	private MockMvc mockMvc;
 
@@ -100,6 +104,23 @@ class EtudiantRestControllerTest
 			.andExpect(status().isMethodNotAllowed())
 			.andExpect(jsonPath("$.message").value("Méthode non autorisée"))
 			.andExpect(jsonPath("$.statut").value(405));
+	}
+
+	@Test
+	void urlInconnueApiRetourne404Json() throws Exception
+	{
+		mockMvc.perform(get("/api/inexistant").header("Accept", ACCEPT_NAVIGATEUR))
+			.andExpect(status().isNotFound())
+			.andExpect(jsonPath("$.statut").value(404));
+	}
+
+	@Test
+	void pageInconnueNeRetournePasDeJson() throws Exception
+	{
+		// hors de /api, l'exception est relancée : Spring Boot affiche error.html
+		mockMvc.perform(get("/page-inexistante").header("Accept", ACCEPT_NAVIGATEUR))
+			.andExpect(status().isNotFound())
+			.andExpect(content().string(""));
 	}
 
 	@Test
