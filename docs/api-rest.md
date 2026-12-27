@@ -30,12 +30,12 @@ Documentation des endpoints REST (tâches #20, #21, #28, #30 – documentation #
 | GET | `/api/etudiants?motCle=&page=0&taille=20` | – | `EtudiantDTO[]` | – |
 | GET | `/api/etudiants/sans-encadrant` | – | `EtudiantDTO[]` | – |
 | GET | `/api/etudiants/{id}` | – | `EtudiantDTO` | 404 |
-| POST | `/api/etudiants` | `EtudiantDTO` | 201 + `EtudiantDTO` | 400 |
-| PUT | `/api/etudiants/{id}` | `EtudiantDTO` | `EtudiantDTO` | 400, 404 |
+| POST | `/api/etudiants` | `EtudiantDTO` | 201 + `EtudiantDTO` | 400, 409 (matricule déjà utilisé) |
+| PUT | `/api/etudiants/{id}` | `EtudiantDTO` | `EtudiantDTO` | 400, 404, 409 (matricule déjà utilisé) |
 | DELETE | `/api/etudiants/{id}` | – | 204 | 404, 409 (l'étudiant a un stage) |
 | PUT | `/api/etudiants/{id}/encadrant/{idEns}` | – | `EtudiantDTO` | 400, 404 (étudiant ou enseignant) |
 
-`motCle` (facultatif) filtre sur le nom ; `page` et `taille` valent 0 et 20 par défaut.
+`motCle` (facultatif) filtre sur le nom ; `page` et `taille` valent 0 et 20 par défaut (400 si `page` < 0 ou `taille` < 1).
 
 ## 2. Enseignants – `/api/enseignants` (#20, #28)
 
@@ -68,7 +68,7 @@ Supprimer un enseignant détache d'abord ses étudiants (ils redeviennent sans e
 | GET | `/api/stages/{id}` | – | `StageDTO` | 404 |
 | GET | `/api/stages/etudiant/{idEtudiant}` | – | `StageDTO` | 404 |
 | POST | `/api/stages` | `StageDTO` | 201 + `StageDTO` | 400, 404 (étudiant ou entreprise), 409 (l'étudiant a déjà un stage) |
-| PUT | `/api/stages/{id}` | `StageDTO` | `StageDTO` | 400, 404 |
+| PUT | `/api/stages/{id}` | `StageDTO` | `StageDTO` | 400, 404, 409 (l'étudiant a déjà un autre stage) |
 | DELETE | `/api/stages/{id}` | – | 204 | 404, 409 (le stage a déjà un suivi) |
 
 `statut` : `Tous` (par défaut), `EN_ATTENTE`, `EN_COURS` ou `TERMINE`.
