@@ -48,9 +48,9 @@ public class GestionStagesApplication
 			Enseignant ens1 = enseignantRepos.save(new Enseignant(
 					"Zayani", "Mohamed", "mohamed.zayani@iit.tn", "21100200", "Maître-Assistant", "Génie Logiciel"));
 			Enseignant ens2 = enseignantRepos.save(new Enseignant(
-					"Ben Ali", "Sami", "sami.benali@iit.tn", "22300400", "Professeur", "Systèmes d'Information"));
+					"Manaa", "Mohamed", "mohamed.manaa@iit.tn", "22300400", "Professeur", "Systèmes d'Information"));
 			Enseignant ens3 = enseignantRepos.save(new Enseignant(
-					"Trabelsi", "Amira", "amira.trabelsi@iit.tn", "23500600", "Assistant", "Réseaux et Sécurité"));
+					"Koubaa", "Mohamed", "mohamed.koubaa@iit.tn", "23500600", "Assistant", "Réseaux et Sécurité"));
 
 			// 2. Insertion de 3 entreprises d'accueil
 			Entreprise ent1 = new Entreprise();
@@ -94,11 +94,11 @@ public class GestionStagesApplication
 			etu4.setEncadrant(ens2);
 			etu4 = etudiantRepos.save(etu4);
 
-			Etudiant etu5 = new Etudiant("Gharbi", "Youssef", "youssef.gharbi@iit.tn", "50100105", "GLID305", "3ème année GLID");
+			Etudiant etu5 = new Etudiant("Souissi", "Skandar", "skandar.souissi@iit.tn", "50100105", "GLID305", "3ème année GLID");
 			etu5.setEncadrant(ens3);
 			etu5 = etudiantRepos.save(etu5);
 
-			Etudiant etu6 = new Etudiant("Bouaziz", "Salma", "salma.bouaziz@iit.tn", "50100106", "GLID306", "3ème année GLID");
+			Etudiant etu6 = new Etudiant("Koubaa", "Yassine", "yassine.koubaa@iit.tn", "50100106", "GLID306", "3ème année GLID");
 			etu6 = etudiantRepos.save(etu6);
 
 			// 4. Insertion des stages
