@@ -31,9 +31,11 @@ public class Personne
 	@Column(length = 50)
 	protected String prenom;
 
+	@Size(max=50, message="50 caractères au maximum")
 	@Column(length = 50)
 	protected String email;
 
+	@Size(max=20, message="20 caractères au maximum")
 	@Column(length = 20)
 	protected String telephone;
 

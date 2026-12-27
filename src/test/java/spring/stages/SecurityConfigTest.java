@@ -2,6 +2,7 @@ package spring.stages;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -25,9 +26,13 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
+
 import jakarta.persistence.EntityManager;
 import spring.stages.model.Enseignant;
+import spring.stages.model.Entreprise;
 import spring.stages.model.Etudiant;
+import spring.stages.model.Stage;
 import spring.stages.service.IEnseignantService;
 import spring.stages.service.IEtudiantService;
 import spring.stages.service.IPersonneService;
@@ -259,6 +264,74 @@ class SecurityConfigTest
 		assertNull(etudiantService.getEtudiant(etudiant.getId()).getEncadrant());
 	}
 
+	// stage enregistré en base pour l'étudiant de test
+	private Stage creerStage()
+	{
+		Entreprise entreprise = new Entreprise();
+		entreprise.setNom("Entreprise Test");
+		em.persist(entreprise);
+		Stage stage = new Stage();
+		stage.setSujet("Stage de test");
+		stage.setDateDebut(new Date());
+		stage.setDateFin(new Date());
+		stage.setStatut(Stage.EN_ATTENTE);
+		stage.setEtudiant(etudiant);
+		stage.setEntreprise(entreprise);
+		em.persist(stage);
+		em.flush();
+		em.clear();
+		return stage;
+	}
+
+	@Test
+	void admin_retireLEtudiantDUnStage() throws Exception
+	{
+		Stage stage = creerStage();
+		MockHttpSession admin = connecter("admin");
+		String id = stage.getId().toString();
+		// l'étudiant actuel est sélectionné, et l'option "Non affecté" est proposée
+		mockMvc.perform(get("/admin/stage/edit").param("id", id).session(admin))
+				.andExpect(content().string(containsString("<option value=\"\">Non affecté</option>")))
+				.andExpect(content().string(matchesPattern(
+						"(?s).*<option[^>]*value=\"" + etudiant.getId() + "\"[^>]*selected=\"selected\".*")));
+
+		mockMvc.perform(post("/admin/stage/update").session(admin)
+				.param("id", id).param("sujet", "Stage de test").param("statut", "EN_ATTENTE")
+				.param("etudiant", "").param("entreprise", stage.getEntreprise().getId().toString())
+				.param("dateDebut", "2026-02-01").param("dateFin", "2026-05-31"))
+				.andExpect(view().name("confirmationStage"))
+				.andExpect(content().string(containsString("Non affecté")));
+		em.flush();
+		em.clear();
+		assertNull(em.find(Stage.class, stage.getId()).getEtudiant());
+		assertNull(etudiantService.getEtudiant(etudiant.getId()).getStage());
+		em.clear();
+
+		// la liste s'affiche, et le stage sans étudiant peut être supprimé
+		mockMvc.perform(get("/admin/stage/index").session(admin))
+				.andExpect(status().isOk()).andExpect(content().string(containsString("Non affecté")));
+		mockMvc.perform(get("/admin/stage/delete").session(admin).param("id", id).param("page", "1"))
+				.andExpect(status().is3xxRedirection());
+		em.flush();
+		em.clear();
+		assertNull(em.find(Stage.class, stage.getId()));
+	}
+
+	@Test
+	void admin_supprimeUnStageSansSuivi() throws Exception
+	{
+		Stage stage = creerStage();
+
+		mockMvc.perform(get("/admin/stage/delete").session(connecter("admin"))
+				.param("id", stage.getId().toString()).param("page", "1"))
+				.andExpect(status().is3xxRedirection());
+		em.flush();
+		em.clear();
+		assertNull(em.find(Stage.class, stage.getId()));
+		// l'étudiant est conservé, sans stage
+		assertNull(etudiantService.getEtudiant(etudiant.getId()).getStage());
+	}
+
 	@Test
 	void pagination_commenceParUn() throws Exception
 	{
@@ -268,6 +341,10 @@ class SecurityConfigTest
 				mockMvc.perform(get("/admin/" + liste + url).session(admin))
 						.andExpect(status().isOk())
 						.andExpect(model().attribute("pageCourante", 1));
+		// la page courante n'est pas un lien
+		mockMvc.perform(get("/admin/etudiant/index").param("motCle", "Test").session(admin))
+				.andExpect(content().string(containsString("<a>1</a>")))
+				.andExpect(content().string(not(containsString("index?page=1"))));
 		// 7 étudiants au total : 6 dans la page 1 et 1 dans la page 2
 		for (int i = 3; i <= 7; i++)
 			etudiantService.ajouterEtudiant(

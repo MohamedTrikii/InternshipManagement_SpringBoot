@@ -48,6 +48,12 @@ public class EtudiantController
 			p = 1;
 		// récupérer la page numero "p" (de taille 6) des étudiants selon les filtres choisis
 		Page <Etudiant> pg = etudiantService.filtrerEtudiants(mc, niveau, encadrement, p - 1, 6);
+		// page devenue vide (après une suppression par exemple) : revenir à la dernière page
+		if (p > pg.getTotalPages() && pg.getTotalPages() > 0)
+		{
+			p = pg.getTotalPages();
+			pg = etudiantService.filtrerEtudiants(mc, niveau, encadrement, p - 1, 6);
+		}
 		// nombre total des pages
 		int nbrePages = pg.getTotalPages();
 		// créer un tableau d'entier qui contient les numéros des pages
@@ -87,6 +93,9 @@ public class EtudiantController
 	@RequestMapping (value="/save", method=RequestMethod.POST)
 	public String save (Model model, @Valid Etudiant etudiant, BindingResult bindingResult)
 	{
+		// deux étudiants ne peuvent pas avoir le même matricule
+		if (etudiant.getMatricule() != null && etudiantService.matriculeExiste(etudiant.getMatricule()))
+			bindingResult.rejectValue("matricule", "existe", "Ce matricule est déjà utilisé");
 		// le login et le mot de passe sont donnés par l'administrateur, et le login doit être libre
 		if (etudiant.getUsername() == null)
 			bindingResult.rejectValue("username", "vide", "Le login est obligatoire");
@@ -121,6 +130,14 @@ public class EtudiantController
 	@RequestMapping (value="/update", method=RequestMethod.POST)
 	public String update (Model model, @Valid Etudiant etudiant, BindingResult bindingResult)
 	{
+		Etudiant existant = etudiantService.getEtudiant(etudiant.getId());
+		// supprimé entre-temps (dans un autre onglet par exemple)
+		if (existant == null)
+			return "redirect:index?erreur=introuvable";
+		// le nouveau matricule ne doit pas être celui d'un autre étudiant
+		if (etudiant.getMatricule() != null && !etudiant.getMatricule().equals(existant.getMatricule())
+				&& etudiantService.matriculeExiste(etudiant.getMatricule()))
+			bindingResult.rejectValue("matricule", "existe", "Ce matricule est déjà utilisé");
 		if (bindingResult.hasErrors())
 			// en cas d'erreurs de validation
 			return "editEtudiant";
@@ -148,6 +165,9 @@ public class EtudiantController
 	@RequestMapping (value="/affecter", method=RequestMethod.POST)
 	public String affecter (Model model, Etudiant etudiant)
 	{
+		// supprimé entre-temps (dans un autre onglet par exemple)
+		if (etudiantService.getEtudiant(etudiant.getId()) == null)
+			return "redirect:index?erreur=introuvable";
 		// l'objet reçu du formulaire contient l'id de l'étudiant et l'enseignant choisi dans le "select"
 		// (null si l'option "Non affecté" est choisie)
 		Long idEnseignant = etudiant.getEncadrant() == null ? null : etudiant.getEncadrant().getId();

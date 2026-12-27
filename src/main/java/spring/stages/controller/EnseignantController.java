@@ -53,6 +53,12 @@ public class EnseignantController
 			p = 1;
 		// récupérer la page numero "p" (de taille 6) des enseignants selon les filtres choisis
 		Page <Enseignant> pg = enseignantService.filtrerEnseignants(mc, departement, grade, encadrement, p - 1, 6);
+		// page devenue vide (après une suppression par exemple) : revenir à la dernière page
+		if (p > pg.getTotalPages() && pg.getTotalPages() > 0)
+		{
+			p = pg.getTotalPages();
+			pg = enseignantService.filtrerEnseignants(mc, departement, grade, encadrement, p - 1, 6);
+		}
 		// nombre total des pages
 		int nbrePages = pg.getTotalPages();
 		// créer un tableau d'entier qui contient les numéros des pages
@@ -128,6 +134,9 @@ public class EnseignantController
 	@RequestMapping (value="/update", method=RequestMethod.POST)
 	public String update (Model model, @Valid Enseignant enseignant, BindingResult bindingResult)
 	{
+		// supprimé entre-temps (dans un autre onglet par exemple)
+		if (enseignantService.getEnseignant(enseignant.getId()) == null)
+			return "redirect:index?erreur=introuvable";
 		if (bindingResult.hasErrors())
 			// en cas d'erreurs de validation
 			return "editEnseignant";

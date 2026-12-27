@@ -23,15 +23,19 @@ public class Entreprise
 	@Column(length = 50)
 	private String nom;
 
+	@Size(max=100, message="100 caractères au maximum")
 	@Column(length = 100)
 	private String adresse;
 
+	@Size(max=50, message="50 caractères au maximum")
 	@Column(length = 50)
 	private String secteur;
 
+	@Size(max=50, message="50 caractères au maximum")
 	@Column(length = 50)
 	private String email;
 
+	@Size(max=20, message="20 caractères au maximum")
 	@Column(length = 20)
 	private String telephone;
 

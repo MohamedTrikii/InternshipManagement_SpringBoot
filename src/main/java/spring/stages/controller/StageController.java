@@ -57,6 +57,12 @@ public class StageController
 			p = 1;
 		// récupérer la page numero "p" (de taille 6) des stages selon les filtres choisis
 		Page <Stage> pg = stageService.filtrerStages(mc, statut, idEntreprise, dateDu, dateAu, p - 1, 6);
+		// page devenue vide (après une suppression par exemple) : revenir à la dernière page
+		if (p > pg.getTotalPages() && pg.getTotalPages() > 0)
+		{
+			p = pg.getTotalPages();
+			pg = stageService.filtrerStages(mc, statut, idEntreprise, dateDu, dateAu, p - 1, 6);
+		}
 		// nombre total des pages
 		int nbrePages = pg.getTotalPages();
 		// créer un tableau d'entier qui contient les numéros des pages
@@ -103,6 +109,7 @@ public class StageController
 	@RequestMapping (value="/save", method=RequestMethod.POST)
 	public String save (Model model, @Valid Stage stage, BindingResult bindingResult)
 	{
+		verifierStage(stage, bindingResult);
 		if (bindingResult.hasErrors())
 		{
 			// en cas d'erreurs de validation : réafficher le formulaire avec ses listes
@@ -134,6 +141,10 @@ public class StageController
 	@RequestMapping (value="/update", method=RequestMethod.POST)
 	public String update (Model model, @Valid Stage stage, BindingResult bindingResult)
 	{
+		// supprimé entre-temps (dans un autre onglet par exemple)
+		if (stageService.getStage(stage.getId()) == null)
+			return "redirect:index?erreur=introuvable";
+		verifierStage(stage, bindingResult);
 		if (bindingResult.hasErrors())
 		{
 			// en cas d'erreurs de validation : réafficher le formulaire avec ses listes
@@ -183,6 +194,21 @@ public class StageController
 		model.addAttribute("nbreSansEncadrant", stageService.compterEtudiantsSansEncadrant());
 		model.addAttribute("etudiantsSansEncadrant", etudiantService.listerEtudiantsSansEncadrant());
 		return "statistiques";
+	}
+
+	// vérifications qui concernent plusieurs champs ou d'autres stages
+	private void verifierStage (Stage stage, BindingResult bindingResult)
+	{
+		if (stage.getDateDebut() != null && stage.getDateFin() != null
+				&& stage.getDateFin().before(stage.getDateDebut()))
+			bindingResult.rejectValue("dateFin", "ordre", "La date de fin doit être après la date de début");
+		// un étudiant n'a qu'un seul stage
+		if (stage.getEtudiant() != null)
+		{
+			Stage autre = stageService.getStageParEtudiant(stage.getEtudiant().getId());
+			if (autre != null && !autre.getId().equals(stage.getId()))
+				bindingResult.rejectValue("etudiant", "existe", "Cet étudiant a déjà un stage");
+		}
 	}
 
 	// placer dans le "Model" les listes des composants "select" du formulaire

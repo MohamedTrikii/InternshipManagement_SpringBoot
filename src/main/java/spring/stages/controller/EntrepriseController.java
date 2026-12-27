@@ -40,6 +40,12 @@ public class EntrepriseController
 			p = 1;
 		// récupérer la page numero "p" (de taille 6) des entreprises selon les filtres choisis
 		Page <Entreprise> pg = entrepriseService.filtrerEntreprises(mc, secteur, accueil, p - 1, 6);
+		// page devenue vide (après une suppression par exemple) : revenir à la dernière page
+		if (p > pg.getTotalPages() && pg.getTotalPages() > 0)
+		{
+			p = pg.getTotalPages();
+			pg = entrepriseService.filtrerEntreprises(mc, secteur, accueil, p - 1, 6);
+		}
 		// nombre total des pages
 		int nbrePages = pg.getTotalPages();
 		// créer un tableau d'entier qui contient les numéros des pages
@@ -106,6 +112,9 @@ public class EntrepriseController
 	@RequestMapping (value="/update", method=RequestMethod.POST)
 	public String update (Model model, @Valid Entreprise entreprise, BindingResult bindingResult)
 	{
+		// supprimé entre-temps (dans un autre onglet par exemple)
+		if (entrepriseService.getEntreprise(entreprise.getId()) == null)
+			return "redirect:index?erreur=introuvable";
 		if (bindingResult.hasErrors())
 			// en cas d'erreurs de validation
 			return "editEntreprise";

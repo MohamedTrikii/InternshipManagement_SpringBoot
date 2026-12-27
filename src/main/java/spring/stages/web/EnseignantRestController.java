@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
 import jakarta.servlet.http.HttpSession;
 import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.ApiErreurDTO;
@@ -50,8 +51,8 @@ public class EnseignantRestController
 	@RequestMapping(value = "", method = RequestMethod.GET)
 	public List<EnseignantDTO> lister(
 			@Parameter(description = "Mot-clé de recherche sur le nom", example = "Trabelsi") @RequestParam(name = "motCle", required = false) String mc,
-			@Parameter(description = "Numéro de page (commence à 0)", example = "0") @RequestParam(name = "page", defaultValue = "0") int page,
-			@Parameter(description = "Taille de la page", example = "20") @RequestParam(name = "taille", defaultValue = "20") int taille)
+			@Parameter(description = "Numéro de page (commence à 0)", example = "0") @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
+			@Parameter(description = "Taille de la page", example = "20") @RequestParam(name = "taille", defaultValue = "20") @Min(1) int taille)
 	{
 		if (mc != null && !mc.trim().isEmpty())
 		{
