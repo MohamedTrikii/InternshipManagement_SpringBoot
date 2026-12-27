@@ -90,7 +90,7 @@ public class GestionStagesApplication
 			etu3.setEncadrant(ens2);
 			etu3 = etudiantRepos.save(etu3);
 
-			Etudiant etu4 = new Etudiant("Masmoudi", "Ibrahim", "ibrahim.masmoudi@iit.tn", "50100104", "GLID304", "3ème année GLID");
+			Etudiant etu4 = new Etudiant("Ben Abdallah", "Ibrahim", "ibrahim.benabdallah@iit.tn", "50100104", "GLID304", "3ème année GLID");
 			etu4.setEncadrant(ens2);
 			etu4 = etudiantRepos.save(etu4);
 
@@ -103,20 +103,20 @@ public class GestionStagesApplication
 
 			// 4. Insertion des stages
 			Stage stg1 = new Stage();
-			stg1.setSujet("Développement d'un portail de gestion des micro-crédits");
-			stg1.setDescription("Conception et réalisation d'une application Spring Boot / Angular.");
-			stg1.setDateDebut(Date.valueOf("2026-02-01"));
-			stg1.setDateFin(Date.valueOf("2026-05-31"));
+			stg1.setSujet("Développement d'une application web de gestion des équipements réseau");
+			stg1.setDescription("Conception et réalisation d'une application Spring Boot / Thymeleaf avec une API REST.");
+			stg1.setDateDebut(Date.valueOf("2026-10-01"));
+			stg1.setDateFin(Date.valueOf("2027-01-31"));
 			stg1.setStatut(Stage.EN_COURS);
 			stg1.setEtudiant(etu1);
-			stg1.setEntreprise(ent1);
+			stg1.setEntreprise(ent2);
 			stg1 = stageRepos.save(stg1);
 
 			Stage stg2 = new Stage();
 			stg2.setSujet("Mise en place d'une plateforme de monitoring IoT");
 			stg2.setDescription("Collecte et visualisation temps réel des capteurs industriels.");
-			stg2.setDateDebut(Date.valueOf("2026-02-15"));
-			stg2.setDateFin(Date.valueOf("2026-06-15"));
+			stg2.setDateDebut(Date.valueOf("2026-10-15"));
+			stg2.setDateFin(Date.valueOf("2027-02-15"));
 			stg2.setStatut(Stage.EN_COURS);
 			stg2.setEtudiant(etu2);
 			stg2.setEntreprise(ent2);
@@ -135,8 +135,8 @@ public class GestionStagesApplication
 			Stage stg4 = new Stage();
 			stg4.setSujet("Refonte de l'architecture microservices de facturation");
 			stg4.setDescription("Migration vers Spring Boot 3 et conteneurisation Docker.");
-			stg4.setDateDebut(Date.valueOf("2026-03-01"));
-			stg4.setDateFin(Date.valueOf("2026-06-30"));
+			stg4.setDateDebut(Date.valueOf("2027-02-01"));
+			stg4.setDateFin(Date.valueOf("2027-05-31"));
 			stg4.setStatut(Stage.EN_ATTENTE);
 			stg4.setEtudiant(etu4);
 			stg4.setEntreprise(ent1);
@@ -144,21 +144,21 @@ public class GestionStagesApplication
 
 			// 5. Insertion des réunions de suivi
 			Reunion r1 = new Reunion();
-			r1.setDateReunion(Date.valueOf("2026-02-10"));
+			r1.setDateReunion(Date.valueOf("2026-10-08"));
 			r1.setSujet("Lancement du stage et validation du cahier des charges");
 			r1.setCompteRendu("Périmètre fonctionnel validé avec le tuteur entreprise.");
 			r1.setStage(stg1);
 			reunionRepos.save(r1);
 
 			Reunion r2 = new Reunion();
-			r2.setDateReunion(Date.valueOf("2026-03-05"));
+			r2.setDateReunion(Date.valueOf("2026-11-12"));
 			r2.setSujet("Revue de l'architecture et du modèle de données");
 			r2.setCompteRendu("Schéma JPA validé, début de l'implémentation des services.");
 			r2.setStage(stg1);
 			reunionRepos.save(r2);
 
 			Reunion r3 = new Reunion();
-			r3.setDateReunion(Date.valueOf("2026-02-25"));
+			r3.setDateReunion(Date.valueOf("2026-10-27"));
 			r3.setSujet("Point d'avancement sur le module d'acquisition IoT");
 			r3.setCompteRendu("Protocole MQTT opérationnel en environnement de test.");
 			r3.setStage(stg2);
@@ -166,7 +166,7 @@ public class GestionStagesApplication
 
 			// 6. Insertion des observations de l'encadrant
 			Observation obs1 = new Observation();
-			obs1.setDateObservation(Date.valueOf("2026-03-06"));
+			obs1.setDateObservation(Date.valueOf("2026-11-13"));
 			obs1.setContenu("Très bonne maîtrise du modèle de persistance Spring Data JPA.");
 			obs1.setRecommandation("Ajouter des tests unitaires sur les requêtes personnalisées.");
 			obs1.setStage(stg1);
@@ -184,9 +184,9 @@ public class GestionStagesApplication
 			etape1.setLibelle("Étude préalable et conception UML");
 			etape1.setDescription("Analyse des besoins et diagrammes de classes / séquence.");
 			etape1.setAvancement(100);
-			etape1.setDateDeclaration(Date.valueOf("2026-02-20"));
+			etape1.setDateDeclaration(Date.valueOf("2026-10-20"));
 			etape1.setValidee(true);
-			etape1.setDateValidation(Date.valueOf("2026-02-22"));
+			etape1.setDateValidation(Date.valueOf("2026-10-22"));
 			etape1.setStage(stg1);
 			etapeStageRepos.save(etape1);
 
@@ -194,7 +194,7 @@ public class GestionStagesApplication
 			etape2.setLibelle("Développement de la couche persistance et API REST");
 			etape2.setDescription("Entités JPA, repositories, services et contrôleurs REST.");
 			etape2.setAvancement(65);
-			etape2.setDateDeclaration(Date.valueOf("2026-03-18"));
+			etape2.setDateDeclaration(Date.valueOf("2026-12-10"));
 			etape2.setValidee(false);
 			etape2.setStage(stg1);
 			etapeStageRepos.save(etape2);
@@ -203,26 +203,26 @@ public class GestionStagesApplication
 			etape3.setLibelle("Intégration du broker MQTT");
 			etape3.setDescription("Configuration du broker et réception des trames capteurs.");
 			etape3.setAvancement(80);
-			etape3.setDateDeclaration(Date.valueOf("2026-03-10"));
+			etape3.setDateDeclaration(Date.valueOf("2026-11-10"));
 			etape3.setValidee(true);
-			etape3.setDateValidation(Date.valueOf("2026-03-12"));
+			etape3.setDateValidation(Date.valueOf("2026-11-12"));
 			etape3.setStage(stg2);
 			etapeStageRepos.save(etape3);
 
 			// 8. Insertion des livrables
 			Livrable liv1 = new Livrable();
 			liv1.setTitre("Cahier des charges et dossier de conception");
-			liv1.setLien("https://github.com/iit-glid3/stage-vermeg/blob/main/docs/conception.pdf");
+			liv1.setLien("https://github.com/iit-glid3/stage-telnet/blob/main/docs/conception.pdf");
 			liv1.setDescription("Document de spécification fonctionnelle et diagrammes UML.");
-			liv1.setDateDepot(Date.valueOf("2026-02-21"));
+			liv1.setDateDepot(Date.valueOf("2026-10-21"));
 			liv1.setStage(stg1);
 			livrableRepos.save(liv1);
 
 			Livrable liv2 = new Livrable();
 			liv2.setTitre("Dépôt code source backend Spring Boot");
-			liv2.setLien("https://github.com/iit-glid3/stage-vermeg");
+			liv2.setLien("https://github.com/iit-glid3/stage-telnet");
 			liv2.setDescription("Version intermédiaire incluant les entités, services et API REST.");
-			liv2.setDateDepot(Date.valueOf("2026-03-20"));
+			liv2.setDateDepot(Date.valueOf("2026-12-12"));
 			liv2.setStage(stg1);
 			livrableRepos.save(liv2);
 
