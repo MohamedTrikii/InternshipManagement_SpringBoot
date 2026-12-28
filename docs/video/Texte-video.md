@@ -1,6 +1,6 @@
 # Texte de la vidéo de démonstration
 
-Durée : 4 min 24. Chaque phrase correspond au sous-titre affiché.
+Durée : 4 min 29. Chaque phrase correspond au sous-titre affiché.
 
 | Temps | Voix | Texte |
 |---|---|---|
@@ -13,11 +13,11 @@ Durée : 4 min 24. Chaque phrase correspond au sous-titre affiché.
 | 0:54 | Mohamed | Avec le filtre « Sans encadrant », on retrouve l’étudiant qui n’a pas encore d’enseignant. |
 | 1:02 | Mohamed | Nous lui affectons un encadrant. |
 | 1:09 | Mohamed | Ajoutons un étudiant. Si le formulaire est incomplet, la validation côté serveur affiche les erreurs sous chaque champ. |
-| 1:18 | Mohamed | Avec des données correctes, l’étudiant et son compte de connexion sont créés. |
+| 1:19 | Mohamed | Avec des données correctes, l’étudiant et son compte de connexion sont créés. |
 | 1:35 | Mohamed | Les stages se filtrent par statut, par entreprise et par date de début. |
-| 1:41 | Mohamed | Un stage peut être créé sans étudiant : il reste alors « Non affecté ». |
+| 1:42 | Mohamed | Un stage peut être créé sans étudiant : il reste alors « Non affecté ». |
 | 1:52 | Ibrahim | Chaque stage suit un workflow : il démarre et se termine selon ses dates, si les conditions sont remplies. |
-| 2:00 | Mohamed | Ce stage est en attente. Nous avançons sa date de début à aujourd’hui. |
+| 2:01 | Mohamed | Ce stage est en attente. Nous avançons sa date de début à aujourd’hui. |
 | 2:09 | Mohamed | Il passe automatiquement en cours. La vérification se fait au lancement, puis chaque heure (accélérée pour cette démonstration). |
 | 2:19 | Mohamed | Les statistiques donnent le nombre de stages par statut et par entreprise. |
 | 2:26 | Amina | Passons à l’étudiant. Son espace CSR est sur un autre serveur, au port 8081. Il appelle l’API REST avec un jeton JWT. |
@@ -26,11 +26,12 @@ Durée : 4 min 24. Chaque phrase correspond au sous-titre affiché.
 | 2:53 | Amina | Il dépose aussi le lien d’un livrable. |
 | 3:02 | Mohamed | S’il demande une page de l’administrateur, l’accès est refusé avec le statut 403. |
 | 3:11 | Mohamed | Côté enseignant, M. Zayani voit seulement les étudiants qu’il encadre. |
-| 3:20 | Mohamed | La fiche de suivi réunit le stage, les étapes, les réunions et les observations. |
-| 3:27 | Mohamed | L’enseignant valide l’étape que l’étudiant vient de déclarer. |
-| 3:33 | Mohamed | Il ajoute ensuite une observation, que l’étudiant pourra consulter. |
-| 3:45 | Mohamed | S’il veut terminer le stage, c’est refusé : une étape n’est pas encore validée. |
-| 3:52 | Mohamed | Il peut aussi prolonger le stage avec une nouvelle date de fin. |
-| 3:58 | Tasnime | L’API REST compte 49 endpoints, documentés automatiquement avec Swagger UI. |
-| 4:04 | Ibrahim | La base de données et le client CSR sont hors du serveur d’application. Docker Compose lance ces trois serveurs avec une seule commande. |
-| 4:15 | Tous | Le projet compte 122 tests réussis et plus de 50 Pull Requests sur GitHub. Merci pour votre attention. |
+| 3:20 | Mohamed | La fiche de suivi réunit le stage, les étapes, les livrables, les réunions et les observations. |
+| 3:28 | Mohamed | L’enseignant valide l’étape que l’étudiant vient de déclarer. |
+| 3:34 | Mohamed | Il ouvre les livrables déposés par l’étudiant. |
+| 3:38 | Mohamed | Il ajoute ensuite une observation, que l’étudiant pourra consulter. |
+| 3:50 | Mohamed | S’il veut terminer le stage, c’est refusé : une étape n’est pas encore validée. |
+| 3:57 | Mohamed | Il peut aussi prolonger le stage avec une nouvelle date de fin. |
+| 4:03 | Tasnime | L’API REST compte 50 endpoints, documentés automatiquement avec Swagger UI. |
+| 4:09 | Ibrahim | La base de données et le client CSR sont hors du serveur d’application. Docker Compose lance ces trois serveurs avec une seule commande. |
+| 4:20 | Tous | Le projet compte 126 tests réussis et plus de 50 Pull Requests sur GitHub. Merci pour votre attention. |
