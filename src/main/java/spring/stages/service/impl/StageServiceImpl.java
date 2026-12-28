@@ -11,16 +11,22 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
+import spring.stages.model.EtapeStage;
 import spring.stages.model.Stage;
+import spring.stages.repository.EtapeStageRepository;
 import spring.stages.repository.EtudiantRepository;
 import spring.stages.repository.StageRepository;
 import spring.stages.service.IStageService;
+import spring.stages.service.WorkflowException;
 
 @Service
 public class StageServiceImpl implements IStageService
 {
 	@Autowired
 	private StageRepository stageRepository;
+
+	@Autowired
+	private EtapeStageRepository etapeStageRepository;
 
 	@Autowired
 	private EtudiantRepository etudiantRepository;
@@ -43,6 +49,93 @@ public class StageServiceImpl implements IStageService
 		if (s != null && s.getEtudiant() != null)
 			s.getEtudiant().setStage(null);
 		stageRepository.deleteById(id);
+	}
+
+	// EN_ATTENTE -> EN_COURS : il faut un étudiant et un encadrant pour le suivi
+	@Override
+	@Transactional
+	public Stage demarrerStage(Long id) {
+		Stage s = chercherStage(id);
+		if (!Stage.EN_ATTENTE.equals(s.getStatut()))
+			throw new WorkflowException("Seul un stage en attente peut être démarré");
+		if (s.getEtudiant() == null)
+			throw new WorkflowException("Impossible de démarrer : aucun étudiant n'est affecté à ce stage");
+		if (s.getEtudiant().getEncadrant() == null)
+			throw new WorkflowException("Impossible de démarrer : l'étudiant n'a pas d'encadrant");
+		s.setStatut(Stage.EN_COURS);
+		return stageRepository.save(s);
+	}
+
+	// EN_ATTENTE -> EN_COURS automatiquement, à la date de début (appelée par WorkflowAutomatique)
+	@Override
+	@Transactional
+	public int demarrerStagesPrevus() {
+		List<Stage> stages = stageRepository.listerStagesADemarrer(new Date());
+		for (Stage s : stages) {
+			demarrerStage(s.getId());
+		}
+		return stages.size();
+	}
+
+	// EN_COURS -> TERMINE : toutes les étapes doivent être validées
+	@Override
+	@Transactional
+	public Stage terminerStage(Long id) {
+		Stage s = chercherStage(id);
+		if (!Stage.EN_COURS.equals(s.getStatut()))
+			throw new WorkflowException("Seul un stage en cours peut être terminé");
+		List<EtapeStage> etapes = etapeStageRepository.findByStage_IdOrderByDateDeclarationAsc(id);
+		if (etapes.isEmpty())
+			throw new WorkflowException("Impossible de terminer : aucune étape n'est déclarée");
+		for (EtapeStage et : etapes) {
+			if (!et.isValidee())
+				throw new WorkflowException("Impossible de terminer : l'étape « " + et.getLibelle() + " » n'est pas validée");
+		}
+		s.setStatut(Stage.TERMINE);
+		return stageRepository.save(s);
+	}
+
+	// EN_COURS -> TERMINE automatiquement, après la date de fin (appelée par WorkflowAutomatique)
+	// s'il reste une étape non validée, le stage reste en cours : l'encadrant la valide ou prolonge le stage
+	@Override
+	@Transactional
+	public int terminerStagesPrevus() {
+		List<Stage> stages = stageRepository.listerStagesATerminer(new Date());
+		for (Stage s : stages) {
+			terminerStage(s.getId());
+		}
+		return stages.size();
+	}
+
+	// le stage reste EN_COURS, avec une nouvelle date de fin
+	@Override
+	@Transactional
+	public Stage prolongerStage(Long id, Date nouvelleDateFin) {
+		Stage s = chercherStage(id);
+		if (!Stage.EN_COURS.equals(s.getStatut()))
+			throw new WorkflowException("Seul un stage en cours peut être prolongé");
+		if (nouvelleDateFin == null || !nouvelleDateFin.after(s.getDateFin()))
+			throw new WorkflowException("La nouvelle date de fin doit être après la date de fin actuelle");
+		s.setDateFin(nouvelleDateFin);
+		return stageRepository.save(s);
+	}
+
+	// EN_ATTENTE ou EN_COURS -> ANNULE
+	@Override
+	@Transactional
+	public Stage annulerStage(Long id) {
+		Stage s = chercherStage(id);
+		if (s.estCloture())
+			throw new WorkflowException("Un stage terminé ou déjà annulé ne peut pas être annulé");
+		s.setStatut(Stage.ANNULE);
+		return stageRepository.save(s);
+	}
+
+	private Stage chercherStage(Long id) {
+		Stage s = stageRepository.findById(id).orElse(null);
+		if (s == null)
+			throw new WorkflowException("Stage introuvable");
+		return s;
 	}
 
 	@Override

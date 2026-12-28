@@ -22,6 +22,10 @@
 	<h3>Fiche de suivi de <span th:text="${etudiant.prenom + ' ' + etudiant.nom}"></span></h3>
 	<a th:href="@{etudiants}">&laquo; Retour à mes étudiants</a>
 
+	<!-- résultat d'une action du workflow -->
+	<div class="alert alert-info" th:if="${message != null}" th:text="${message}"></div>
+	<div class="alert alert-danger" th:if="${erreurWorkflow != null}" th:text="${erreurWorkflow}"></div>
+
 	<!-- l'étudiant et son stage -->
 	<div class="row">
 		<div class="col-md-6 col-sm-6 col-xs-12 spacer">
@@ -46,6 +50,22 @@
 						au <span th:text="${stage.dateFin}"></span>
 					</div>
 					<div><label>Statut:</label> <span th:text="${stage.statut}"></span></div>
+					<form th:action="@{demarrerStage}" method="post" th:if="${stage.statut == 'EN_ATTENTE'}">
+						<input type="hidden" name="id" th:value="${stage.id}"/>
+						<button class="btn btn-primary" type="submit">Démarrer le stage</button>
+					</form>
+					<div class="alert alert-danger" th:if="${stage.estEnRetard()}">La date de fin est passée. Le stage se termine automatiquement quand toutes les étapes sont validées ; sinon, prolongez-le.</div>
+					<form class="form-inline" th:action="@{prolongerStage}" method="post" th:if="${stage.statut == 'EN_COURS'}">
+						<input type="hidden" name="id" th:value="${stage.id}"/>
+						<label>Nouvelle date de fin:</label>
+						<input class="form-control input-sm" type="date" name="dateFin" required="required"/>
+						<button class="btn btn-default btn-sm" type="submit">Prolonger</button>
+					</form>
+					<form th:action="@{terminerStage}" method="post" th:if="${stage.statut == 'EN_COURS'}"
+						onsubmit="return confirm('Confirmez vous la fin de ce stage? Cette action est définitive.')">
+						<input type="hidden" name="id" th:value="${stage.id}"/>
+						<button class="btn btn-primary" type="submit">Terminer le stage</button>
+					</form>
 					<div th:if="${stage.description != null && !stage.description.isEmpty()}">
 						<label>Description:</label> <span th:text="${stage.description}"></span>
 					</div>

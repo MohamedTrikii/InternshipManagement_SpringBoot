@@ -14,10 +14,24 @@ public interface IStageService
 	final String EN_ATTENTE = Stage.EN_ATTENTE;
 	final String EN_COURS = Stage.EN_COURS;
 	final String TERMINE = Stage.TERMINE;
+	final String ANNULE = Stage.ANNULE;
 
 	Stage ajouterStage(Stage s);
 	Stage modifierStage(Stage s);
 	void supprimerStage(Long id);
+
+	// workflow du stage : EN_ATTENTE -> EN_COURS -> TERMINE, ou ANNULE avant la fin
+	// (WorkflowException si le passage est interdit ou si une condition n'est pas remplie)
+	Stage demarrerStage(Long id);
+	// démarrer les stages dont la date de début est arrivée (retourne le nombre de stages démarrés)
+	int demarrerStagesPrevus();
+	Stage terminerStage(Long id);
+	// terminer les stages dont la date de fin est passée et dont toutes les étapes sont validées
+	int terminerStagesPrevus();
+	// prolonger un stage en cours : la nouvelle date de fin doit être après l'ancienne
+	Stage prolongerStage(Long id, Date nouvelleDateFin);
+	Stage annulerStage(Long id);
+
 	// retourner le stage ayant l'id spécifié (null s'il n'existe pas)
 	Stage getStage(Long id);
 	List<Stage> listerStages();

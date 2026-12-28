@@ -1,12 +1,16 @@
 package spring.stages.controller;
 
+import java.util.Date;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import spring.stages.model.EtapeStage;
@@ -17,6 +21,7 @@ import spring.stages.service.IEtudiantService;
 import spring.stages.service.IObservationService;
 import spring.stages.service.IReunionService;
 import spring.stages.service.IStageService;
+import spring.stages.service.WorkflowException;
 
 // Espace de l'enseignant encadrant : ses étudiants et la fiche de suivi de chaque stage.
 // L'enseignant connecté est celui choisi sur la page d'accueil (attribut "idUtilisateur" de la session).
@@ -45,7 +50,7 @@ public class SuiviController
 	public String etudiants (Model model, HttpSession session,
 			// paramètre "motCle" (recherche dans le nom)
 			@RequestParam (name="motCle", defaultValue="") String mc,
-			// paramètre "statut" du stage : Tous, SansStage, EN_ATTENTE, EN_COURS ou TERMINE
+			// paramètre "statut" du stage : Tous, SansStage, EN_ATTENTE, EN_COURS, TERMINE ou ANNULE
 			@RequestParam (name="statut", defaultValue="Tous") String statut)
 	{
 		Long idEnseignant = VerificationAcces.getIdEnseignant(session);
@@ -96,5 +101,76 @@ public class SuiviController
 			return "redirect:etudiants";
 		etapeStageService.validerEtape(id);
 		return "redirect:suivi?id="+et.getStage().getEtudiant().getId();
+	}
+
+	// démarrer le stage d'un étudiant encadré, sans attendre sa date de début
+	@RequestMapping (value="/demarrerStage", method=RequestMethod.POST)
+	public String demarrerStage (HttpSession session, @RequestParam (name="id") Long id, RedirectAttributes ra)
+	{
+		if (VerificationAcces.getIdEnseignant(session) == null)
+			return "redirect:/";
+		// l'étudiant du stage doit être encadré par l'enseignant connecté
+		Stage s = stageService.getStage(id);
+		if (!VerificationAcces.estEncadrant(session, s))
+			return "redirect:etudiants";
+		try
+		{
+			stageService.demarrerStage(id);
+			ra.addFlashAttribute("message", "Le stage est démarré.");
+		}
+		catch (WorkflowException e)
+		{
+			// action refusée : afficher la raison
+			ra.addFlashAttribute("erreurWorkflow", e.getMessage());
+		}
+		return "redirect:suivi?id="+s.getEtudiant().getId();
+	}
+
+	// prolonger le stage d'un étudiant encadré (nouvelle date de fin)
+	@RequestMapping (value="/prolongerStage", method=RequestMethod.POST)
+	public String prolongerStage (HttpSession session, @RequestParam (name="id") Long id,
+			@RequestParam (name="dateFin", required=false) @DateTimeFormat (pattern = "yyyy-MM-dd") Date dateFin,
+			RedirectAttributes ra)
+	{
+		if (VerificationAcces.getIdEnseignant(session) == null)
+			return "redirect:/";
+		// l'étudiant du stage doit être encadré par l'enseignant connecté
+		Stage s = stageService.getStage(id);
+		if (!VerificationAcces.estEncadrant(session, s))
+			return "redirect:etudiants";
+		try
+		{
+			stageService.prolongerStage(id, dateFin);
+			ra.addFlashAttribute("message", "Le stage est prolongé.");
+		}
+		catch (WorkflowException e)
+		{
+			// action refusée : afficher la raison
+			ra.addFlashAttribute("erreurWorkflow", e.getMessage());
+		}
+		return "redirect:suivi?id="+s.getEtudiant().getId();
+	}
+
+	// terminer le stage d'un étudiant encadré (toutes les étapes doivent être validées)
+	@RequestMapping (value="/terminerStage", method=RequestMethod.POST)
+	public String terminerStage (HttpSession session, @RequestParam (name="id") Long id, RedirectAttributes ra)
+	{
+		if (VerificationAcces.getIdEnseignant(session) == null)
+			return "redirect:/";
+		// l'étudiant du stage doit être encadré par l'enseignant connecté
+		Stage s = stageService.getStage(id);
+		if (!VerificationAcces.estEncadrant(session, s))
+			return "redirect:etudiants";
+		try
+		{
+			stageService.terminerStage(id);
+			ra.addFlashAttribute("message", "Le stage est terminé.");
+		}
+		catch (WorkflowException e)
+		{
+			// action refusée : afficher la raison
+			ra.addFlashAttribute("erreurWorkflow", e.getMessage());
+		}
+		return "redirect:suivi?id="+s.getEtudiant().getId();
 	}
 }

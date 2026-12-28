@@ -12,7 +12,7 @@ entreprises d'accueil, les enseignants encadrants et les étapes du suivi des st
 |---|---|---|
 | Administrateur pédagogique | Gérer les étudiants, les enseignants et les entreprises d'accueil ; affecter un enseignant à un étudiant ; consulter les stages et leurs statistiques | SSR (Thymeleaf) + tableau de bord CSR |
 | Enseignant encadrant | Consulter ses étudiants ; gérer les réunions de suivi ; ajouter des observations et recommandations ; valider les étapes du stage | SSR (Thymeleaf) |
-| Étudiant stagiaire | Consulter son stage ; déclarer l'avancement ; déposer ses livrables ; consulter les observations de son encadrant | CSR (JavaScript + API REST) |
+| Étudiant stagiaire | Consulter son stage ; déclarer l'avancement ; déposer ses livrables ; consulter les réunions et les observations de son encadrant | CSR (JavaScript + API REST) |
 
 ## Technologies
 
@@ -49,6 +49,20 @@ le serveur. Pour un client dans le navigateur, ajouter son adresse à `cors.orig
 (ex. `${csr.url},http://localhost:4200`), sinon le navigateur bloque les réponses (CORS).
 
 Les règles de codage sont dans [CONVENTIONS.md](CONVENTIONS.md). Tout le code doit les respecter.
+
+### États d'un stage
+
+| Action | Passage | Qui | Condition |
+|---|---|---|---|
+| Démarrer | `EN_ATTENTE` → `EN_COURS` | automatique à la date de début, ou encadrant | un étudiant et son encadrant sont affectés |
+| Prolonger | reste `EN_COURS` | encadrant | nouvelle date de fin après l'ancienne |
+| Terminer | `EN_COURS` → `TERMINE` | automatique après la date de fin, ou encadrant | au moins une étape, toutes validées |
+| Annuler | `EN_ATTENTE` ou `EN_COURS` → `ANNULE` | administrateur | – |
+
+`TERMINE` et `ANNULE` sont définitifs : l'étudiant ne peut plus modifier ses étapes ni ses livrables. Ces règles sont dans
+`StageServiceImpl`, donc communes aux pages SSR et à l'API REST. Les dates sont vérifiées par `WorkflowAutomatique`
+au lancement puis chaque heure (`stages.workflow.*` dans `application.properties`). Si une étape n'est pas validée à la date de
+fin, le stage reste `EN_COURS` et l'encadrant voit une alerte : il valide l'étape ou prolonge le stage.
 
 ## Équipe et rôles
 

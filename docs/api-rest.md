@@ -19,7 +19,7 @@ Documentation des endpoints REST (tâches #20, #21, #28, #30 – documentation #
 | 401 | Jeton absent, invalide ou expiré ; login ou mot de passe incorrect |
 | 403 | Accès refusé : la ressource appartient à un autre étudiant ou à un étudiant non encadré |
 | 404 | Ressource introuvable |
-| 409 | Conflit : suppression ou création impossible à cause des données liées |
+| 409 | Conflit : suppression ou création impossible à cause des données liées, ou changement d'état refusé par le workflow du stage |
 
 > Toutes les erreurs ont le même corps JSON : `{message, statut, erreurs}`. Pour une donnée invalide, `erreurs` associe à chaque champ son message (#9).
 
@@ -91,8 +91,14 @@ Supprimer un enseignant détache d'abord ses étudiants (ils redeviennent sans e
 | POST | `/api/stages` | `StageDTO` | 201 + `StageDTO` | 400, 404 (étudiant ou entreprise), 409 (l'étudiant a déjà un stage) |
 | PUT | `/api/stages/{id}` | `StageDTO` | `StageDTO` | 400, 404, 409 (l'étudiant a déjà un autre stage) |
 | DELETE | `/api/stages/{id}` | – | 204 | 404, 409 (le stage a déjà un suivi) |
+| PUT | `/api/stages/{id}/annuler` | – | `StageDTO` (`ANNULE`) | 404, 409 (stage déjà clôturé) |
 
-`statut` : `Tous` (par défaut), `EN_ATTENTE`, `EN_COURS` ou `TERMINE`.
+`statut` : `Tous` (par défaut), `EN_ATTENTE`, `EN_COURS`, `TERMINE` ou `ANNULE`.
+
+Le statut envoyé dans un `POST` ou un `PUT` est ignoré : un nouveau stage est `EN_ATTENTE`, puis son état change
+avec `annuler`, `demarrer` et `terminer` (section 6). Il change aussi automatiquement (vérification au lancement, puis chaque heure) :
+`EN_COURS` à la date de début si un étudiant et son encadrant sont affectés, `TERMINE` après la date de fin si toutes les
+étapes sont validées.
 
 ## 5. Statistiques – `/api/statistiques` (#21)
 
@@ -116,22 +122,27 @@ L'enseignant connecté est identifié par le paramètre `idEnseignant`. Ce doit 
 | DELETE | `/api/observations/{idObservation}?idEnseignant={id}` | – | 204 | 403, 404 |
 | GET | `/api/etapes?idStage={idStage}&idEnseignant={id}` | – | `EtapeStageDTO[]` | 403, 404 |
 | PUT | `/api/etapes/{idEtape}/validation?idEnseignant={id}` | – | `EtapeStageDTO` (`validee = true`) | 403, 404 |
+| PUT | `/api/stages/{idStage}/demarrer?idEnseignant={id}` | – | `StageDTO` (`EN_COURS`) | 403, 404, 409 (stage déjà démarré ou clôturé) |
+| PUT | `/api/stages/{idStage}/prolonger?idEnseignant={id}&dateFin=2027-03-31` | – | `StageDTO` (nouvelle `dateFin`) | 400, 403, 404, 409 (stage non démarré ou clôturé, date qui n'est pas après l'ancienne) |
+| PUT | `/api/stages/{idStage}/terminer?idEnseignant={id}` | – | `StageDTO` (`TERMINE`) | 403, 404, 409 (stage non démarré, aucune étape ou étape non validée) |
 
 La liste des étudiants encadrés est `GET /api/enseignants/{id}/etudiants` (section 2).
 
 ## 7. Espace étudiant – `/api/etudiants/{idEtudiant}/...` (#30)
 
 L'étudiant n'agit que sur son propre stage : une étape ou un livrable d'un autre étudiant renvoie **403**.
+Quand le stage est `TERMINE` ou `ANNULE`, il ne peut plus modifier ses étapes ni ses livrables (**409**).
 
 | Méthode | URL | Corps | Réponse | Erreurs |
 |---|---|---|---|---|
 | GET | `/api/etudiants/{idEtudiant}/stage` | – | `StageDTO` | 404 |
 | GET | `/api/etudiants/{idEtudiant}/etapes` | – | `EtapeStageDTO[]` | 404 |
-| POST | `/api/etudiants/{idEtudiant}/etapes` | `EtapeStageDTO` | 201 + `EtapeStageDTO` | 400, 404 |
-| PUT | `/api/etudiants/{idEtudiant}/etapes/{idEtape}` | `EtapeStageDTO` | `EtapeStageDTO` | 400, 403, 404 |
+| POST | `/api/etudiants/{idEtudiant}/etapes` | `EtapeStageDTO` | 201 + `EtapeStageDTO` | 400, 404, 409 |
+| PUT | `/api/etudiants/{idEtudiant}/etapes/{idEtape}` | `EtapeStageDTO` | `EtapeStageDTO` | 400, 403, 404, 409 |
 | GET | `/api/etudiants/{idEtudiant}/livrables` | – | `LivrableDTO[]` | 404 |
-| POST | `/api/etudiants/{idEtudiant}/livrables` | `LivrableDTO` | 201 + `LivrableDTO` | 400, 404 |
-| DELETE | `/api/etudiants/{idEtudiant}/livrables/{idLivrable}` | – | 204 | 403, 404 |
+| POST | `/api/etudiants/{idEtudiant}/livrables` | `LivrableDTO` | 201 + `LivrableDTO` | 400, 404, 409 |
+| DELETE | `/api/etudiants/{idEtudiant}/livrables/{idLivrable}` | – | 204 | 403, 404, 409 |
+| GET | `/api/etudiants/{idEtudiant}/reunions` | – | `ReunionDTO[]` | 404 |
 | GET | `/api/etudiants/{idEtudiant}/observations` | – | `ObservationDTO[]` | 404 |
 
 ---
@@ -145,7 +156,7 @@ Les champs en **gras** sont obligatoires à la création ; les champs *en italiq
 | `EtudiantDTO` | *id*, **nom**, **prenom**, email, telephone, **matricule**, niveau, *encadrantId*, *encadrantNom*, *stageId* |
 | `EnseignantDTO` | *id*, **nom**, **prenom**, email, telephone, grade, departement, *nombreEtudiants* |
 | `EntrepriseDTO` | *id*, **nom**, adresse, secteur, email, telephone, *nombreStages* |
-| `StageDTO` | *id*, **sujet**, description, **dateDebut**, **dateFin**, statut (`EN_ATTENTE` par défaut), **etudiantId**, *etudiantNom*, **entrepriseId**, *entrepriseNom* |
+| `StageDTO` | *id*, **sujet**, description, **dateDebut**, **dateFin**, *statut*, **etudiantId**, *etudiantNom*, **entrepriseId**, *entrepriseNom* |
 | `EtapeStageDTO` | *id*, **libelle**, description, avancement (0 à 100), *dateDeclaration*, *validee*, *dateValidation*, *stageId* |
 | `LivrableDTO` | *id*, **titre**, **lien**, description, dateDepot (date du jour par défaut), *stageId* |
 | `ObservationDTO` | *id*, dateObservation (date du jour par défaut), **contenu**, recommandation, **stageId** (en création) |

@@ -28,11 +28,13 @@ import spring.stages.model.EtapeStage;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Livrable;
 import spring.stages.model.Observation;
+import spring.stages.model.Reunion;
 import spring.stages.model.Stage;
 import spring.stages.service.IEtapeStageService;
 import spring.stages.service.IEtudiantService;
 import spring.stages.service.ILivrableService;
 import spring.stages.service.IObservationService;
+import spring.stages.service.IReunionService;
 import spring.stages.service.IStageService;
 
 @AutoConfigureMockMvc(addFilters = false) // la sécurité est testée dans SecurityConfigTest
@@ -56,6 +58,9 @@ class EspaceEtudiantRestControllerTest
 
 	@MockitoBean
 	private IObservationService observationService;
+
+	@MockitoBean
+	private IReunionService reunionService;
 
 	private Etudiant creerEtudiant(Long id, String nom)
 	{
@@ -286,5 +291,38 @@ class EspaceEtudiantRestControllerTest
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].contenu").value("Très bon avancement"))
 				.andExpect(jsonPath("$[0].recommandation").value("Continuer ainsi"));
+	}
+
+	@Test
+	void lireMesReunions_retourneListe() throws Exception
+	{
+		Etudiant et = creerEtudiant(1L, "Ben Ali");
+		Stage stage = creerStage(10L, et);
+		Reunion r = new Reunion();
+		r.setId(3L);
+		r.setDateReunion(new Date());
+		r.setSujet("Lancement");
+		r.setCompteRendu("Cahier des charges validé");
+		r.setStage(stage);
+		when(etudiantService.getEtudiant(1L)).thenReturn(et);
+		when(stageService.getStageParEtudiant(1L)).thenReturn(stage);
+		when(reunionService.listerReunionsParStage(10L)).thenReturn(List.of(r));
+
+		mockMvc.perform(get("/api/etudiants/1/reunions").principal(utilisateur("ETUDIANT", 1L)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].sujet").value("Lancement"))
+				.andExpect(jsonPath("$[0].compteRendu").value("Cahier des charges validé"));
+	}
+
+	@Test
+	void lireMesReunions_autreEtudiantOuSansStage_refuse() throws Exception
+	{
+		// un autre étudiant
+		mockMvc.perform(get("/api/etudiants/1/reunions").principal(utilisateur("ETUDIANT", 2L)))
+				.andExpect(status().isForbidden());
+		// étudiant sans stage
+		when(etudiantService.getEtudiant(1L)).thenReturn(creerEtudiant(1L, "Ben Ali"));
+		mockMvc.perform(get("/api/etudiants/1/reunions").principal(utilisateur("ETUDIANT", 1L)))
+				.andExpect(status().isNotFound());
 	}
 }

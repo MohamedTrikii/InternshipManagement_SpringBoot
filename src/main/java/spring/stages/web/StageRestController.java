@@ -53,7 +53,7 @@ public class StageRestController
 	@RequestMapping(value = "", method = RequestMethod.GET)
 	public List<StageDTO> lister(
 			@Parameter(description = "Mot-clé de recherche sur le sujet", example = "Spring Boot") @RequestParam(name = "motCle", required = false) String mc,
-			@Parameter(description = "Filtre sur le statut (Tous, EN_ATTENTE, EN_COURS, TERMINE)", example = "EN_COURS") @RequestParam(name = "statut", defaultValue = "Tous") String statut,
+			@Parameter(description = "Filtre sur le statut (Tous, EN_ATTENTE, EN_COURS, TERMINE, ANNULE)", example = "EN_COURS") @RequestParam(name = "statut", defaultValue = "Tous") String statut,
 			@Parameter(description = "Numéro de page (commence à 0)", example = "0") @RequestParam(name = "page", defaultValue = "0") @Min(0) int page,
 			@Parameter(description = "Taille de la page", example = "20") @RequestParam(name = "taille", defaultValue = "20") @Min(1) int taille)
 	{
@@ -159,6 +159,23 @@ public class StageRestController
 		StageDTO.copierChamps(dto, existant, etudiant, entreprise);
 		Stage modifie = stageService.modifierStage(existant);
 		return ResponseEntity.ok(StageDTO.fromEntity(modifie));
+	}
+
+	// Annuler un stage (EN_ATTENTE ou EN_COURS -> ANNULE)
+	@Operation(summary = "Annuler un stage", description = "Annule un stage en attente ou en cours. Cet état est final.")
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "Stage annulé"),
+			@ApiResponse(responseCode = "404", description = "Stage introuvable"),
+			@ApiResponse(responseCode = "409", description = "Action refusée par le workflow")
+	})
+	@RequestMapping(value = "/{id}/annuler", method = RequestMethod.PUT)
+	public ResponseEntity<?> annuler(
+			@Parameter(description = "Identifiant du stage", example = "4") @PathVariable("id") Long id)
+	{
+		if (stageService.getStage(id) == null)
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Stage introuvable", 404));
+		return ResponseEntity.ok(StageDTO.fromEntity(stageService.annulerStage(id)));
 	}
 
 	// Supprimer un stage (refusé s'il possède déjà un suivi)

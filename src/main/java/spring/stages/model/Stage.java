@@ -23,6 +23,7 @@ public class Stage
 	public static final String EN_ATTENTE = "EN_ATTENTE";
 	public static final String EN_COURS = "EN_COURS";
 	public static final String TERMINE = "TERMINE";
+	public static final String ANNULE = "ANNULE";
 
 	@Id
 	@GeneratedValue
@@ -47,7 +48,8 @@ public class Stage
 	@DateTimeFormat (pattern = "yyyy-MM-dd")
 	private java.util.Date dateFin;
 
-	// valeurs possibles : EN_ATTENTE, EN_COURS, TERMINE
+	// valeurs possibles : EN_ATTENTE, EN_COURS, TERMINE, ANNULE
+	// il change seulement avec les actions du workflow (StageServiceImpl : démarrer, prolonger, terminer, annuler)
 	@Column(length = 20)
 	private String statut;
 
@@ -120,6 +122,19 @@ public class Stage
 
 	public void setDateFin(java.util.Date dateFin) {
 		this.dateFin = dateFin;
+	}
+
+	// un stage terminé ou annulé est dans un état final
+	public boolean estCloture() {
+		return TERMINE.equals(statut) || ANNULE.equals(statut);
+	}
+
+	// un stage encore en cours alors que sa date de fin (incluse) est passée
+	public boolean estEnRetard() {
+		if (!EN_COURS.equals(statut) || dateFin == null)
+			return false;
+		java.util.Date lendemain = new java.util.Date(dateFin.getTime() + 24 * 3600 * 1000L);
+		return !lendemain.after(new java.util.Date());
 	}
 
 	public String getStatut() {

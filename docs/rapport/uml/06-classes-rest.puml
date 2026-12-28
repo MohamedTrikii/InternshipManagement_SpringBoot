@@ -7,12 +7,18 @@ class EspaceEtudiantRestController <<@RestController>> $P {
  modifierAvancement(idEtudiant, idEtape, dto)
  deposerLivrable(idEtudiant, dto)
  supprimerLivrable(idEtudiant, idLivrable)
+ lireMesReunions(idEtudiant)
  lireMesObservations(idEtudiant)
 }
 class StageRestController <<@RestController>> $P {
  {method} lister / getParId
  {method} getParEtudiant / creer
  {method} modifier / supprimer
+ {method} annuler
+}
+class ReunionDTO <<DTO>> $P {
+ id, dateReunion
+ sujet, compteRendu
 }
 class ObservationDTO <<DTO>> $P {
  id, dateObservation
@@ -39,6 +45,7 @@ interface IEntrepriseService $M
 interface IEtapeStageService $M
 interface ILivrableService $M
 interface IObservationService $M
+interface IReunionService $M
 hide interface members
 hide <<@RestController>> fields
 hide <<DTO>> methods
@@ -47,6 +54,7 @@ IEtudiantService <-- EspaceEtudiantRestController
 IStageService <-- EspaceEtudiantRestController
 IEtapeStageService <-- EspaceEtudiantRestController
 ILivrableService <-- EspaceEtudiantRestController
+IReunionService <-- EspaceEtudiantRestController
 IObservationService <-- EspaceEtudiantRestController
 IStageService <-- StageRestController
 IEtudiantService <-- StageRestController
@@ -54,6 +62,7 @@ IEntrepriseService <-- StageRestController
 EspaceEtudiantRestController ..> StageDTO
 EspaceEtudiantRestController ..> EtapeStageDTO
 EspaceEtudiantRestController ..> LivrableDTO
+EspaceEtudiantRestController ..> ReunionDTO
 EspaceEtudiantRestController ..> ObservationDTO
 StageRestController ..> StageDTO
 @enduml
