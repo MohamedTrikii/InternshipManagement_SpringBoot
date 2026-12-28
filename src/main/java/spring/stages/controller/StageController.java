@@ -148,7 +148,7 @@ public class StageController
 		Stage existant = stageService.getStage(stage.getId());
 		if (existant == null)
 			return "redirect:index?erreur=introuvable";
-		// le statut ne change pas ici : il suit le workflow (demarrer et annuler)
+		// le statut ne change pas ici : il suit le workflow (il démarre à sa date de début ou par l'encadrant)
 		stage.setStatut(existant.getStatut());
 		verifierStage(stage, bindingResult);
 		if (bindingResult.hasErrors())
@@ -163,23 +163,6 @@ public class StageController
 		return "confirmationStage";
 	}
 
-	// démarrer un stage en attente
-	@RequestMapping (value="/demarrer", method=RequestMethod.POST)
-	public String demarrer (@RequestParam (name="id") Long id, RedirectAttributes ra)
-	{
-		try
-		{
-			stageService.demarrerStage(id);
-			ra.addFlashAttribute("message", "Le stage est démarré.");
-		}
-		catch (WorkflowException e)
-		{
-			// action refusée : afficher la raison
-			ra.addFlashAttribute("erreurWorkflow", e.getMessage());
-		}
-		return "redirect:edit?id="+id;
-	}
-
 	// annuler un stage en attente ou en cours
 	@RequestMapping (value="/annuler", method=RequestMethod.POST)
 	public String annuler (@RequestParam (name="id") Long id, RedirectAttributes ra)
@@ -191,6 +174,7 @@ public class StageController
 		}
 		catch (WorkflowException e)
 		{
+			// action refusée : afficher la raison
 			ra.addFlashAttribute("erreurWorkflow", e.getMessage());
 		}
 		return "redirect:edit?id="+id;

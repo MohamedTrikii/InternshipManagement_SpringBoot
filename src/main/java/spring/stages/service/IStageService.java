@@ -23,6 +23,8 @@ public interface IStageService
 	// workflow du stage : EN_ATTENTE -> EN_COURS -> TERMINE, ou ANNULE avant la fin
 	// (WorkflowException si le passage est interdit ou si une condition n'est pas remplie)
 	Stage demarrerStage(Long id);
+	// démarrer les stages dont la date de début est arrivée (retourne le nombre de stages démarrés)
+	int demarrerStagesPrevus();
 	Stage terminerStage(Long id);
 	Stage annulerStage(Long id);
 

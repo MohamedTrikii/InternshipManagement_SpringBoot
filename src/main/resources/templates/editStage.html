@@ -28,10 +28,7 @@
 		<div class ="panel-heading">État du stage</div>
 		<div class= "panel-body">
 			<div class="form-group"><label>Statut:</label> <span th:text="${stage.statut}"></span></div>
-			<form th:action="@{demarrer}" method="post" style="display:inline" th:if="${stage.statut == 'EN_ATTENTE'}">
-				<input type="hidden" name="id" th:value="${stage.id}"/>
-				<button class="btn btn-primary" type="submit">Démarrer le stage</button>
-			</form>
+			<p th:if="${stage.statut == 'EN_ATTENTE'}">Le stage démarre automatiquement à sa date de début, si un étudiant et son encadrant sont affectés. L'encadrant peut aussi le démarrer.</p>
 			<form th:action="@{annuler}" method="post" style="display:inline" th:if="${!stage.estCloture()}"
 				onsubmit="return confirm('Confirmez vous l\'annulation de ce stage? Cette action est définitive.')">
 				<input type="hidden" name="id" th:value="${stage.id}"/>

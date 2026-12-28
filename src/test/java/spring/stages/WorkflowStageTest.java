@@ -3,6 +3,7 @@ package spring.stages;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -37,6 +38,7 @@ import spring.stages.service.IEtapeStageService;
 import spring.stages.service.IEtudiantService;
 import spring.stages.service.IPersonneService;
 import spring.stages.service.IStageService;
+import spring.stages.service.WorkflowException;
 
 // workflow du stage : EN_ATTENTE -> EN_COURS -> TERMINE, ou ANNULE
 // sans @Transactional pour que chaque requête enregistre vraiment dans la base
@@ -140,7 +142,7 @@ class WorkflowStageTest
 	void parcoursComplet_enAttente_enCours_termine() throws Exception
 	{
 		Long id = creerStage(etudiant, Stage.EN_ATTENTE);
-		action("demarrer", id, "admin").andExpect(status().isOk()).andExpect(jsonPath("$.statut").value("EN_COURS"));
+		action("demarrer", id, "prof" + numero).andExpect(status().isOk()).andExpect(jsonPath("$.statut").value("EN_COURS"));
 
 		// aucune étape, puis une étape non validée
 		action("terminer", id, "prof" + numero).andExpect(status().isConflict())
@@ -155,18 +157,43 @@ class WorkflowStageTest
 	}
 
 	@Test
-	void demarrer_demandeUnEtudiantEtUnEncadrant() throws Exception
+	void demarrer_demandeUnEtudiantEtUnEncadrant()
 	{
 		Long sansEtudiant = creerStage(null, Stage.EN_ATTENTE);
-		action("demarrer", sansEtudiant, "admin").andExpect(status().isConflict())
-				.andExpect(jsonPath("$.message").value(containsString("aucun étudiant")));
+		assertThrows(WorkflowException.class, () -> stageService.demarrerStage(sansEtudiant));
 
 		Etudiant seul = etudiantService.ajouterEtudiant(
 				new Etudiant("Seul", "Test", "seul" + numero + "@iit.tn", "50000000", "SE" + numero, "GLID3"));
 		Long sansEncadrant = creerStage(seul, Stage.EN_ATTENTE);
-		action("demarrer", sansEncadrant, "admin").andExpect(status().isConflict())
-				.andExpect(jsonPath("$.message").value(containsString("pas d'encadrant")));
+		assertThrows(WorkflowException.class, () -> stageService.demarrerStage(sansEncadrant));
+
+		// le démarrage automatique ignore aussi ces deux stages
+		stageService.demarrerStagesPrevus();
+		assertEquals(Stage.EN_ATTENTE, statut(sansEtudiant));
 		assertEquals(Stage.EN_ATTENTE, statut(sansEncadrant));
+	}
+
+	@Test
+	void demarrageAutomatique_aLaDateDeDebut()
+	{
+		Long id = creerStage(etudiant, Stage.EN_ATTENTE);
+		Stage s = stageService.getStage(id);
+		// le stage commence demain : il reste en attente
+		s.setDateDebut(new Date(System.currentTimeMillis() + 24 * 3600 * 1000L));
+		stageService.modifierStage(s);
+		stageService.demarrerStagesPrevus();
+		assertEquals(Stage.EN_ATTENTE, statut(id));
+
+		// le stage commence aujourd'hui
+		s.setDateDebut(new Date());
+		stageService.modifierStage(s);
+		assertEquals(1, stageService.demarrerStagesPrevus());
+		assertEquals(Stage.EN_COURS, statut(id));
+
+		// un stage annulé ne redémarre pas
+		stageService.annulerStage(id);
+		assertEquals(0, stageService.demarrerStagesPrevus());
+		assertEquals(Stage.ANNULE, statut(id));
 	}
 
 	@Test
@@ -174,34 +201,36 @@ class WorkflowStageTest
 	{
 		Long enAttente = creerStage(null, Stage.EN_ATTENTE);
 		Long enCours = creerStage(etudiant, Stage.EN_COURS);
-		action("demarrer", enCours, "admin").andExpect(status().isConflict());
+		action("demarrer", enCours, "prof" + numero).andExpect(status().isConflict());
 		action("annuler", enAttente, "admin").andExpect(status().isOk());
 		action("annuler", enCours, "admin").andExpect(status().isOk());
 		// un état final ne change plus
-		for (String action : new String[] { "demarrer", "annuler" })
-		{
-			action(action, enCours, "admin").andExpect(status().isConflict());
-			action(action, creerStage(null, Stage.TERMINE), "admin").andExpect(status().isConflict());
-		}
+		action("annuler", enCours, "admin").andExpect(status().isConflict());
+		action("annuler", creerStage(null, Stage.TERMINE), "admin").andExpect(status().isConflict());
+		action("demarrer", enCours, "prof" + numero).andExpect(status().isConflict());
 		action("terminer", enCours, "prof" + numero).andExpect(status().isConflict());
 		assertEquals(Stage.ANNULE, statut(enCours));
-		action("demarrer", 999999L, "admin").andExpect(status().isNotFound());
+		action("demarrer", 999999L, "prof" + numero).andExpect(status().isNotFound());
 	}
 
 	@Test
 	void chaqueActionEstReserveeASonRole() throws Exception
 	{
 		Long id = creerStage(etudiant, Stage.EN_COURS);
+		action("demarrer", id, "admin").andExpect(status().isForbidden());
 		action("terminer", id, "admin").andExpect(status().isForbidden());
 		action("annuler", id, "prof" + numero).andExpect(status().isForbidden());
 		action("terminer", id, "etu" + numero).andExpect(status().isForbidden());
 		// un enseignant qui n'encadre pas l'étudiant
 		Enseignant autre = enseignantService.ajouterEnseignant(
 				new Enseignant("Autre", "Test", "autre" + numero + "@iit.tn", "20000000", "Assistant", "Informatique"));
-		mockMvc.perform(put("/api/stages/" + id + "/terminer").param("idEnseignant", autre.getId().toString())
-				.header("Authorization", jeton("autre" + numero))).andExpect(status().isForbidden());
-		mockMvc.perform(post("/enseignant/terminerStage").session(connecter("autre" + numero)).param("id", id.toString()))
-				.andExpect(redirectedUrl("etudiants"));
+		for (String action : new String[] { "demarrer", "terminer" })
+		{
+			mockMvc.perform(put("/api/stages/" + id + "/" + action).param("idEnseignant", autre.getId().toString())
+					.header("Authorization", jeton("autre" + numero))).andExpect(status().isForbidden());
+			mockMvc.perform(post("/enseignant/" + action + "Stage").session(connecter("autre" + numero)).param("id", id.toString()))
+					.andExpect(redirectedUrl("etudiants"));
+		}
 		assertEquals(Stage.EN_COURS, statut(id));
 	}
 
@@ -241,16 +270,19 @@ class WorkflowStageTest
 		Long id = creerStage(etudiant, Stage.EN_ATTENTE);
 		MockHttpSession admin = connecter("admin");
 		mockMvc.perform(get("/admin/stage/edit").param("id", id.toString()).session(admin))
-				.andExpect(content().string(containsString("Démarrer le stage")))
+				.andExpect(content().string(containsString("démarre automatiquement")))
 				.andExpect(content().string(containsString("Annuler le stage")));
-		mockMvc.perform(post("/admin/stage/demarrer").param("id", id.toString()).session(admin))
-				.andExpect(redirectedUrl("edit?id=" + id)).andExpect(flash().attributeExists("message"));
-		mockMvc.perform(post("/admin/stage/demarrer").param("id", id.toString()).session(admin))
-				.andExpect(flash().attributeExists("erreurWorkflow"));
 
-		// l'encadrant termine depuis la fiche de suivi
+		// l'encadrant démarre puis termine depuis la fiche de suivi
 		MockHttpSession prof = connecter("prof" + numero);
 		String fiche = "suivi?id=" + etudiant.getId();
+		mockMvc.perform(get("/enseignant/" + fiche).session(prof))
+				.andExpect(content().string(containsString("Démarrer le stage")))
+				.andExpect(content().string(not(containsString("Terminer le stage"))));
+		mockMvc.perform(post("/enseignant/demarrerStage").param("id", id.toString()).session(prof))
+				.andExpect(redirectedUrl(fiche)).andExpect(flash().attributeExists("message"));
+		mockMvc.perform(post("/enseignant/demarrerStage").param("id", id.toString()).session(prof))
+				.andExpect(flash().attributeExists("erreurWorkflow"));
 		mockMvc.perform(get("/enseignant/" + fiche).session(prof))
 				.andExpect(content().string(containsString("Terminer le stage")));
 		mockMvc.perform(post("/enseignant/terminerStage").param("id", id.toString()).session(prof))

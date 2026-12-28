@@ -161,23 +161,6 @@ public class StageRestController
 		return ResponseEntity.ok(StageDTO.fromEntity(modifie));
 	}
 
-	// Démarrer un stage (EN_ATTENTE -> EN_COURS)
-	@Operation(summary = "Démarrer un stage", description = "Passe un stage de EN_ATTENTE à EN_COURS. L'étudiant et son encadrant doivent être affectés.")
-	@ApiResponses({
-			@ApiResponse(responseCode = "200", description = "Stage démarré"),
-			@ApiResponse(responseCode = "404", description = "Stage introuvable"),
-			@ApiResponse(responseCode = "409", description = "Action refusée par le workflow")
-	})
-	@RequestMapping(value = "/{id}/demarrer", method = RequestMethod.PUT)
-	public ResponseEntity<?> demarrer(
-			@Parameter(description = "Identifiant du stage", example = "4") @PathVariable("id") Long id)
-	{
-		if (stageService.getStage(id) == null)
-			return ResponseEntity.status(HttpStatus.NOT_FOUND)
-					.body(new ApiErreurDTO("Stage introuvable", 404));
-		return ResponseEntity.ok(StageDTO.fromEntity(stageService.demarrerStage(id)));
-	}
-
 	// Annuler un stage (EN_ATTENTE ou EN_COURS -> ANNULE)
 	@Operation(summary = "Annuler un stage", description = "Annule un stage en attente ou en cours. Cet état est final.")
 	@ApiResponses({

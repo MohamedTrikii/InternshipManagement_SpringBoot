@@ -50,6 +50,10 @@
 						au <span th:text="${stage.dateFin}"></span>
 					</div>
 					<div><label>Statut:</label> <span th:text="${stage.statut}"></span></div>
+					<form th:action="@{demarrerStage}" method="post" th:if="${stage.statut == 'EN_ATTENTE'}">
+						<input type="hidden" name="id" th:value="${stage.id}"/>
+						<button class="btn btn-primary" type="submit">Démarrer le stage</button>
+					</form>
 					<form th:action="@{terminerStage}" method="post" th:if="${stage.statut == 'EN_COURS'}"
 						onsubmit="return confirm('Confirmez vous la fin de ce stage? Cette action est définitive.')">
 						<input type="hidden" name="id" th:value="${stage.id}"/>

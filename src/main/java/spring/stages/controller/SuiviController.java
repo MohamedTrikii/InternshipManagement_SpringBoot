@@ -100,6 +100,29 @@ public class SuiviController
 		return "redirect:suivi?id="+et.getStage().getEtudiant().getId();
 	}
 
+	// démarrer le stage d'un étudiant encadré, sans attendre sa date de début
+	@RequestMapping (value="/demarrerStage", method=RequestMethod.POST)
+	public String demarrerStage (HttpSession session, @RequestParam (name="id") Long id, RedirectAttributes ra)
+	{
+		if (VerificationAcces.getIdEnseignant(session) == null)
+			return "redirect:/";
+		// l'étudiant du stage doit être encadré par l'enseignant connecté
+		Stage s = stageService.getStage(id);
+		if (!VerificationAcces.estEncadrant(session, s))
+			return "redirect:etudiants";
+		try
+		{
+			stageService.demarrerStage(id);
+			ra.addFlashAttribute("message", "Le stage est démarré.");
+		}
+		catch (WorkflowException e)
+		{
+			// action refusée : afficher la raison
+			ra.addFlashAttribute("erreurWorkflow", e.getMessage());
+		}
+		return "redirect:suivi?id="+s.getEtudiant().getId();
+	}
+
 	// terminer le stage d'un étudiant encadré (toutes les étapes doivent être validées)
 	@RequestMapping (value="/terminerStage", method=RequestMethod.POST)
 	public String terminerStage (HttpSession session, @RequestParam (name="id") Long id, RedirectAttributes ra)

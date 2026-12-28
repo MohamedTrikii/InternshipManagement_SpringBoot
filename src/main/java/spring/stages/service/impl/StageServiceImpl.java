@@ -66,6 +66,17 @@ public class StageServiceImpl implements IStageService
 		return stageRepository.save(s);
 	}
 
+	// EN_ATTENTE -> EN_COURS automatiquement, à la date de début (appelée par DemarrageAutomatique)
+	@Override
+	@Transactional
+	public int demarrerStagesPrevus() {
+		List<Stage> stages = stageRepository.listerStagesADemarrer(new Date());
+		for (Stage s : stages) {
+			demarrerStage(s.getId());
+		}
+		return stages.size();
+	}
+
 	// EN_COURS -> TERMINE : toutes les étapes doivent être validées
 	@Override
 	@Transactional
