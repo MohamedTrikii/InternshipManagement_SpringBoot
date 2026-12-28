@@ -6,12 +6,15 @@ import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -25,6 +28,8 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.jayway.jsonpath.JsonPath;
 
 import java.util.Date;
 
@@ -87,14 +92,70 @@ class SecurityConfigTest
 		return session;
 	}
 
+	// se connecter à l'API, comme le client CSR
+	private String connecterApi(String login) throws Exception
+	{
+		String reponse = mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"username\":\"" + login + "\",\"password\":\"" + login + "\"}"))
+				.andExpect(status().isOk())
+				.andExpect(request().sessionAttributeDoesNotExist("SPRING_SECURITY_CONTEXT"))
+				.andReturn().getResponse().getContentAsString();
+		return "Bearer " + JsonPath.read(reponse, "$.token");
+	}
+
 	@Test
 	void sansAuthentification_redirigeVersLogin() throws Exception
 	{
-		for (String url : new String[] { "/", "/admin/etudiant/index", "/enseignant/etudiants",
-				"/csr/index.html", "/api/etudiants" })
+		for (String url : new String[] { "/", "/admin/etudiant/index", "/enseignant/etudiants" })
 			mockMvc.perform(get(url)).andExpect(redirectedUrlPattern("**/login"));
+		// l'API répond en JSON, sans redirection
+		mockMvc.perform(get("/api/etudiants")).andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.statut").value(401));
 		mockMvc.perform(get("/login")).andExpect(status().isOk());
 		mockMvc.perform(get("/css/mon_style.css")).andExpect(status().isOk());
+	}
+
+	@Test
+	void api_refuseUnMauvaisLoginEtUnJetonInvalide() throws Exception
+	{
+		mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"username\":\"admin\",\"password\":\"faux\"}"))
+				.andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("Login ou mot de passe incorrect"));
+		mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{}"))
+				.andExpect(status().isBadRequest());
+		personneService.getPersonne("etu.test").setActived(false);
+		em.flush();
+		mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"username\":\"etu.test\",\"password\":\"etu.test\"}"))
+				.andExpect(status().isUnauthorized());
+
+		// jeton dont la signature est modifiée, et session SSR sans jeton
+		String jeton = connecterApi("admin");
+		mockMvc.perform(get("/api/statistiques").header("Authorization", jeton)).andExpect(status().isOk());
+		mockMvc.perform(get("/api/statistiques").header("Authorization", jeton.substring(0, jeton.lastIndexOf('.') + 1) + "faux"))
+				.andExpect(status().isUnauthorized());
+		mockMvc.perform(get("/api/statistiques").session(connecter("admin"))).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void cors_autoriseSeulementLeServeurCsr() throws Exception
+	{
+		// requête "preflight" envoyée par le navigateur avant l'appel
+		mockMvc.perform(options("/api/statistiques").header("Origin", "http://localhost:8081")
+				.header("Access-Control-Request-Method", "GET").header("Access-Control-Request-Headers", "authorization"))
+				.andExpect(status().isOk())
+				.andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:8081"));
+		mockMvc.perform(options("/api/statistiques").header("Origin", "http://site-inconnu.tn")
+				.header("Access-Control-Request-Method", "GET"))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void etudiant_lienVersLeServeurCsr() throws Exception
+	{
+		mockMvc.perform(get("/accueil").session(connecter("etu.test")))
+				.andExpect(content().string(containsString("href=\"http://localhost:8081\"")));
 	}
 
 	@Test
@@ -119,7 +180,7 @@ class SecurityConfigTest
 		MockHttpSession session = connecter("admin");
 		assertEquals("ADMIN", session.getAttribute("profil"));
 		mockMvc.perform(get("/admin/etudiant/index").session(session)).andExpect(status().isOk());
-		mockMvc.perform(get("/api/statistiques").session(session)).andExpect(status().isOk());
+		mockMvc.perform(get("/api/statistiques").header("Authorization", connecterApi("admin"))).andExpect(status().isOk());
 		mockMvc.perform(get("/enseignant/etudiants").session(session)).andExpect(status().isForbidden());
 	}
 
@@ -130,28 +191,29 @@ class SecurityConfigTest
 		assertEquals(enseignant.getId(), session.getAttribute("idUtilisateur"));
 		mockMvc.perform(get("/enseignant/etudiants").session(session)).andExpect(status().isOk());
 		mockMvc.perform(get("/admin/etudiant/index").session(session)).andExpect(status().isForbidden());
-		mockMvc.perform(get("/api/enseignants/" + enseignant.getId() + "/etudiants").session(session))
+		String jeton = connecterApi("prof.test");
+		mockMvc.perform(get("/api/enseignants/" + enseignant.getId() + "/etudiants").header("Authorization", jeton))
 				.andExpect(status().isOk());
-		mockMvc.perform(get("/api/enseignants/999999/etudiants").session(session)).andExpect(status().isForbidden());
-		mockMvc.perform(get("/api/reunions").param("idEnseignant", "999999").param("idStage", "1").session(session))
+		mockMvc.perform(get("/api/enseignants/999999/etudiants").header("Authorization", jeton)).andExpect(status().isForbidden());
+		mockMvc.perform(get("/api/reunions").param("idEnseignant", "999999").param("idStage", "1").header("Authorization", jeton))
 				.andExpect(status().isForbidden());
 	}
 
 	@Test
 	void etudiant_neVoitQueSesDonnees() throws Exception
 	{
-		MockHttpSession session = connecter("etu.test");
-		mockMvc.perform(get("/api/etudiants/" + etudiant.getId()).session(session)).andExpect(status().isOk());
+		String jeton = connecterApi("etu.test");
+		mockMvc.perform(get("/api/etudiants/" + etudiant.getId()).header("Authorization", jeton)).andExpect(status().isOk());
 		// son propre stage : accès autorisé, mais il n'en a pas encore
-		mockMvc.perform(get("/api/etudiants/" + etudiant.getId() + "/stage").session(session))
+		mockMvc.perform(get("/api/etudiants/" + etudiant.getId() + "/stage").header("Authorization", jeton))
 				.andExpect(status().isNotFound());
-		mockMvc.perform(get("/api/etudiants/" + autreEtudiant.getId()).session(session))
+		mockMvc.perform(get("/api/etudiants/" + autreEtudiant.getId()).header("Authorization", jeton))
 				.andExpect(status().isForbidden());
-		mockMvc.perform(get("/api/etudiants/" + autreEtudiant.getId() + "/stage").session(session))
+		mockMvc.perform(get("/api/etudiants/" + autreEtudiant.getId() + "/stage").header("Authorization", jeton))
 				.andExpect(status().isForbidden())
 				.andExpect(jsonPath("$.message").value("Accès refusé"));
 		mockMvc.perform(post("/api/etudiants").contentType(MediaType.APPLICATION_JSON)
-				.content("{\"nom\":\"Pirate\",\"prenom\":\"Test\",\"email\":\"pirate@iit.tn\",\"matricule\":\"MATX1\",\"niveau\":\"GLID3\"}").session(session))
+				.content("{\"nom\":\"Pirate\",\"prenom\":\"Test\",\"email\":\"pirate@iit.tn\",\"matricule\":\"MATX1\",\"niveau\":\"GLID3\"}").header("Authorization", jeton))
 				.andExpect(status().isForbidden());
 	}
 

@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +22,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
-import jakarta.servlet.http.HttpSession;
 import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.EnseignantDTO;
@@ -86,12 +86,12 @@ public class EnseignantRestController
 	})
 	@Secured(value = {"ROLE_ADMIN", "ROLE_ENSEIGNANT"})
 	@RequestMapping(value = "/{id}/etudiants", method = RequestMethod.GET)
-	public ResponseEntity<?> listerEtudiantsEncadres(HttpSession session,
+	public ResponseEntity<?> listerEtudiantsEncadres(Authentication auth,
 			@Parameter(description = "Identifiant de l'enseignant", example = "2") @PathVariable("id") Long id)
 	{
 		// un enseignant ne consulte que ses propres étudiants
-		if ("ENSEIGNANT".equals(session.getAttribute("profil"))
-				&& !VerificationAcces.estConnecte(session, "ENSEIGNANT", id))
+		if (VerificationAcces.aLeRole(auth, "ENSEIGNANT")
+				&& !VerificationAcces.estConnecte(auth, "ENSEIGNANT", id))
 			throw new AccessDeniedException("Accès refusé");
 		Enseignant e = enseignantService.getEnseignant(id);
 		if (e == null)
