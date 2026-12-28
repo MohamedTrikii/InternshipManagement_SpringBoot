@@ -18,6 +18,7 @@ import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
 import spring.stages.service.IEtapeStageService;
 import spring.stages.service.IEtudiantService;
+import spring.stages.service.ILivrableService;
 import spring.stages.service.IObservationService;
 import spring.stages.service.IReunionService;
 import spring.stages.service.IStageService;
@@ -38,6 +39,9 @@ public class SuiviController
 
 	@Autowired
 	private IEtapeStageService etapeStageService;
+
+	@Autowired
+	private ILivrableService livrableService;
 
 	@Autowired
 	private IReunionService reunionService;
@@ -81,8 +85,9 @@ public class SuiviController
 		model.addAttribute("stage", s);
 		if (s != null)
 		{
-			// placer les étapes, les réunions et les observations du stage dans le "Model"
+			// placer les étapes, les livrables, les réunions et les observations du stage dans le "Model"
 			model.addAttribute("etapes", etapeStageService.listerEtapesParStage(s.getId()));
+			model.addAttribute("livrables", livrableService.listerLivrablesParStage(s.getId()));
 			model.addAttribute("reunions", reunionService.listerReunionsParStage(s.getId()));
 			model.addAttribute("observations", observationService.listerObservationsParStage(s.getId()));
 		}

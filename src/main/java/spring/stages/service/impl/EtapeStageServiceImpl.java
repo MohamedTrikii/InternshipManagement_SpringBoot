@@ -22,6 +22,9 @@ public class EtapeStageServiceImpl implements IEtapeStageService
 	public EtapeStage declarerAvancement(EtapeStage etape) {
 		if (etape.getStage() != null && etape.getStage().estCloture())
 			throw new WorkflowException("Le stage est clôturé : les étapes ne peuvent plus être modifiées");
+		// la validation de l'encadrant porte sur l'étape telle qu'elle a été déclarée
+		if (etape.isValidee())
+			throw new WorkflowException("Une étape validée ne peut plus être modifiée");
 		etape.setDateDeclaration(new Date());
 		return etapeStageRepository.save(etape);
 	}

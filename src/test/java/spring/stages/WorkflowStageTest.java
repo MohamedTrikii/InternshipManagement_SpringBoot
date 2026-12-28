@@ -337,6 +337,34 @@ class WorkflowStageTest
 	}
 
 	@Test
+	void etapeValidee_nEstPlusModifiee() throws Exception
+	{
+		Long idEtape = declarerEtape(creerStage(etudiant, Stage.EN_COURS));
+		String url = "/api/etudiants/" + etudiant.getId() + "/etapes/" + idEtape;
+		mockMvc.perform(put(url).header("Authorization", jeton("etu" + numero))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"libelle\":\"Conception\",\"avancement\":80}"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.avancement").value(80));
+		etapeStageService.validerEtape(idEtape);
+		mockMvc.perform(put(url).header("Authorization", jeton("etu" + numero))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"libelle\":\"Conception\",\"avancement\":10}"))
+				.andExpect(status().isConflict());
+		assertEquals(80, etapeStageService.getEtape(idEtape).getAvancement());
+	}
+
+	@Test
+	void ficheDeSuivi_afficheLesLivrables() throws Exception
+	{
+		creerStage(etudiant, Stage.EN_COURS);
+		String fiche = "/enseignant/suivi?id=" + etudiant.getId();
+		MockHttpSession prof = connecter("prof" + numero);
+		mockMvc.perform(get(fiche).session(prof)).andExpect(content().string(containsString("aucun livrable")));
+		mockMvc.perform(post("/api/etudiants/" + etudiant.getId() + "/livrables").header("Authorization", jeton("etu" + numero))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"titre\":\"Rapport\",\"lien\":\"https://example.org/rapport.pdf\"}"))
+				.andExpect(status().isCreated());
+		mockMvc.perform(get(fiche).session(prof)).andExpect(content().string(containsString("https://example.org/rapport.pdf")));
+	}
+
+	@Test
 	void boutonsSsr_selonLEtat() throws Exception
 	{
 		Long id = creerStage(etudiant, Stage.EN_ATTENTE);

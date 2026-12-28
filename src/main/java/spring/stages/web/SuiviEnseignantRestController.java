@@ -27,6 +27,7 @@ import jakarta.validation.Valid;
 import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.EtapeStageDTO;
+import spring.stages.dto.LivrableDTO;
 import spring.stages.dto.ObservationDTO;
 import spring.stages.dto.ReunionDTO;
 import spring.stages.dto.StageDTO;
@@ -39,6 +40,7 @@ import spring.stages.model.Stage;
 import spring.stages.service.IEnseignantService;
 import spring.stages.service.IEtapeStageService;
 import spring.stages.service.IEtudiantService;
+import spring.stages.service.ILivrableService;
 import spring.stages.service.IObservationService;
 import spring.stages.service.IReunionService;
 import spring.stages.service.IStageService;
@@ -67,6 +69,9 @@ public class SuiviEnseignantRestController
 
 	@Autowired // injection du service étape de stage
 	private IEtapeStageService etapeStageService;
+
+	@Autowired // injection du service livrable
+	private ILivrableService livrableService;
 
 	// Avant chaque action : l'enseignant connecté n'agit qu'en son propre nom.
 	// L'id est dans le chemin ou dans les paramètres selon l'URL (s'il manque, l'action répond 400).
@@ -298,6 +303,29 @@ public class SuiviEnseignantRestController
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
 		return ResponseEntity.ok(EtapeStageDTO.fromEntityList(
 				etapeStageService.listerEtapesParStage(idStage)));
+	}
+
+	// Lister les livrables d'un stage encadré par l'enseignant (l'étudiant les dépose, l'enseignant les consulte)
+	@Operation(summary = "Lister les livrables d'un stage", description = "Retourne les livrables déposés pour un stage encadré par l'enseignant.")
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "Liste des livrables récupérée avec succès"),
+			@ApiResponse(responseCode = "403", description = "Accès refusé"),
+			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable")
+	})
+	@RequestMapping(value = "/livrables", method = RequestMethod.GET)
+	public ResponseEntity<?> listerLivrables(
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant du stage", example = "10") @RequestParam(name = "idStage") Long idStage)
+	{
+		if (enseignantService.getEnseignant(idEnseignant) == null)
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
+		Stage stage = stageService.getStage(idStage);
+		if (stage == null)
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Stage introuvable", 404));
+		if (!estEncadrant(idEnseignant, stage))
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
+		return ResponseEntity.ok(LivrableDTO.fromEntityList(
+				livrableService.listerLivrablesParStage(idStage)));
 	}
 
 	// Valider une étape de progression déclarée par un étudiant encadré

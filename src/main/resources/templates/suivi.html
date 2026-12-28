@@ -108,6 +108,27 @@
 			</div>
 		</div>
 
+		<!-- livrables déposés par l'étudiant -->
+		<div class="panel panel-default">
+			<div class ="panel-heading">Livrables</div>
+			<div class= "panel-body">
+				<table class ="table table-striped" th:if="${!livrables.isEmpty()}">
+					<thead>
+						<tr><th>Titre</th><th>Lien</th><th>Description</th><th>Déposé le</th></tr>
+					</thead>
+					<tbody>
+						<tr th:each="l:${livrables}">
+							<td th:text="${l.titre}"></td>
+							<td><a class="lien" th:href="${l.lien}" th:text="${l.lien}" target="_blank" rel="noopener"></a></td>
+							<td th:text="${l.description}"></td>
+							<td th:text="${l.dateDepot}"></td>
+						</tr>
+					</tbody>
+				</table>
+				<p th:if="${livrables.isEmpty()}">L'étudiant n'a déposé aucun livrable.</p>
+			</div>
+		</div>
+
 		<!-- réunions de suivi -->
 		<div class="panel panel-default">
 			<div class ="panel-heading">Réunions de suivi</div>

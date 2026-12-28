@@ -120,6 +120,7 @@ L'enseignant connecté est identifié par le paramètre `idEnseignant`. Ce doit 
 | GET | `/api/observations?idStage={idStage}&idEnseignant={id}` | – | `ObservationDTO[]` | 403, 404 |
 | POST | `/api/observations?idEnseignant={id}` | `ObservationDTO` (avec `stageId`) | 201 + `ObservationDTO` | 400, 403, 404 |
 | DELETE | `/api/observations/{idObservation}?idEnseignant={id}` | – | 204 | 403, 404 |
+| GET | `/api/livrables?idStage={idStage}&idEnseignant={id}` | – | `LivrableDTO[]` | 403, 404 |
 | GET | `/api/etapes?idStage={idStage}&idEnseignant={id}` | – | `EtapeStageDTO[]` | 403, 404 |
 | PUT | `/api/etapes/{idEtape}/validation?idEnseignant={id}` | – | `EtapeStageDTO` (`validee = true`) | 403, 404 |
 | PUT | `/api/stages/{idStage}/demarrer?idEnseignant={id}` | – | `StageDTO` (`EN_COURS`) | 403, 404, 409 (stage déjà démarré ou clôturé) |
@@ -132,6 +133,7 @@ La liste des étudiants encadrés est `GET /api/enseignants/{id}/etudiants` (sec
 
 L'étudiant n'agit que sur son propre stage : une étape ou un livrable d'un autre étudiant renvoie **403**.
 Quand le stage est `TERMINE` ou `ANNULE`, il ne peut plus modifier ses étapes ni ses livrables (**409**).
+Une étape validée par l'encadrant ne peut plus être modifiée (**409**).
 
 | Méthode | URL | Corps | Réponse | Erreurs |
 |---|---|---|---|---|

@@ -9,15 +9,3 @@
 .panel-body textarea {
 	resize: vertical;
 }
-
-/* liens des livrables : de vrais liens, pas des boutons d'action */
-#livrables-corps a,
-#livrables-corps a:hover {
-	padding: 0;
-	background-color: transparent;
-	border: 0;
-	color: #17406d;
-	font-size: 14px;
-	text-decoration: underline;
-	word-break: break-all;
-}

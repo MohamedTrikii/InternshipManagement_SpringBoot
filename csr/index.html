@@ -40,6 +40,7 @@
 				<div><label>Dates:</label> <span id="dates">-</span></div>
 				<div><label>Encadrant:</label> <span id="encadrant">-</span></div>
 				<div><label>Statut:</label> <span id="statut">-</span></div>
+				<div><label>Description:</label> <span id="description-stage">-</span></div>
 			</div>
 		</div>
 
@@ -77,10 +78,11 @@
 						<label class="control-label" for="avancement">Avancement:</label>
 						<input id="avancement" name="avancement" type="number" min="0" max="100" class="form-control" required>
 					</div>
-					<button type="submit" class="btn btn-primary">Ajouter une étape</button>
+					<button type="submit" class="btn btn-primary" id="etape-bouton">Ajouter une étape</button>
+					<button type="button" class="btn btn-default" id="etape-annuler" style="display:none">Annuler</button>
 				</form>
 				<table class="table table-striped">
-					<thead><tr><th>Libellé</th><th>Description</th><th>Avancement</th><th>Validation</th></tr></thead>
+					<thead><tr><th>Libellé</th><th>Description</th><th>Avancement</th><th>Déclarée le</th><th>Validation</th><th>Action</th></tr></thead>
 					<tbody id="etapes-corps"></tbody>
 				</table>
 			</div>
@@ -106,7 +108,7 @@
 					<button type="submit" class="btn btn-primary">Déposer un livrable</button>
 				</form>
 				<table class="table table-striped">
-					<thead><tr><th>Titre</th><th>Lien</th><th>Description</th><th>Date</th></tr></thead>
+					<thead><tr><th>Titre</th><th>Lien</th><th>Description</th><th>Date</th><th>Action</th></tr></thead>
 					<tbody id="livrables-corps"></tbody>
 				</table>
 			</div>
