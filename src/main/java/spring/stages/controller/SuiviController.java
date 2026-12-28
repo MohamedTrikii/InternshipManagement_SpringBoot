@@ -1,6 +1,9 @@
 package spring.stages.controller;
 
+import java.util.Date;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.annotation.Secured;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -114,6 +117,31 @@ public class SuiviController
 		{
 			stageService.demarrerStage(id);
 			ra.addFlashAttribute("message", "Le stage est démarré.");
+		}
+		catch (WorkflowException e)
+		{
+			// action refusée : afficher la raison
+			ra.addFlashAttribute("erreurWorkflow", e.getMessage());
+		}
+		return "redirect:suivi?id="+s.getEtudiant().getId();
+	}
+
+	// prolonger le stage d'un étudiant encadré (nouvelle date de fin)
+	@RequestMapping (value="/prolongerStage", method=RequestMethod.POST)
+	public String prolongerStage (HttpSession session, @RequestParam (name="id") Long id,
+			@RequestParam (name="dateFin", required=false) @DateTimeFormat (pattern = "yyyy-MM-dd") Date dateFin,
+			RedirectAttributes ra)
+	{
+		if (VerificationAcces.getIdEnseignant(session) == null)
+			return "redirect:/";
+		// l'étudiant du stage doit être encadré par l'enseignant connecté
+		Stage s = stageService.getStage(id);
+		if (!VerificationAcces.estEncadrant(session, s))
+			return "redirect:etudiants";
+		try
+		{
+			stageService.prolongerStage(id, dateFin);
+			ra.addFlashAttribute("message", "Le stage est prolongé.");
 		}
 		catch (WorkflowException e)
 		{

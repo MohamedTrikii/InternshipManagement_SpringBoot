@@ -26,6 +26,10 @@ public interface IStageService
 	// démarrer les stages dont la date de début est arrivée (retourne le nombre de stages démarrés)
 	int demarrerStagesPrevus();
 	Stage terminerStage(Long id);
+	// terminer les stages dont la date de fin est passée et dont toutes les étapes sont validées
+	int terminerStagesPrevus();
+	// prolonger un stage en cours : la nouvelle date de fin doit être après l'ancienne
+	Stage prolongerStage(Long id, Date nouvelleDateFin);
 	Stage annulerStage(Long id);
 
 	// retourner le stage ayant l'id spécifié (null s'il n'existe pas)

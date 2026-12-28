@@ -54,6 +54,13 @@
 						<input type="hidden" name="id" th:value="${stage.id}"/>
 						<button class="btn btn-primary" type="submit">Démarrer le stage</button>
 					</form>
+					<div class="alert alert-danger" th:if="${stage.estEnRetard()}">La date de fin est passée. Le stage se termine automatiquement quand toutes les étapes sont validées ; sinon, prolongez-le.</div>
+					<form class="form-inline" th:action="@{prolongerStage}" method="post" th:if="${stage.statut == 'EN_COURS'}">
+						<input type="hidden" name="id" th:value="${stage.id}"/>
+						<label>Nouvelle date de fin:</label>
+						<input class="form-control input-sm" type="date" name="dateFin" required="required"/>
+						<button class="btn btn-default btn-sm" type="submit">Prolonger</button>
+					</form>
 					<form th:action="@{terminerStage}" method="post" th:if="${stage.statut == 'EN_COURS'}"
 						onsubmit="return confirm('Confirmez vous la fin de ce stage? Cette action est définitive.')">
 						<input type="hidden" name="id" th:value="${stage.id}"/>

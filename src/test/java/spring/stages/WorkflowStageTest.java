@@ -3,7 +3,9 @@ package spring.stages;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -194,6 +196,76 @@ class WorkflowStageTest
 		stageService.annulerStage(id);
 		assertEquals(0, stageService.demarrerStagesPrevus());
 		assertEquals(Stage.ANNULE, statut(id));
+	}
+
+	// changer les dates du stage : nombre de jours à partir d'aujourd'hui
+	private void changerDates(Long id, int debut, int fin)
+	{
+		long jour = 24 * 3600 * 1000L;
+		Stage s = stageService.getStage(id);
+		s.setDateDebut(new Date(System.currentTimeMillis() + debut * jour));
+		s.setDateFin(new Date(System.currentTimeMillis() + fin * jour));
+		stageService.modifierStage(s);
+	}
+
+	@Test
+	void finAutomatique_apresLaDateDeFin()
+	{
+		Long id = creerStage(etudiant, Stage.EN_COURS);
+		Long idEtape = declarerEtape(id);
+
+		// date de fin passée mais étape non validée : le stage reste en cours, en retard
+		changerDates(id, -30, -1);
+		assertEquals(0, stageService.terminerStagesPrevus());
+		assertTrue(stageService.getStage(id).estEnRetard());
+
+		// étape validée, mais le dernier jour du stage n'est pas passé
+		etapeStageService.validerEtape(idEtape);
+		changerDates(id, -30, 0);
+		assertFalse(stageService.getStage(id).estEnRetard());
+		assertEquals(0, stageService.terminerStagesPrevus());
+		assertEquals(Stage.EN_COURS, statut(id));
+
+		changerDates(id, -30, -1);
+		assertEquals(1, stageService.terminerStagesPrevus());
+		assertEquals(Stage.TERMINE, statut(id));
+	}
+
+	@Test
+	void prolonger_changeLaDateDeFin() throws Exception
+	{
+		Long id = creerStage(etudiant, Stage.EN_COURS);
+		etapeStageService.validerEtape(declarerEtape(id));
+		changerDates(id, -30, -1);
+		String url = "/api/stages/" + id + "/prolonger";
+		String jeton = jeton("prof" + numero);
+		String idEnseignant = encadrant.getId().toString();
+
+		// date avant l'ancienne, date invalide, administrateur
+		mockMvc.perform(put(url).param("idEnseignant", idEnseignant).param("dateFin", "2020-01-01")
+				.header("Authorization", jeton)).andExpect(status().isConflict());
+		mockMvc.perform(put(url).param("idEnseignant", idEnseignant).param("dateFin", "demain")
+				.header("Authorization", jeton)).andExpect(status().isBadRequest());
+		mockMvc.perform(put(url).param("idEnseignant", idEnseignant).param("dateFin", "2099-06-30")
+				.header("Authorization", jeton("admin"))).andExpect(status().isForbidden());
+
+		// stage prolongé : il ne se termine plus automatiquement
+		mockMvc.perform(put(url).param("idEnseignant", idEnseignant).param("dateFin", "2099-06-30")
+				.header("Authorization", jeton)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.dateFin").value(containsString("2099-06-30")));
+		assertEquals(0, stageService.terminerStagesPrevus());
+		assertEquals(Stage.EN_COURS, statut(id));
+
+		// depuis la fiche de suivi
+		MockHttpSession prof = connecter("prof" + numero);
+		mockMvc.perform(post("/enseignant/prolongerStage").session(prof).param("id", id.toString()).param("dateFin", "2099-07-31"))
+				.andExpect(redirectedUrl("suivi?id=" + etudiant.getId())).andExpect(flash().attributeExists("message"));
+		mockMvc.perform(post("/enseignant/prolongerStage").session(prof).param("id", id.toString()))
+				.andExpect(flash().attributeExists("erreurWorkflow"));
+		// un stage terminé n'est plus prolongé
+		stageService.terminerStage(id);
+		mockMvc.perform(put(url).param("idEnseignant", idEnseignant).param("dateFin", "2099-12-31")
+				.header("Authorization", jeton)).andExpect(status().isConflict());
 	}
 
 	@Test

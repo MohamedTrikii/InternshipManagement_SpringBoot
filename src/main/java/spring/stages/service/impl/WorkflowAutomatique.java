@@ -7,18 +7,19 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import spring.stages.service.IStageService;
 
-// tâche planifiée : démarrer les stages dont la date de début est arrivée
+// tâche planifiée : démarrer et terminer les stages selon leurs dates
 // (au lancement de l'application, puis toutes les heures : voir application.properties)
 @Configuration
 @EnableScheduling
-public class DemarrageAutomatique
+public class WorkflowAutomatique
 {
 	@Autowired
 	private IStageService stageService;
 
-	@Scheduled(initialDelayString = "${stages.demarrage.delai}", fixedRateString = "${stages.demarrage.frequence}")
-	public void demarrerStages()
+	@Scheduled(initialDelayString = "${stages.workflow.delai}", fixedRateString = "${stages.workflow.frequence}")
+	public void appliquerDates()
 	{
 		stageService.demarrerStagesPrevus();
+		stageService.terminerStagesPrevus();
 	}
 }

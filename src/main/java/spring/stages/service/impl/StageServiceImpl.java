@@ -66,7 +66,7 @@ public class StageServiceImpl implements IStageService
 		return stageRepository.save(s);
 	}
 
-	// EN_ATTENTE -> EN_COURS automatiquement, à la date de début (appelée par DemarrageAutomatique)
+	// EN_ATTENTE -> EN_COURS automatiquement, à la date de début (appelée par WorkflowAutomatique)
 	@Override
 	@Transactional
 	public int demarrerStagesPrevus() {
@@ -92,6 +92,31 @@ public class StageServiceImpl implements IStageService
 				throw new WorkflowException("Impossible de terminer : l'étape « " + et.getLibelle() + " » n'est pas validée");
 		}
 		s.setStatut(Stage.TERMINE);
+		return stageRepository.save(s);
+	}
+
+	// EN_COURS -> TERMINE automatiquement, après la date de fin (appelée par WorkflowAutomatique)
+	// s'il reste une étape non validée, le stage reste en cours : l'encadrant la valide ou prolonge le stage
+	@Override
+	@Transactional
+	public int terminerStagesPrevus() {
+		List<Stage> stages = stageRepository.listerStagesATerminer(new Date());
+		for (Stage s : stages) {
+			terminerStage(s.getId());
+		}
+		return stages.size();
+	}
+
+	// le stage reste EN_COURS, avec une nouvelle date de fin
+	@Override
+	@Transactional
+	public Stage prolongerStage(Long id, Date nouvelleDateFin) {
+		Stage s = chercherStage(id);
+		if (!Stage.EN_COURS.equals(s.getStatut()))
+			throw new WorkflowException("Seul un stage en cours peut être prolongé");
+		if (nouvelleDateFin == null || !nouvelleDateFin.after(s.getDateFin()))
+			throw new WorkflowException("La nouvelle date de fin doit être après la date de fin actuelle");
+		s.setDateFin(nouvelleDateFin);
 		return stageRepository.save(s);
 	}
 

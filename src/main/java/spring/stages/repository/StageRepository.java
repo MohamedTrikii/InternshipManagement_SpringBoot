@@ -47,6 +47,12 @@ public interface StageRepository extends JpaRepository<Stage, Long>
 			+ "AND s.etudiant.encadrant IS NOT NULL")
 	List<Stage> listerStagesADemarrer(@Param("aujourdhui") Date aujourdhui);
 
+	// lister les stages en cours à terminer : date de fin passée et toutes les étapes validées (au moins une)
+	@Query("SELECT s FROM Stage s WHERE s.statut = 'EN_COURS' AND s.dateFin < :aujourdhui "
+			+ "AND EXISTS (SELECT e FROM EtapeStage e WHERE e.stage = s) "
+			+ "AND NOT EXISTS (SELECT e FROM EtapeStage e WHERE e.stage = s AND e.validee = false)")
+	List<Stage> listerStagesATerminer(@Param("aujourdhui") Date aujourdhui);
+
 	// lister les stages accueillis par une entreprise donnée
 	List<Stage> findByEntreprise_Id(Long entrepriseId);
 

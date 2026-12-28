@@ -34,7 +34,7 @@
 				<input type="hidden" name="id" th:value="${stage.id}"/>
 				<button class="btn btn-default" type="submit">Annuler le stage</button>
 			</form>
-			<p th:if="${stage.statut == 'EN_COURS'}">L'encadrant termine le stage quand toutes les étapes sont validées.</p>
+			<p th:if="${stage.statut == 'EN_COURS'}">Le stage se termine automatiquement après sa date de fin si toutes les étapes sont validées. L'encadrant peut aussi le terminer ou le prolonger.</p>
 			<p th:if="${stage.estCloture()}">Ce stage est clôturé : son état ne peut plus changer.</p>
 		</div>
 	</div>
