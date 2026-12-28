@@ -3,6 +3,7 @@
 Documentation des endpoints REST (tâches #20, #21, #28, #30 – documentation #36).
 
 - **Base** : `http://localhost:8080`
+- **Authentification** : jeton JWT dans l'en-tête `Authorization: Bearer <token>` (voir ci-dessous).
 - **Format** : JSON (`Content-Type: application/json`), dates au format `yyyy-MM-dd`.
 - **Documentation interactive** : Swagger UI sur `/swagger-ui.html`, description OpenAPI sur `/v3/api-docs`.
 - **Mapping** : chaque DTO fournit `fromEntity(...)` (entité → DTO) et `toEntity(...)` (DTO → entité), sans bibliothèque externe.
@@ -15,6 +16,7 @@ Documentation des endpoints REST (tâches #20, #21, #28, #30 – documentation #
 | 201 | Ressource créée, l'objet créé est renvoyé |
 | 204 | Suppression réussie, pas de corps |
 | 400 | Données invalides (champ obligatoire manquant, contrainte non respectée, identifiant non numérique) |
+| 401 | Jeton absent, invalide ou expiré ; login ou mot de passe incorrect |
 | 403 | Accès refusé : la ressource appartient à un autre étudiant ou à un étudiant non encadré |
 | 404 | Ressource introuvable |
 | 409 | Conflit : suppression ou création impossible à cause des données liées |
@@ -22,6 +24,25 @@ Documentation des endpoints REST (tâches #20, #21, #28, #30 – documentation #
 > Toutes les erreurs ont le même corps JSON : `{message, statut, erreurs}`. Pour une donnée invalide, `erreurs` associe à chaque champ son message (#9).
 
 ---
+
+## Authentification – `/api/auth`
+
+| Méthode | URL | Corps | Réponse | Erreurs |
+|---|---|---|---|---|
+| POST | `/api/auth/login` | `{username, password}` | `{token, id, role, nom}` | 400, 401 |
+
+L'API ne garde pas de session (*Stateless*) : tout client (JavaScript, Angular, Flutter...) se connecte, garde le `token`,
+puis l'envoie avec chaque appel. Il est valable 2 heures, et devient invalide si le serveur redémarre.
+
+```bash
+curl -X POST http://localhost:8080/api/auth/login -H "Content-Type: application/json" -d '{"username":"admin","password":"admin"}'
+curl http://localhost:8080/api/statistiques -H "Authorization: Bearer <token>"
+```
+
+Dans Swagger UI, coller le jeton avec le bouton **Authorize**.
+
+Un client exécuté dans un navigateur sur un autre serveur doit être autorisé (CORS) : ajouter son adresse à
+`cors.origines` dans `application.properties`.
 
 ## 1. Étudiants – `/api/etudiants` (#20)
 

@@ -13,8 +13,8 @@ end box
 box "Accès aux données" #F4F9F3
 participant ":EtapeStage\nRepository" as R $A
 end box
-P -> C : POST /api/etudiants/1/etapes\n(JSON)
-C -> C : verifierAcces(session, 1)
+P -> C : POST /api/etudiants/1/etapes\n(JSON + jeton JWT)
+C -> C : verifierAcces(jeton, 1)
 alt autre étudiant que celui connecté
  C --> P : 403
 else données invalides (@Valid)
