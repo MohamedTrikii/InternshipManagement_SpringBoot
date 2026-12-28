@@ -50,6 +50,17 @@ le serveur. Pour un client dans le navigateur, ajouter son adresse à `cors.orig
 
 Les règles de codage sont dans [CONVENTIONS.md](CONVENTIONS.md). Tout le code doit les respecter.
 
+### États d'un stage
+
+| Action | Passage | Qui | Condition |
+|---|---|---|---|
+| Démarrer | `EN_ATTENTE` → `EN_COURS` | administrateur | un étudiant et son encadrant sont affectés |
+| Terminer | `EN_COURS` → `TERMINE` | encadrant | au moins une étape, toutes validées |
+| Annuler | `EN_ATTENTE` ou `EN_COURS` → `ANNULE` | administrateur | – |
+
+`TERMINE` et `ANNULE` sont définitifs : l'étudiant ne peut plus modifier ses étapes ni ses livrables. Ces règles sont dans
+`StageServiceImpl`, donc communes aux pages SSR et à l'API REST.
+
 ## Équipe et rôles
 
 | Rôle | Membre(s) | Responsabilités |

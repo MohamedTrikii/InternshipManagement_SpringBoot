@@ -15,6 +15,9 @@ interface IStageService $M {
  + ajouterStage(s)
  + filtrerStages(mc, statut, ...)
  + compterStagesParStatut()
+ + demarrerStage(id)
+ + terminerStage(id)
+ + annulerStage(id)
 }
 class EnseignantServiceImpl <<@Service>> $M {
  - enseignantRepository
@@ -29,6 +32,7 @@ class EtudiantServiceImpl <<@Service>> $M {
 class StageServiceImpl <<@Service>> $M {
  - stageRepository
  - etudiantRepository
+ - etapeStageRepository
 }
 }
 package "Couche accès\naux données" {

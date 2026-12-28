@@ -4,6 +4,7 @@ class SuiviController <<@Controller>> $P {
  etudiants(model, session)
  suivi(model, session, id)
  validerEtape(session, id)
+ terminerStage(session, id)
 }
 class ReunionController <<@Controller>> $P {
  {method} form / save / edit

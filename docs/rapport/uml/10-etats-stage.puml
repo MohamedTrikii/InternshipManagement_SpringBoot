@@ -1,0 +1,20 @@
+@startuml
+!include style.inc
+left to right direction
+hide empty description
+skinparam state {
+ BackgroundColor $D
+ BorderColor #17406D
+}
+state "EN_ATTENTE" as A $P
+state "EN_COURS" as C $M
+state "TERMINE" as T $A
+state "ANNULE" as X $D
+[*] --> A : créer
+A --> C : démarrer (administrateur)\n[étudiant et encadrant affectés]
+C --> T : terminer (encadrant)\n[toutes les étapes validées]
+A --> X : annuler\n(administrateur)
+C --> X : annuler\n(administrateur)
+T --> [*]
+X --> [*]
+@enduml
