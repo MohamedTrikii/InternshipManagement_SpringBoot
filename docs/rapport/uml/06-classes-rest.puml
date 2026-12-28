@@ -13,7 +13,7 @@ class StageRestController <<@RestController>> $P {
  {method} lister / getParId
  {method} getParEtudiant / creer
  {method} modifier / supprimer
- {method} demarrer / annuler
+ {method} annuler
 }
 class ObservationDTO <<DTO>> $P {
  id, dateObservation

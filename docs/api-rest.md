@@ -91,13 +91,13 @@ Supprimer un enseignant détache d'abord ses étudiants (ils redeviennent sans e
 | POST | `/api/stages` | `StageDTO` | 201 + `StageDTO` | 400, 404 (étudiant ou entreprise), 409 (l'étudiant a déjà un stage) |
 | PUT | `/api/stages/{id}` | `StageDTO` | `StageDTO` | 400, 404, 409 (l'étudiant a déjà un autre stage) |
 | DELETE | `/api/stages/{id}` | – | 204 | 404, 409 (le stage a déjà un suivi) |
-| PUT | `/api/stages/{id}/demarrer` | – | `StageDTO` (`EN_COURS`) | 404, 409 (stage déjà démarré ou clôturé, étudiant ou encadrant manquant) |
 | PUT | `/api/stages/{id}/annuler` | – | `StageDTO` (`ANNULE`) | 404, 409 (stage déjà clôturé) |
 
 `statut` : `Tous` (par défaut), `EN_ATTENTE`, `EN_COURS`, `TERMINE` ou `ANNULE`.
 
 Le statut envoyé dans un `POST` ou un `PUT` est ignoré : un nouveau stage est `EN_ATTENTE`, puis son état change
-seulement avec `demarrer`, `annuler` et `terminer` (section 6).
+avec `annuler`, `demarrer` et `terminer` (section 6). Il passe aussi à `EN_COURS` automatiquement à sa date de début,
+si un étudiant et son encadrant sont affectés (vérification au lancement, puis chaque heure).
 
 ## 5. Statistiques – `/api/statistiques` (#21)
 
@@ -121,6 +121,7 @@ L'enseignant connecté est identifié par le paramètre `idEnseignant`. Ce doit 
 | DELETE | `/api/observations/{idObservation}?idEnseignant={id}` | – | 204 | 403, 404 |
 | GET | `/api/etapes?idStage={idStage}&idEnseignant={id}` | – | `EtapeStageDTO[]` | 403, 404 |
 | PUT | `/api/etapes/{idEtape}/validation?idEnseignant={id}` | – | `EtapeStageDTO` (`validee = true`) | 403, 404 |
+| PUT | `/api/stages/{idStage}/demarrer?idEnseignant={id}` | – | `StageDTO` (`EN_COURS`) | 403, 404, 409 (stage déjà démarré ou clôturé) |
 | PUT | `/api/stages/{idStage}/terminer?idEnseignant={id}` | – | `StageDTO` (`TERMINE`) | 403, 404, 409 (stage non démarré, aucune étape ou étape non validée) |
 
 La liste des étudiants encadrés est `GET /api/enseignants/{id}/etudiants` (section 2).

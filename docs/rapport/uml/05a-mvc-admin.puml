@@ -23,7 +23,7 @@ class EntrepriseController <<@Controller>> $P {
 class StageController <<@Controller>> $P {
  {method} index / form / save
  {method} edit / update / delete
- {method} demarrer / annuler
+ {method} annuler
  statistiques(model)
 }
 interface IPersonneService $M

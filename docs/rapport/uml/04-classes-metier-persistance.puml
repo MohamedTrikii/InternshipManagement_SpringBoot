@@ -16,6 +16,7 @@ interface IStageService $M {
  + filtrerStages(mc, statut, ...)
  + compterStagesParStatut()
  + demarrerStage(id)
+ + demarrerStagesPrevus()
  + terminerStage(id)
  + annulerStage(id)
 }

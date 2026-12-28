@@ -11,7 +11,7 @@ state "EN_COURS" as C $M
 state "TERMINE" as T $A
 state "ANNULE" as X $D
 [*] --> A : créer
-A --> C : démarrer (administrateur)\n[étudiant et encadrant affectés]
+A --> C : automatique à la date de début\nou démarrer (encadrant)\n[étudiant et encadrant affectés]
 C --> T : terminer (encadrant)\n[toutes les étapes validées]
 A --> X : annuler\n(administrateur)
 C --> X : annuler\n(administrateur)
