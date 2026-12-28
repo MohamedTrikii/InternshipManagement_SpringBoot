@@ -54,12 +54,28 @@
 		});
 	}
 
+	function chargerReunions() {
+		return api.get('/api/etudiants/' + idEtudiant + '/reunions').then(function (reunions) {
+			var corps = document.getElementById('reunions-corps');
+			corps.innerHTML = '';
+			reunions.forEach(function (reunion) {
+				corps.insertAdjacentHTML('beforeend',
+					'<tr><td>' + dateAffichee(reunion.dateReunion) + '</td><td>' +
+					echapper(reunion.sujet) + '</td><td>' +
+					echapper(reunion.compteRendu) + '</td></tr>');
+			});
+			if (reunions.length === 0)
+				corps.innerHTML = '<tr><td colspan="3">Aucune réunion de suivi.</td></tr>';
+		});
+	}
+
 	Promise.all([
 		api.get('/api/etudiants/' + idEtudiant + '/stage'),
 		api.get('/api/etudiants/' + idEtudiant),
 		api.get('/api/etudiants/' + idEtudiant + '/observations'),
 		chargerEtapes(),
-		chargerLivrables()
+		chargerLivrables(),
+		chargerReunions()
 	]).then(function (resultats) {
 		var stage = resultats[0];
 		var etudiant = resultats[1];
