@@ -1,9 +1,10 @@
 @echo off
-rem Lance l'application en mode local (XAMPP MySQL + Maven) ou Docker (docker compose)
+rem Lance l'application et le client CSR en mode local (XAMPP MySQL + Maven + PHP) ou Docker (docker compose)
 setlocal
 cd /d "%~dp0"
 set "XAMPP=C:\xampp"
 set "URL=http://localhost:8080"
+set "URL_CSR=http://localhost:8081"
 set "MARQUE=%TEMP%\gestion-stages-mysql.txt"
 set "QUIET="
 set "MODE="
@@ -33,6 +34,13 @@ call :port 8080
 if not errorlevel 1 (
     echo Le port 8080 est deja utilise : l'application est peut-etre deja lancee.
     echo Ouvrir %URL% ou lancer stop.bat.
+    goto :erreur
+)
+
+rem --- Le port 8081 (serveur CSR) doit etre libre ---
+call :port 8081
+if not errorlevel 1 (
+    echo Le port 8081 du serveur CSR est deja utilise : lancer stop.bat ou liberer le port.
     goto :erreur
 )
 
@@ -90,7 +98,7 @@ powershell -NoProfile -Command "Start-Process cmd.exe -ArgumentList '/c .\mvnw.c
 set /a n=0
 :attente_app
 curl.exe -s -f -o nul %URL%/
-if not errorlevel 1 goto :pret
+if not errorlevel 1 goto :csr
 findstr /c:"BUILD FAILURE" /c:"Application run failed" app.log >nul
 if not errorlevel 1 goto :echec_app
 set /a n+=1
@@ -100,6 +108,27 @@ if %n% geq 180 (
 )
 call :pause1s
 goto :attente_app
+
+rem --- Serveur CSR (local) : serveur web de PHP, fourni avec XAMPP ---
+:csr
+set "PHP=%XAMPP%\php\php.exe"
+if not exist "%PHP%" for %%p in (php.exe) do set "PHP=%%~$PATH:p"
+if not defined PHP (
+    echo PHP introuvable : le client CSR n'est pas lance. Servir le dossier csr sur le port 8081.
+    goto :pret
+)
+powershell -NoProfile -Command "Start-Process '%PHP%' -ArgumentList '-S','localhost:8081','-t','csr' -WindowStyle Hidden"
+set /a n=0
+:attente_csr
+curl.exe -s -f -o nul %URL_CSR%/config.js
+if not errorlevel 1 goto :pret
+set /a n+=1
+if %n% geq 15 (
+    echo Le serveur CSR ne demarre pas sur le port 8081.
+    goto :erreur
+)
+call :pause1s
+goto :attente_csr
 
 :echec_app
 rem Si MySQL lance par ce script a plante entre-temps, recommencer une fois
@@ -152,7 +181,7 @@ if errorlevel 1 (
     echo Echec de la construction du JAR.
     goto :erreur
 )
-echo Docker : demarrage de mysql et de l'application...
+echo Docker : demarrage de mysql, de l'application et du client CSR...
 docker compose up -d --build
 if errorlevel 1 (
     echo Echec de docker compose up : voir l'erreur ci-dessus.
@@ -174,6 +203,7 @@ goto :attente_docker
 
 :pret
 echo Application prete : %URL%
+echo Client CSR        : %URL_CSR%
 if not defined QUIET start "" %URL%
 exit /b 0
 

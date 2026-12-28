@@ -35,7 +35,7 @@
 					<li th:if="${session.profil == 'ENSEIGNANT'}"> <a th:href="@{/enseignant/etudiants}">Mes étudiants</a> </li>
 
 					<!-- menu de l'espace étudiant (interface CSR) -->
-					<li th:if="${session.profil == 'ETUDIANT'}"> <a th:href="@{/csr/index.html(idEtudiant=${session.idUtilisateur})}">Mon stage</a> </li>
+					<li th:if="${session.profil == 'ETUDIANT'}"> <a th:href="${@environment.getProperty('csr.url')}">Mon stage</a> </li>
 				</ul>
 
 				<!-- utilisateur connecté et déconnexion -->

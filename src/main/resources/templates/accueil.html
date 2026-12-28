@@ -50,7 +50,7 @@
 		<div class ="panel-heading">Espace étudiant</div>
 		<div class= "panel-body">
 			<p>Consultation du stage, avancement, livrables et observations de l'encadrant.</p>
-			<a class="btn btn-primary" th:href="@{/csr/index.html(idEtudiant=${session.idUtilisateur})}">Mon stage</a>
+			<a class="btn btn-primary" th:href="${@environment.getProperty('csr.url')}">Mon stage</a>
 		</div>
 	</div>
 
