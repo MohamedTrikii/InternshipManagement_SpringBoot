@@ -5,7 +5,11 @@ package "Couche présentation (UI Layer)" as CP {
  folder "**templates**\nvues Thymeleaf (View)" as tpl $P
  folder "**controller**\n@Controller (SSR)" as ctl $P
  folder "**web**\n@RestController (REST)" as web $P
+ folder "**static/csr**\npages HTML + JavaScript (CSR)" as csr $P
  folder "**dto**\nobjets échangés en JSON" as dto $P
+}
+package "Configuration" as RC {
+ folder "**spring.stages** (racine)\nSecurityConfig, WebMVCConfig" as cfg $D
 }
 package "Couche métier (Business Layer)" as CM {
  folder "**service**\ninterfaces IXxxService" as svc $M
@@ -18,11 +22,15 @@ package "Domaine" as CD {
  folder "**model**\n@Entity (Model)" as mod $D
 }
 ctl ..> tpl
+csr ..> web : HTTP / JSON
 web ..> dto
+web .left.> ctl : VerificationAcces
+tpl -[hidden]-> cfg
 ctl ..> svc
 web ..> svc
 impl .left.|> svc
 impl ..> rep
+impl ..> mod
 rep ..> mod
 svc ..> mod
 dto ..> mod

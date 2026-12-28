@@ -1,8 +1,8 @@
 @startuml
 !include style.inc
 hide methods
-skinparam nodesep 25
-skinparam ranksep 38
+skinparam nodesep 32
+skinparam ranksep 55
 class Personne <<@Entity>> $D {
  # id : Long
  # nom : String
@@ -71,12 +71,12 @@ object "Administrateur : Personne" as admin $D {
 }
 Personne <|-- Enseignant
 Personne <|-- Etudiant
-Enseignant "1  " <-right-> "  N" Etudiant : encadre
-Etudiant "1  " <-right-> "  1" Stage : effectue
-Stage "N  " <-right-> "  1" Entreprise : accueille
-Stage "1  " <--> "  N  " Reunion
-Stage "1  " <--> "  N  " Observation
-Stage "1  " <--> "  N  " EtapeStage
-Stage "1  " <--> "  N  " Livrable
+Enseignant "0..1" <-right-> "0..*" Etudiant : encadre
+Etudiant "0..1" <-right-> "0..1" Stage : effectue
+Stage "0..*" <-right-> "  1    " Entreprise : accueille
+Stage "   1   " <--> "  0..*  " Reunion
+Stage "   1   " <--> "  0..*  " Observation
+Stage "   1   " <--> "  0..*  " EtapeStage
+Stage "   1   " <--> "  0..*  " Livrable
 Personne <.left. admin : instance
 @enduml
