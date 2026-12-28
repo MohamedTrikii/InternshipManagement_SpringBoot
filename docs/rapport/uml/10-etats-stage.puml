@@ -10,9 +10,10 @@ state "EN_ATTENTE" as A $P
 state "EN_COURS" as C $M
 state "TERMINE" as T $A
 state "ANNULE" as X $D
+C --> C : prolonger (encadrant)\n[nouvelle date de fin]
 [*] --> A : créer
 A --> C : automatique à la date de début\nou démarrer (encadrant)\n[étudiant et encadrant affectés]
-C --> T : terminer (encadrant)\n[toutes les étapes validées]
+C --> T : automatique après la date de fin\nou terminer (encadrant)\n[toutes les étapes validées]
 A --> X : annuler\n(administrateur)
 C --> X : annuler\n(administrateur)
 T --> [*]

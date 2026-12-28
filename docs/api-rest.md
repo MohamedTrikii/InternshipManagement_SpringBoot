@@ -96,8 +96,9 @@ Supprimer un enseignant détache d'abord ses étudiants (ils redeviennent sans e
 `statut` : `Tous` (par défaut), `EN_ATTENTE`, `EN_COURS`, `TERMINE` ou `ANNULE`.
 
 Le statut envoyé dans un `POST` ou un `PUT` est ignoré : un nouveau stage est `EN_ATTENTE`, puis son état change
-avec `annuler`, `demarrer` et `terminer` (section 6). Il passe aussi à `EN_COURS` automatiquement à sa date de début,
-si un étudiant et son encadrant sont affectés (vérification au lancement, puis chaque heure).
+avec `annuler`, `demarrer` et `terminer` (section 6). Il change aussi automatiquement (vérification au lancement, puis chaque heure) :
+`EN_COURS` à la date de début si un étudiant et son encadrant sont affectés, `TERMINE` après la date de fin si toutes les
+étapes sont validées.
 
 ## 5. Statistiques – `/api/statistiques` (#21)
 
@@ -122,6 +123,7 @@ L'enseignant connecté est identifié par le paramètre `idEnseignant`. Ce doit 
 | GET | `/api/etapes?idStage={idStage}&idEnseignant={id}` | – | `EtapeStageDTO[]` | 403, 404 |
 | PUT | `/api/etapes/{idEtape}/validation?idEnseignant={id}` | – | `EtapeStageDTO` (`validee = true`) | 403, 404 |
 | PUT | `/api/stages/{idStage}/demarrer?idEnseignant={id}` | – | `StageDTO` (`EN_COURS`) | 403, 404, 409 (stage déjà démarré ou clôturé) |
+| PUT | `/api/stages/{idStage}/prolonger?idEnseignant={id}&dateFin=2027-03-31` | – | `StageDTO` (nouvelle `dateFin`) | 400, 403, 404, 409 (stage non démarré ou clôturé, date qui n'est pas après l'ancienne) |
 | PUT | `/api/stages/{idStage}/terminer?idEnseignant={id}` | – | `StageDTO` (`TERMINE`) | 403, 404, 409 (stage non démarré, aucune étape ou étape non validée) |
 
 La liste des étudiants encadrés est `GET /api/enseignants/{id}/etudiants` (section 2).

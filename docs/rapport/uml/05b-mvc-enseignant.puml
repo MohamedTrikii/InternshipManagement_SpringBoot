@@ -5,6 +5,7 @@ class SuiviController <<@Controller>> $P {
  suivi(model, session, id)
  validerEtape(session, id)
  demarrerStage(session, id)
+ prolongerStage(session, id, dateFin)
  terminerStage(session, id)
 }
 class ReunionController <<@Controller>> $P {

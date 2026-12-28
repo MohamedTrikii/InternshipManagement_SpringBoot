@@ -16,9 +16,11 @@ interface IStageService $M {
  + filtrerStages(mc, statut, ...)
  + compterStagesParStatut()
  + demarrerStage(id)
- + demarrerStagesPrevus()
+ + prolongerStage(id, dateFin)
  + terminerStage(id)
  + annulerStage(id)
+ + demarrerStagesPrevus()
+ + terminerStagesPrevus()
 }
 class EnseignantServiceImpl <<@Service>> $M {
  - enseignantRepository
