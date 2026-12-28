@@ -22,7 +22,7 @@
 # Étudiant 2 — API REST et CSR
 /src/main/java/spring/stages/web/               @Tasnimekammoun @aminakallel
 /src/main/java/spring/stages/dto/               @Tasnimekammoun @aminakallel
-/src/main/resources/static/csr/                 @Tasnimekammoun @aminakallel
+/csr/                                           @Tasnimekammoun @aminakallel
 /docs/uml/                                      @Tasnimekammoun @aminakallel
 
 # Documentation et organisation

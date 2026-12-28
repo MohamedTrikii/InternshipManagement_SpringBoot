@@ -4,17 +4,23 @@ package "Couche métier" {
 interface IEnseignantService $M {
  + ajouterEnseignant(e)
  + supprimerEnseignant(id)
- + chercherEnseignants(mc, page, taille)
+ + filtrerEnseignants(mc, departement, ...)
 }
 interface IEtudiantService $M {
  + ajouterEtudiant(e)
- + chercherEtudiants(mc, page, taille)
+ + filtrerEtudiants(mc, niveau, ...)
  + affecterEncadrant(idEtudiant, idEns)
 }
 interface IStageService $M {
  + ajouterStage(s)
- + chercherStages(mc, statut, page, taille)
+ + filtrerStages(mc, statut, ...)
  + compterStagesParStatut()
+ + demarrerStage(id)
+ + prolongerStage(id, dateFin)
+ + terminerStage(id)
+ + annulerStage(id)
+ + demarrerStagesPrevus()
+ + terminerStagesPrevus()
 }
 class EnseignantServiceImpl <<@Service>> $M {
  - enseignantRepository
@@ -29,19 +35,20 @@ class EtudiantServiceImpl <<@Service>> $M {
 class StageServiceImpl <<@Service>> $M {
  - stageRepository
  - etudiantRepository
+ - etapeStageRepository
 }
 }
 package "Couche accès\naux données" {
 interface EnseignantRepository $A {
- + findByNomContainingIgnoreCase(...)
+ + filtrer(mc, departement, ...) <<@Query>>
 }
 interface EtudiantRepository $A {
- + findByNomContainingIgnoreCase(...)
+ + filtrer(mc, niveau, ...) <<@Query>>
  + findByEncadrant_Id(idEnseignant)
  + findByEncadrantIsNull()
 }
 interface StageRepository $A {
- + chercher(mc, statut, pageable) <<@Query>>
+ + filtrer(mc, statut, ...) <<@Query>>
  + findByEtudiant_Id(idEtudiant)
 }
 interface JpaRepository <<Spring Data JPA>> $A {

@@ -22,6 +22,7 @@ import spring.stages.model.Stage;
 import spring.stages.service.IEntrepriseService;
 import spring.stages.service.IEtudiantService;
 import spring.stages.service.IStageService;
+import spring.stages.service.WorkflowException;
 
 @Controller // pour déclarer un contrôleur
 @RequestMapping (value = "/admin/stage") // nom logique dans l'URL pour accéder au contrôleur
@@ -44,7 +45,7 @@ public class StageController
 			@RequestParam (name="page" , defaultValue ="1") int p,
 			// paramètre "motCle" (recherche dans le sujet)
 			@RequestParam (name="motCle", defaultValue="") String mc,
-			// paramètre "statut" : Tous, EN_ATTENTE, EN_COURS ou TERMINE
+			// paramètre "statut" : Tous, EN_ATTENTE, EN_COURS, TERMINE ou ANNULE
 			@RequestParam (name="statut", defaultValue="Tous") String statut,
 			// paramètre "idEntreprise" (vide pour toutes les entreprises)
 			@RequestParam (name="idEntreprise", required=false) Long idEntreprise,
@@ -109,6 +110,8 @@ public class StageController
 	@RequestMapping (value="/save", method=RequestMethod.POST)
 	public String save (Model model, @Valid Stage stage, BindingResult bindingResult)
 	{
+		// premier état du workflow, quelle que soit la valeur envoyée
+		stage.setStatut(Stage.EN_ATTENTE);
 		verifierStage(stage, bindingResult);
 		if (bindingResult.hasErrors())
 		{
@@ -122,7 +125,7 @@ public class StageController
 		return "confirmationStage";
 	}
 
-	// afficher le formulaire de modification d'un stage (dont le statut)
+	// afficher le formulaire de modification d'un stage
 	@RequestMapping (value="/edit", method=RequestMethod.GET)
 	public String edit (Model model, @RequestParam (name="id") Long id)
 	{
@@ -142,8 +145,11 @@ public class StageController
 	public String update (Model model, @Valid Stage stage, BindingResult bindingResult)
 	{
 		// supprimé entre-temps (dans un autre onglet par exemple)
-		if (stageService.getStage(stage.getId()) == null)
+		Stage existant = stageService.getStage(stage.getId());
+		if (existant == null)
 			return "redirect:index?erreur=introuvable";
+		// le statut ne change pas ici : il suit le workflow (il démarre à sa date de début ou par l'encadrant)
+		stage.setStatut(existant.getStatut());
 		verifierStage(stage, bindingResult);
 		if (bindingResult.hasErrors())
 		{
@@ -155,6 +161,23 @@ public class StageController
 		stageService.modifierStage(stage);
 		// afficher une page pour confirmer l'enregistrement
 		return "confirmationStage";
+	}
+
+	// annuler un stage en attente ou en cours
+	@RequestMapping (value="/annuler", method=RequestMethod.POST)
+	public String annuler (@RequestParam (name="id") Long id, RedirectAttributes ra)
+	{
+		try
+		{
+			stageService.annulerStage(id);
+			ra.addFlashAttribute("message", "Le stage est annulé.");
+		}
+		catch (WorkflowException e)
+		{
+			// action refusée : afficher la raison
+			ra.addFlashAttribute("erreurWorkflow", e.getMessage());
+		}
+		return "redirect:edit?id="+id;
 	}
 
 	// supprimer un stage puis revenir à la même page de la liste

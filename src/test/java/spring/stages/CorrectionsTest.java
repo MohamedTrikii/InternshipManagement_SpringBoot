@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import spring.stages.model.Entreprise;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
+import spring.stages.security.JwtUtil;
 import spring.stages.service.IEntrepriseService;
 import spring.stages.service.IEtudiantService;
 import spring.stages.service.IPersonneService;
@@ -44,6 +45,9 @@ class CorrectionsTest
 	private MockMvc mockMvc;
 
 	@Autowired
+	private JwtUtil jwtUtil;
+
+	@Autowired
 	private IPersonneService personneService;
 
 	@Autowired
@@ -56,6 +60,7 @@ class CorrectionsTest
 	private IStageService stageService;
 
 	private MockHttpSession admin;
+	private String jeton; // pour l'API REST
 	private Entreprise entreprise;
 
 	@BeforeEach
@@ -66,6 +71,7 @@ class CorrectionsTest
 		admin = (MockHttpSession) mockMvc.perform(post("/login").param("username", "admin").param("password", "admin"))
 				.andReturn().getRequest().getSession();
 		mockMvc.perform(get("/accueil").session(admin));
+		jeton = "Bearer " + jwtUtil.genererJeton(personneService.getPersonne("admin"));
 		entreprise = new Entreprise();
 		entreprise.setNom("Entreprise Test");
 		entreprise = entrepriseService.ajouterEntreprise(entreprise);
@@ -144,12 +150,12 @@ class CorrectionsTest
 		mockMvc.perform(formulaireStage("update", pris, "2026-02-01", "2026-05-31").param("id", second.getId().toString()))
 				.andExpect(view().name("editStage"))
 				.andExpect(model().attributeHasFieldErrors("stage", "etudiant"));
-		mockMvc.perform(put("/api/stages/" + second.getId()).session(admin).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(put("/api/stages/" + second.getId()).header("Authorization", jeton).contentType(MediaType.APPLICATION_JSON)
 				.content(jsonStage(pris, "2026-02-01", "2026-05-31"))).andExpect(status().isConflict());
 		// modifier un stage en gardant son étudiant reste possible
 		mockMvc.perform(formulaireStage("update", pris, "2026-02-01", "2026-05-31").param("id", premier.getId().toString()))
 				.andExpect(view().name("confirmationStage"));
-		mockMvc.perform(put("/api/stages/" + premier.getId()).session(admin).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(put("/api/stages/" + premier.getId()).header("Authorization", jeton).contentType(MediaType.APPLICATION_JSON)
 				.content(jsonStage(pris, "2026-02-01", "2026-05-31"))).andExpect(status().isOk());
 	}
 
@@ -182,7 +188,7 @@ class CorrectionsTest
 	{
 		for (String ressource : new String[] { "etudiants", "enseignants", "entreprises", "stages" })
 			for (String parametres : new String[] { "page=-1", "taille=0" })
-				mockMvc.perform(get("/api/" + ressource + "?motCle=a&" + parametres).session(admin))
+				mockMvc.perform(get("/api/" + ressource + "?motCle=a&" + parametres).header("Authorization", jeton))
 						.andExpect(status().isBadRequest())
 						.andExpect(content().string(containsString("Paramètre invalide")));
 	}
@@ -202,9 +208,9 @@ class CorrectionsTest
 				.andExpect(view().name("editEtudiant"))
 				.andExpect(model().attributeHasFieldErrors("etudiant", "matricule"));
 		String json = "{\"nom\":\"Nom\",\"prenom\":\"Prenom\",\"matricule\":\"" + premier.getMatricule() + "\"}";
-		mockMvc.perform(post("/api/etudiants").session(admin).contentType(MediaType.APPLICATION_JSON).content(json))
+		mockMvc.perform(post("/api/etudiants").header("Authorization", jeton).contentType(MediaType.APPLICATION_JSON).content(json))
 				.andExpect(status().isConflict());
-		mockMvc.perform(put("/api/etudiants/" + second.getId()).session(admin).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(put("/api/etudiants/" + second.getId()).header("Authorization", jeton).contentType(MediaType.APPLICATION_JSON)
 				.content(json)).andExpect(status().isConflict());
 		// garder son propre matricule reste possible
 		mockMvc.perform(post("/admin/etudiant/update").session(admin).param("id", second.getId().toString())
@@ -220,13 +226,13 @@ class CorrectionsTest
 		mockMvc.perform(formulaireStage("save", etudiant, "2026-05-31", "2026-02-01"))
 				.andExpect(view().name("formStage"))
 				.andExpect(model().attributeHasFieldErrors("stage", "dateFin"));
-		mockMvc.perform(post("/api/stages").session(admin).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(post("/api/stages").header("Authorization", jeton).contentType(MediaType.APPLICATION_JSON)
 				.content(jsonStage(etudiant, "2026-05-31", "2026-02-01"))).andExpect(status().isBadRequest());
 		Stage stage = creerStage(etudiant);
 		mockMvc.perform(formulaireStage("update", etudiant, "2026-05-31", "2026-02-01").param("id", stage.getId().toString()))
 				.andExpect(view().name("editStage"))
 				.andExpect(model().attributeHasFieldErrors("stage", "dateFin"));
-		mockMvc.perform(put("/api/stages/" + stage.getId()).session(admin).contentType(MediaType.APPLICATION_JSON)
+		mockMvc.perform(put("/api/stages/" + stage.getId()).header("Authorization", jeton).contentType(MediaType.APPLICATION_JSON)
 				.content(jsonStage(etudiant, "2026-05-31", "2026-02-01"))).andExpect(status().isBadRequest());
 	}
 

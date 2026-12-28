@@ -11,8 +11,8 @@ entreprises d'accueil, les enseignants encadrants et les étapes du suivi des st
 | Acteur | Fonctionnalités | Interface |
 |---|---|---|
 | Administrateur pédagogique | Gérer les étudiants, les enseignants et les entreprises d'accueil ; affecter un enseignant à un étudiant ; consulter les stages et leurs statistiques | SSR (Thymeleaf) + tableau de bord CSR |
-| Enseignant encadrant | Consulter ses étudiants ; gérer les réunions de suivi ; ajouter des observations et recommandations ; valider les étapes du stage | SSR (Thymeleaf) |
-| Étudiant stagiaire | Consulter son stage ; déclarer l'avancement ; déposer ses livrables ; consulter les observations de son encadrant | CSR (JavaScript + API REST) |
+| Enseignant encadrant | Consulter ses étudiants et leurs livrables ; gérer les réunions de suivi ; ajouter des observations et recommandations ; valider les étapes du stage | SSR (Thymeleaf) |
+| Étudiant stagiaire | Consulter son stage ; déclarer et modifier l'avancement ; déposer ou supprimer ses livrables ; consulter les réunions et les observations de son encadrant | CSR (JavaScript + API REST) |
 
 ## Technologies
 
@@ -30,10 +30,39 @@ spring.stages
 ├── service      interfaces IXxxService + implémentations XxxServiceImpl
 ├── controller   contrôleurs MVC (SSR, vues Thymeleaf)
 ├── web          contrôleurs REST (API consommée par le CSR)
+├── security     jetons JWT de l'API REST
 └── dto          objets de transfert pour l'API REST
+
+csr/             client CSR (HTML, CSS, JavaScript), servi par un autre serveur
 ```
 
+### Trois serveurs séparés
+
+| Serveur | Port | Contenu | Comment il connaît le suivant |
+|---|---|---|---|
+| Client CSR (nginx ou PHP) | 8081 | `csr/` | `API_URL` dans [csr/config.js](csr/config.js) : adresse et port de l'API |
+| Application Spring Boot | 8080 (`server.port`) | pages SSR + API REST | `spring.datasource.url` : adresse et port de la base |
+| Base de données MySQL | 3306 | `gestion-stages` | – |
+
+Le client CSR n'utilise que l'API REST : il peut être remplacé par Angular, Flutter ou un autre framework sans modifier
+le serveur. Pour un client dans le navigateur, ajouter son adresse à `cors.origines` dans `application.properties`
+(ex. `${csr.url},http://localhost:4200`), sinon le navigateur bloque les réponses (CORS).
+
 Les règles de codage sont dans [CONVENTIONS.md](CONVENTIONS.md). Tout le code doit les respecter.
+
+### États d'un stage
+
+| Action | Passage | Qui | Condition |
+|---|---|---|---|
+| Démarrer | `EN_ATTENTE` → `EN_COURS` | automatique à la date de début, ou encadrant | un étudiant et son encadrant sont affectés |
+| Prolonger | reste `EN_COURS` | encadrant | nouvelle date de fin après l'ancienne |
+| Terminer | `EN_COURS` → `TERMINE` | automatique après la date de fin, ou encadrant | au moins une étape, toutes validées |
+| Annuler | `EN_ATTENTE` ou `EN_COURS` → `ANNULE` | administrateur | – |
+
+`TERMINE` et `ANNULE` sont définitifs : l'étudiant ne peut plus modifier ses étapes ni ses livrables. Ces règles sont dans
+`StageServiceImpl`, donc communes aux pages SSR et à l'API REST. Les dates sont vérifiées par `WorkflowAutomatique`
+au lancement puis chaque heure (`stages.workflow.*` dans `application.properties`). Si une étape n'est pas validée à la date de
+fin, le stage reste `EN_COURS` et l'encadrant voit une alerte : il valide l'étape ou prolonge le stage.
 
 ## Équipe et rôles
 
@@ -59,6 +88,9 @@ autre membre → merge. Le détail est dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 L'accès demande une connexion (Spring Security, approche *Stateful* de l'atelier 06, partie 01). Le login, le
 mot de passe et le rôle de chaque personne sont dans la table `personne`.
+
+L'API REST utilise les mêmes comptes avec l'approche *Stateless* (partie 02) : `POST /api/auth/login` renvoie un jeton JWT.
+Le client CSR a donc sa propre page de connexion.
 
 | Rôle | Login | Mot de passe | Accès |
 |---|---|---|---|
@@ -95,8 +127,16 @@ cd InternshipManagement_SpringBoot
 mvn spring-boot:run
 ```
 
+Dans un autre terminal, lancer le serveur du client CSR (PHP est fourni avec XAMPP) :
+
+```bash
+php -S localhost:8081 -t csr
+```
+
+Sous Windows, `start.bat` lance MySQL, l'application et le client CSR ; `stop.bat` les arrête.
+
 La base `gestion-stages` est créée automatiquement (`createDatabaseIfNotExist=true`).
-L'application est ensuite accessible sur http://localhost:8080.
+L'application est ensuite accessible sur http://localhost:8080 et le client CSR sur http://localhost:8081.
 
 ### Lancer avec Docker
 
@@ -108,7 +148,7 @@ mvn package
 
 *(ou `./mvnw package` sous Linux/macOS, `.\mvnw.cmd package` sous Windows)*
 
-2. Lancer les conteneurs MySQL 8 et l'application Spring Boot :
+2. Lancer les conteneurs MySQL 8, application Spring Boot et client CSR (nginx) :
 
 ```bash
 docker compose up --build
@@ -117,7 +157,7 @@ docker compose up --build
 Docker démarre d'abord le service `mysql` (`mysql:8`), attend qu'il soit prêt, puis lance l'application avec la variable d'environnement `SPRING_DATASOURCE_URL` pointant vers le conteneur MySQL.
 Au premier démarrage, le jeu d'essai de démonstration est inséré automatiquement si la base est vide.
 
-3. Accéder à l'application sur http://localhost:8080
+3. Accéder à l'application sur http://localhost:8080 et au client CSR sur http://localhost:8081
 
 4. Arrêter les conteneurs :
 

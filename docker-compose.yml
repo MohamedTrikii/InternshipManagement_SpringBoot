@@ -25,6 +25,17 @@ services:
         condition: service_healthy
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/gestion-stages?createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false
+      # adresse du client CSR : lien "Mon stage" et autorisation CORS
+      CSR_URL: http://localhost:8081
+
+  # client CSR : serveur web séparé, qui ne contient que du HTML, CSS et JavaScript
+  csr:
+    image: nginx:alpine
+    container_name: gestion-stages-csr
+    ports:
+      - "8081:80"
+    volumes:
+      - ./csr:/usr/share/nginx/html:ro
 
 volumes:
   mysql_data:

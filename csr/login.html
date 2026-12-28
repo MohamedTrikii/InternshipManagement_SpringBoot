@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Authentification</title>
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/mon_style.css">
+	<link rel="stylesheet" href="css/csr.css">
+</head>
+<body>
+
+	<header>
+		<div class="navbar navbar-default">
+			<div class="container-fluid"></div>
+		</div>
+	</header>
+
+	<div class="col-md-6 col-sm-6 col-xs-12 spacer col-md-offset-3">
+		<div class="panel panel-default">
+			<div class="panel-heading">Authentification</div>
+			<div class="panel-body">
+				<div id="erreur" class="alert alert-danger" style="display:none"></div>
+				<form id="login-form">
+					<div class="form-group">
+						<label class="control-label" for="username">Login:</label>
+						<input class="form-control" type="text" id="username" placeholder="Nom utilisateur" required autofocus>
+					</div>
+					<div class="form-group">
+						<label class="control-label" for="password">Mot de passe:</label>
+						<input class="form-control" type="password" id="password" placeholder="Mot de passe" required>
+					</div>
+					<button type="submit" class="btn btn-primary">Se connecter</button>
+				</form>
+			</div>
+		</div>
+	</div>
+
+	<!-- même pied de page que layout.html -->
+	<footer class="navbar-fixed-bottom">
+		<hr/>
+		<div class="container">
+			<small>
+				----Gestion des stages et du suivi des étudiants----
+			</small>
+		</div>
+	</footer>
+
+	<script src="config.js"></script>
+	<script src="api.js"></script>
+	<script src="login.js"></script>
+</body>
+</html>

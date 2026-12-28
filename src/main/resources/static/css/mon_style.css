@@ -119,6 +119,18 @@ form[method="get"] {
 	color: white;
 }
 
+/* lien d'un livrable : un vrai lien, pas un bouton d'action */
+.table a.lien,
+.table a.lien:hover {
+	padding: 0;
+	background-color: transparent;
+	border: 0;
+	color: #17406d;
+	font-size: 14px;
+	text-decoration: underline;
+	word-break: break-all;
+}
+
 .panel-body .table {
 	margin-top: 10px;
 }

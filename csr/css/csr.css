@@ -1,0 +1,11 @@
+/* style propre aux pages CSR (dossier csr/), chargé après mon_style.css */
+/* le menu, les titres, les cadres, les tableaux et les boutons viennent de mon_style.css */
+
+/* séparer le formulaire d'ajout du tableau */
+.panel-body form {
+	margin-bottom: 25px;
+}
+
+.panel-body textarea {
+	resize: vertical;
+}

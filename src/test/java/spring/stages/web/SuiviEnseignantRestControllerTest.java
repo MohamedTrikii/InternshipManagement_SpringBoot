@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static spring.stages.web.UtilisateurTest.utilisateur;
 
 import java.util.Date;
 import java.util.List;
@@ -26,12 +27,14 @@ import spring.stages.model.Enseignant;
 import spring.stages.model.Entreprise;
 import spring.stages.model.EtapeStage;
 import spring.stages.model.Etudiant;
+import spring.stages.model.Livrable;
 import spring.stages.model.Observation;
 import spring.stages.model.Reunion;
 import spring.stages.model.Stage;
 import spring.stages.service.IEnseignantService;
 import spring.stages.service.IEtapeStageService;
 import spring.stages.service.IEtudiantService;
+import spring.stages.service.ILivrableService;
 import spring.stages.service.IObservationService;
 import spring.stages.service.IReunionService;
 import spring.stages.service.IStageService;
@@ -60,6 +63,9 @@ class SuiviEnseignantRestControllerTest
 
 	@MockitoBean
 	private IEtapeStageService etapeStageService;
+
+	@MockitoBean
+	private ILivrableService livrableService;
 
 	private Enseignant creerEnseignant(Long id, String nom)
 	{
@@ -110,7 +116,7 @@ class SuiviEnseignantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/reunions").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L).param("idEnseignant", "2")
+		mockMvc.perform(post("/api/reunions").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isBadRequest());
@@ -128,7 +134,7 @@ class SuiviEnseignantRestControllerTest
 		when(enseignantService.getEnseignant(2L)).thenReturn(prof2);
 		when(etudiantService.getEtudiant(1L)).thenReturn(et);
 
-		mockMvc.perform(get("/api/enseignants/2/etudiants/1/stage").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L))
+		mockMvc.perform(get("/api/enseignants/2/etudiants/1/stage").principal(utilisateur("ENSEIGNANT", 2L)))
 				.andExpect(status().isForbidden());
 	}
 
@@ -159,7 +165,7 @@ class SuiviEnseignantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/reunions").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L).param("idEnseignant", "2")
+		mockMvc.perform(post("/api/reunions").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isCreated())
@@ -186,7 +192,7 @@ class SuiviEnseignantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/reunions").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L).param("idEnseignant", "2")
+		mockMvc.perform(post("/api/reunions").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isForbidden());
@@ -219,7 +225,7 @@ class SuiviEnseignantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(put("/api/reunions/5").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L).param("idEnseignant", "2")
+		mockMvc.perform(put("/api/reunions/5").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isOk())
@@ -240,7 +246,7 @@ class SuiviEnseignantRestControllerTest
 		when(enseignantService.getEnseignant(2L)).thenReturn(prof);
 		when(reunionService.getReunion(5L)).thenReturn(existante);
 
-		mockMvc.perform(delete("/api/reunions/5").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L).param("idEnseignant", "2"))
+		mockMvc.perform(delete("/api/reunions/5").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2"))
 				.andExpect(status().isNoContent());
 
 		verify(reunionService).supprimerReunion(5L);
@@ -272,7 +278,7 @@ class SuiviEnseignantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/observations").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L).param("idEnseignant", "2")
+		mockMvc.perform(post("/api/observations").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isCreated())
@@ -306,7 +312,7 @@ class SuiviEnseignantRestControllerTest
 		when(etapeStageService.getEtape(3L)).thenReturn(etape);
 		when(etapeStageService.validerEtape(3L)).thenReturn(etapeValidee);
 
-		mockMvc.perform(put("/api/etapes/3/validation").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L).param("idEnseignant", "2"))
+		mockMvc.perform(put("/api/etapes/3/validation").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.validee").value(true));
 	}
@@ -326,9 +332,41 @@ class SuiviEnseignantRestControllerTest
 		when(enseignantService.getEnseignant(2L)).thenReturn(prof2);
 		when(etapeStageService.getEtape(3L)).thenReturn(etape);
 
-		mockMvc.perform(put("/api/etapes/3/validation").sessionAttr("profil", "ENSEIGNANT").sessionAttr("idUtilisateur", 2L).param("idEnseignant", "2"))
+		mockMvc.perform(put("/api/etapes/3/validation").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2"))
 				.andExpect(status().isForbidden());
 
 		verify(etapeStageService, never()).validerEtape(3L);
+	}
+
+	@Test
+	void listerLivrables_encadrant_retourneListe() throws Exception
+	{
+		Enseignant prof = creerEnseignant(2L, "Prof");
+		Stage stage = creerStage(10L, creerEtudiant(1L, "Ben Ali", prof));
+		Livrable l = new Livrable();
+		l.setId(5L);
+		l.setTitre("Rapport final");
+		l.setLien("https://example.org/rapport.pdf");
+		l.setStage(stage);
+		when(enseignantService.getEnseignant(2L)).thenReturn(prof);
+		when(stageService.getStage(10L)).thenReturn(stage);
+		when(livrableService.listerLivrablesParStage(10L)).thenReturn(List.of(l));
+
+		mockMvc.perform(get("/api/livrables").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2").param("idStage", "10"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].titre").value("Rapport final"))
+				.andExpect(jsonPath("$[0].lien").value("https://example.org/rapport.pdf"));
+	}
+
+	@Test
+	void listerLivrables_autreEnseignant_retourne403() throws Exception
+	{
+		Stage stage = creerStage(10L, creerEtudiant(1L, "Ben Ali", creerEnseignant(1L, "Prof1")));
+		when(enseignantService.getEnseignant(2L)).thenReturn(creerEnseignant(2L, "Prof2"));
+		when(stageService.getStage(10L)).thenReturn(stage);
+
+		mockMvc.perform(get("/api/livrables").principal(utilisateur("ENSEIGNANT", 2L)).param("idEnseignant", "2").param("idStage", "10"))
+				.andExpect(status().isForbidden());
+		verify(livrableService, never()).listerLivrablesParStage(10L);
 	}
 }

@@ -7,16 +7,18 @@ skinparam databaseBorderColor #17406D
 skinparam artifactBackgroundColor #FFFFFF
 skinparam databaseBackgroundColor #FFFFFF
 node "<<poste client>>\nPoste utilisateur" as poste $P {
- artifact "Navigateur web\n(pages SSR + JavaScript CSR)" as nav
+ artifact "Navigateur web" as nav
 }
-node "<<serveur>>\nHôte Docker (cible)" as hote #FFFFFF {
- node "<<conteneur>>\napplication" as capp $M {
-  artifact "gestion-stages.jar\nSpring Boot + Tomcat embarqué" as jar
- }
- node "<<conteneur>>\nbase de données" as cdb $A {
-  database "MySQL 8\nschéma gestion-stages" as db
- }
+node "<<serveur web>>\nServeur CSR" as scsr $P {
+ artifact "csr/\nHTML, CSS, JavaScript\n(config.js : adresse de l'API)" as csr
 }
-nav --> jar : HTTP 8080\nHTML ou JSON
+node "<<serveur d'application>>\nServeur Spring Boot" as sapp $M {
+ artifact "app.jar\npages SSR + API REST\n(Tomcat embarqué)" as jar
+}
+node "<<serveur de base de données>>\nServeur MySQL" as sdb $A {
+ database "MySQL 8\nschéma gestion-stages" as db
+}
+nav --> csr : HTTP 8081\nfichiers du client CSR
+nav --> jar : HTTP 8080\nSSR : HTML (session)\nCSR : JSON (jeton JWT)
 jar --> db : JDBC 3306
 @enduml

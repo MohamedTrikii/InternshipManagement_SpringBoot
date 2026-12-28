@@ -41,7 +41,7 @@ public class StageDTO
 	@JsonFormat(pattern = "yyyy-MM-dd", timezone = "Africa/Tunis")
 	private Date dateFin;
 
-	@Schema(description = "Statut du stage (EN_ATTENTE, EN_COURS, TERMINE)", example = "EN_COURS")
+	@Schema(description = "Statut du stage (EN_ATTENTE, EN_COURS, TERMINE, ANNULE), ignoré en entrée : il change avec les actions du workflow", example = "EN_COURS")
 	@Size(max = 20, message = "Le statut ne doit pas dépasser 20 caractères")
 	private String statut;
 
@@ -221,11 +221,8 @@ public class StageDTO
 		s.setDescription(dto.getDescription());
 		s.setDateDebut(dto.getDateDebut());
 		s.setDateFin(dto.getDateFin());
-		if (dto.getStatut() != null && !dto.getStatut().trim().isEmpty())
-		{
-			s.setStatut(dto.getStatut());
-		}
-		else if (s.getStatut() == null || s.getStatut().trim().isEmpty())
+		// le statut du DTO est ignoré : il change seulement avec le workflow (démarrer, terminer, annuler)
+		if (s.getStatut() == null || s.getStatut().trim().isEmpty())
 		{
 			s.setStatut(Stage.EN_ATTENTE);
 		}

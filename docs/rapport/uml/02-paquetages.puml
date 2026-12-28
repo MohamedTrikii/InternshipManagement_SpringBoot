@@ -1,11 +1,18 @@
 @startuml
 !include style.inc
 skinparam folderBorderColor #17406D
+package "Serveur CSR (séparé)" as SC {
+ folder "**csr/**\npages HTML + JavaScript" as csr $P
+}
 package "Couche présentation (UI Layer)" as CP {
  folder "**templates**\nvues Thymeleaf (View)" as tpl $P
  folder "**controller**\n@Controller (SSR)" as ctl $P
  folder "**web**\n@RestController (REST)" as web $P
  folder "**dto**\nobjets échangés en JSON" as dto $P
+}
+package "Configuration" as RC {
+ folder "**spring.stages** (racine)\nSecurityConfig, WebMVCConfig" as cfg $D
+ folder "**security**\nJwtUtil, JwtTokenFilter" as sec $D
 }
 package "Couche métier (Business Layer)" as CM {
  folder "**service**\ninterfaces IXxxService" as svc $M
@@ -18,11 +25,17 @@ package "Domaine" as CD {
  folder "**model**\n@Entity (Model)" as mod $D
 }
 ctl ..> tpl
+cfg ..> sec
+web ..> sec : JwtUtil
+csr ..> web : HTTP / JSON
 web ..> dto
+web .left.> ctl : VerificationAcces
+tpl -[hidden]-> cfg
 ctl ..> svc
 web ..> svc
 impl .left.|> svc
 impl ..> rep
+impl ..> mod
 rep ..> mod
 svc ..> mod
 dto ..> mod

@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,12 +21,12 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.servlet.http.HttpSession;
 import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.EtapeStageDTO;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.LivrableDTO;
 import spring.stages.dto.ObservationDTO;
+import spring.stages.dto.ReunionDTO;
 import spring.stages.dto.StageDTO;
 import spring.stages.model.EtapeStage;
 import spring.stages.model.Etudiant;
@@ -35,10 +36,11 @@ import spring.stages.service.IEtapeStageService;
 import spring.stages.service.IEtudiantService;
 import spring.stages.service.ILivrableService;
 import spring.stages.service.IObservationService;
+import spring.stages.service.IReunionService;
 import spring.stages.service.IStageService;
 
-// Contrôleur REST de l'espace étudiant : consultation du stage, avancement, livrables et observations
-@Tag(name = "Espace Étudiant", description = "Consultation du stage, déclaration d'avancement, dépôt de livrables et lecture des observations (#30)")
+// Contrôleur REST de l'espace étudiant : consultation du stage, avancement, livrables, réunions et observations
+@Tag(name = "Espace Étudiant", description = "Consultation du stage, déclaration d'avancement, dépôt de livrables, lecture des réunions et des observations (#30)")
 @RestController
 @RequestMapping(value = "/api/etudiants/{idEtudiant}")
 @Secured(value = {"ROLE_ETUDIANT"})
@@ -59,11 +61,14 @@ public class EspaceEtudiantRestController
 	@Autowired // injection du service observation
 	private IObservationService observationService;
 
+	@Autowired // injection du service réunion
+	private IReunionService reunionService;
+
 	// Avant chaque action : l'étudiant connecté n'accède qu'à ses propres données
 	@ModelAttribute
-	public void verifierAcces(HttpSession session, @PathVariable("idEtudiant") Long idEtudiant)
+	public void verifierAcces(Authentication auth, @PathVariable("idEtudiant") Long idEtudiant)
 	{
-		if (!VerificationAcces.estConnecte(session, "ETUDIANT", idEtudiant))
+		if (!VerificationAcces.estConnecte(auth, "ETUDIANT", idEtudiant))
 			throw new AccessDeniedException("Accès refusé");
 	}
 
@@ -235,6 +240,24 @@ public class EspaceEtudiantRestController
 					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
 		return ResponseEntity.ok(ObservationDTO.fromEntityList(
 				observationService.listerObservationsParStage(stage.getId())));
+	}
+
+	// Lire les réunions de suivi de son stage (l'encadrant les gère, l'étudiant les consulte)
+	@Operation(summary = "Lire les réunions de suivi", description = "Retourne la date, le sujet et le compte rendu des réunions du stage de l'étudiant.")
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "Liste des réunions récupérée avec succès"),
+			@ApiResponse(responseCode = "404", description = "Étudiant ou stage introuvable")
+	})
+	@RequestMapping(value = "/reunions", method = RequestMethod.GET)
+	public ResponseEntity<?> lireMesReunions(
+			@Parameter(description = "Identifiant de l'étudiant", example = "1") @PathVariable("idEtudiant") Long idEtudiant)
+	{
+		Stage stage = getStageEtudiant(idEtudiant);
+		if (stage == null)
+			return ResponseEntity.status(HttpStatus.NOT_FOUND)
+					.body(new ApiErreurDTO("Étudiant ou stage introuvable", 404));
+		return ResponseEntity.ok(ReunionDTO.fromEntityList(
+				reunionService.listerReunionsParStage(stage.getId())));
 	}
 
 	// Récupérer le stage de l'étudiant s'il existe

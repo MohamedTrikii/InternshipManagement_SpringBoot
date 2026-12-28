@@ -26,9 +26,13 @@ alt étape absente ou enseignant non encadrant
  C --> N : redirection vers\n/enseignant/etudiants
 else accès autorisé
  C -> S : validerEtape(2)
+ S -> R : findById(2)
  S -> R : save(étape validée)
  C --> N : redirection vers\n/enseignant/suivi?id=1
  N -> C : GET /enseignant/\nsuivi?id=1
+ C -> S : listerEtapesParStage(idStage)
+ S --> C : étapes du stage
+ C -> C : Model +\nvue « suivi »
  C --> N : page HTML\n(Thymeleaf)
 end
 @enduml

@@ -4,9 +4,9 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Mon stage</title>
-	<link rel="stylesheet" href="../css/bootstrap.min.css">
-	<link rel="stylesheet" href="../css/mon_style.css">
-	<link rel="stylesheet" href="../css/csr.css">
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/mon_style.css">
+	<link rel="stylesheet" href="css/csr.css">
 </head>
 <body>
 
@@ -15,13 +15,12 @@
 		<div class="navbar navbar-default">
 			<div class="container-fluid">
 				<ul class="nav navbar-nav">
-					<li> <a href="../accueil">Accueil</a> </li>
-					<li> <a href="">Mon stage</a> </li>
+					<li> <a href="index.html">Mon stage</a> </li>
 				</ul>
 				<p class="navbar-text navbar-right">
 					<span id="utilisateur"></span>
 					&nbsp;|&nbsp;
-					<a class="navbar-link" href="../logout" onclick="return confirm('Voulez vous vraiment quitter ?')">Déconnexion</a>
+					<a class="navbar-link" id="deconnexion" href="login.html">Déconnexion</a>
 					&nbsp;&nbsp;
 				</p>
 			</div>
@@ -41,6 +40,18 @@
 				<div><label>Dates:</label> <span id="dates">-</span></div>
 				<div><label>Encadrant:</label> <span id="encadrant">-</span></div>
 				<div><label>Statut:</label> <span id="statut">-</span></div>
+				<div><label>Description:</label> <span id="description-stage">-</span></div>
+			</div>
+		</div>
+
+		<!-- réunions de suivi (lecture seule : l'encadrant les gère) -->
+		<div class="panel panel-default">
+			<div class="panel-heading">Réunions de suivi</div>
+			<div class="panel-body">
+				<table class="table table-striped">
+					<thead><tr><th>Date</th><th>Sujet</th><th>Compte rendu</th></tr></thead>
+					<tbody id="reunions-corps"></tbody>
+				</table>
 			</div>
 		</div>
 
@@ -67,10 +78,11 @@
 						<label class="control-label" for="avancement">Avancement:</label>
 						<input id="avancement" name="avancement" type="number" min="0" max="100" class="form-control" required>
 					</div>
-					<button type="submit" class="btn btn-primary">Ajouter une étape</button>
+					<button type="submit" class="btn btn-primary" id="etape-bouton">Ajouter une étape</button>
+					<button type="button" class="btn btn-default" id="etape-annuler" style="display:none">Annuler</button>
 				</form>
 				<table class="table table-striped">
-					<thead><tr><th>Libellé</th><th>Description</th><th>Avancement</th><th>Validation</th></tr></thead>
+					<thead><tr><th>Libellé</th><th>Description</th><th>Avancement</th><th>Déclarée le</th><th>Validation</th><th>Action</th></tr></thead>
 					<tbody id="etapes-corps"></tbody>
 				</table>
 			</div>
@@ -96,7 +108,7 @@
 					<button type="submit" class="btn btn-primary">Déposer un livrable</button>
 				</form>
 				<table class="table table-striped">
-					<thead><tr><th>Titre</th><th>Lien</th><th>Description</th><th>Date</th></tr></thead>
+					<thead><tr><th>Titre</th><th>Lien</th><th>Description</th><th>Date</th><th>Action</th></tr></thead>
 					<tbody id="livrables-corps"></tbody>
 				</table>
 			</div>
@@ -113,6 +125,7 @@
 		</div>
 	</footer>
 
+	<script src="config.js"></script>
 	<script src="api.js"></script>
 	<script src="index.js"></script>
 </body>

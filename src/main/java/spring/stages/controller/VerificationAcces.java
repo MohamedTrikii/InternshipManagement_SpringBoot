@@ -1,5 +1,8 @@
 package spring.stages.controller;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+
 import jakarta.servlet.http.HttpSession;
 import spring.stages.model.Etudiant;
 import spring.stages.model.Stage;
@@ -16,11 +19,16 @@ public class VerificationAcces
 		return (Long) session.getAttribute("idUtilisateur");
 	}
 
-	// vérifier que l'utilisateur connecté a ce profil et cet id (il ne consulte que ses propres données)
-	public static boolean estConnecte (HttpSession session, String profil, Long id)
+	// API REST : vérifier le rôle contenu dans le jeton JWT
+	public static boolean aLeRole (Authentication auth, String role)
 	{
-		return profil.equals(session.getAttribute("profil"))
-				&& id != null && id.equals(session.getAttribute("idUtilisateur"));
+		return auth != null && auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_" + role));
+	}
+
+	// API REST : vérifier que le jeton JWT a ce rôle et cet id (l'utilisateur ne consulte que ses propres données)
+	public static boolean estConnecte (Authentication auth, String role, Long id)
+	{
+		return aLeRole(auth, role) && id != null && id.equals(auth.getDetails());
 	}
 
 	// vérifier que l'enseignant connecté est l'encadrant de l'étudiant

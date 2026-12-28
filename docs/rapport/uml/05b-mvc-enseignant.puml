@@ -4,6 +4,9 @@ class SuiviController <<@Controller>> $P {
  etudiants(model, session)
  suivi(model, session, id)
  validerEtape(session, id)
+ demarrerStage(session, id)
+ prolongerStage(session, id, dateFin)
+ terminerStage(session, id)
 }
 class ReunionController <<@Controller>> $P {
  {method} form / save / edit
@@ -14,7 +17,8 @@ class ObservationController <<@Controller>> $P {
 }
 class VerificationAcces <<utilitaire>> $P {
  {static} getIdEnseignant(session) : Long
- {static} estConnecte(session, profil, id) : boolean
+ {static} aLeRole(auth, role) : boolean
+ {static} estConnecte(auth, role, id) : boolean
  {static} estEncadrant(session, e) : boolean
  {static} estEncadrant(session, s) : boolean
 }
@@ -23,6 +27,7 @@ interface IStageService $M
 interface IReunionService $M
 interface IObservationService $M
 interface IEtapeStageService $M
+interface ILivrableService $M
 hide interface members
 hide class fields
 VerificationAcces <.. SuiviController
@@ -31,6 +36,7 @@ VerificationAcces <.. ObservationController
 SuiviController --> IEtudiantService
 SuiviController --> IStageService
 SuiviController --> IEtapeStageService
+SuiviController --> ILivrableService
 SuiviController --> IReunionService
 SuiviController --> IObservationService
 ReunionController --> IReunionService

@@ -1,0 +1,266 @@
+.red {
+	color: red;
+}
+
+.spacer {
+	margin-top: 40px;
+}
+
+/* laisser la place au pied de page fixé en bas de l'écran */
+body {
+	padding-bottom: 70px;
+}
+
+/* couleurs du logo de l'IIT : bleu #17406d et doré #c9962b */
+
+/* menu */
+.navbar-default {
+	background-color: #17406d;
+	border: 0;
+	border-bottom: 4px solid #c9962b;
+	border-radius: 0;
+}
+
+.navbar-default .navbar-nav > li > a,
+.navbar-default .navbar-text,
+.navbar-default .navbar-link {
+	color: white;
+}
+
+.navbar-default .navbar-nav > li > a:hover {
+	color: #f3cf7a;
+}
+
+.navbar-default .navbar-link:hover {
+	color: #f3cf7a;
+}
+
+/* nom de l'application au début du menu */
+.navbar-nav:before {
+	content: "Gestion des stages";
+	float: left;
+	padding: 15px 20px 15px 15px;
+	color: #f3cf7a;
+	font-weight: bold;
+}
+
+/* pas assez de place pour le nom sur les écrans moyens */
+@media (max-width: 1100px) {
+	.navbar-nav:before {
+		content: none;
+	}
+}
+
+/* titres et liens */
+h3 {
+	color: #17406d;
+	margin-bottom: 20px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid #ddd;
+}
+
+a {
+	color: #17406d;
+}
+
+/* barre de recherche des listes */
+form[method="get"] {
+	padding: 12px 15px;
+	background-color: #f5f5f5;
+	border: 1px solid #ddd;
+}
+
+.container + .container.spacer {
+	margin-top: 20px;
+}
+
+/* tableaux */
+.table {
+	border: 1px solid #ddd;
+}
+
+.table > thead > tr > th {
+	color: #17406d;
+	border-bottom: 2px solid #17406d;
+}
+
+.table-striped > tbody > tr:hover {
+	background-color: #fbf3e0;
+}
+
+/* garder les liens d'action sur une seule ligne */
+.table > tbody > tr > td:last-child {
+	white-space: nowrap;
+}
+
+/* liens d'action présentés comme de petits boutons */
+.table a {
+	display: inline-block;
+	padding: 2px 8px;
+	background-color: white;
+	border: 1px solid #17406d;
+	border-radius: 2px;
+	font-size: 12px;
+}
+
+.table a:hover {
+	background-color: #17406d;
+	color: white;
+	text-decoration: none;
+}
+
+.table a[href*="delete"] {
+	border-color: #b52b27;
+	color: #b52b27;
+}
+
+.table a[href*="delete"]:hover {
+	background-color: #b52b27;
+	color: white;
+}
+
+/* lien d'un livrable : un vrai lien, pas un bouton d'action */
+.table a.lien,
+.table a.lien:hover {
+	padding: 0;
+	background-color: transparent;
+	border: 0;
+	color: #17406d;
+	font-size: 14px;
+	text-decoration: underline;
+	word-break: break-all;
+}
+
+.panel-body .table {
+	margin-top: 10px;
+}
+
+/* formulaires et fiches */
+.panel {
+	border-color: #b9c4d0;
+	border-radius: 2px;
+	box-shadow: none;
+}
+
+.panel-default > .panel-heading {
+	background-color: #17406d;
+	border-radius: 0;
+	color: white;
+	font-weight: bold;
+}
+
+.panel-footer {
+	color: #666;
+	font-size: 12px;
+}
+
+.form-control:focus {
+	border-color: #c9962b;
+	box-shadow: none;
+}
+
+/* champ en erreur : le message .red n'est affiché que si la saisie est refusée */
+.form-group:has(.red) .form-control {
+	border-color: red;
+}
+
+.form-group .red {
+	font-size: 12px;
+}
+
+input[type="radio"] {
+	margin-left: 10px;
+}
+
+input[name="motCle"],
+form[method="get"] select,
+form[method="get"] input[type="date"] {
+	height: 34px;
+	padding: 6px 10px;
+	border: 1px solid #ccc;
+}
+
+/* listes déroulantes et dates des filtres */
+form[method="get"] select,
+form[method="get"] input[type="date"] {
+	margin: 8px 10px 0 0;
+	background-color: white;
+}
+
+/* boutons et pagination */
+.btn {
+	border-radius: 2px;
+}
+
+.btn-primary {
+	background-color: #17406d;
+	border-color: #17406d;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+	background-color: #0f2c4c;
+	border-color: #0f2c4c;
+}
+
+.nav-pills > li > a {
+	padding: 6px 12px;
+	border-radius: 2px;
+}
+
+.nav-pills > li.active > a,
+.nav-pills > li.active > a:hover,
+.nav-pills > li.active > a:focus {
+	background-color: #17406d;
+}
+
+/* pied de page */
+footer.navbar-fixed-bottom {
+	background-color: white;
+	padding-bottom: 10px;
+}
+
+footer hr {
+	margin: 0 0 10px 0;
+	border-top: 1px solid #c9962b;
+}
+
+/* accueil : les trois profils */
+.col-md-4 .panel {
+	border-top: 4px solid #c9962b;
+}
+
+.col-md-4 .panel-heading {
+	font-size: 16px;
+	text-align: center;
+}
+
+.col-md-4 .panel-body {
+	padding: 25px 20px;
+}
+
+.col-md-4 .btn {
+	width: 100%;
+}
+
+/* cadres côte à côte : même hauteur */
+@media (min-width: 768px) {
+	.row {
+		display: flex;
+		margin-bottom: 20px;
+	}
+
+	.row .panel {
+		height: 100%;
+		margin-bottom: 0;
+	}
+}
+
+/* petits écrans : le tableau défile */
+@media (max-width: 991px) {
+	.table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+}

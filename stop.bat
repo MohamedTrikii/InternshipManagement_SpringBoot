@@ -33,6 +33,9 @@ if /i "%MODE%"=="docker" goto :docker_stop
 powershell -NoProfile -Command "$c = Get-NetTCPConnection -State Listen -LocalPort 8080 -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $c) { 'Application : deja arretee'; exit 0 }; $p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $c.OwningProcess); if ($p.CommandLine -notmatch 'GestionStagesApplication|gestion-stages.*\.jar') { 'Le port 8080 est utilise par un autre programme (' + $p.Name + ') : rien n''est arrete.'; exit 1 }; Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop; 'Application : arretee'"
 if errorlevel 1 set "CODE=1"
 
+powershell -NoProfile -Command "$c = Get-NetTCPConnection -State Listen -LocalPort 8081 -ErrorAction SilentlyContinue | Select-Object -First 1; if (-not $c) { 'CSR    : deja arrete'; exit 0 }; $p = Get-CimInstance Win32_Process -Filter ('ProcessId=' + $c.OwningProcess); if ($p.CommandLine -notmatch 'php.*localhost:8081.*csr') { 'Le port 8081 est utilise par un autre programme (' + $p.Name + ') : rien n''est arrete.'; exit 1 }; Stop-Process -Id $p.ProcessId -Force -ErrorAction Stop; 'CSR    : arrete'"
+if errorlevel 1 set "CODE=1"
+
 if not exist "%MARQUE%" (
     echo MySQL  : non lance par start.bat, laisse tel quel
     goto :fin
