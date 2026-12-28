@@ -142,6 +142,7 @@ Quand le stage est `TERMINE` ou `ANNULE`, il ne peut plus modifier ses étapes n
 | GET | `/api/etudiants/{idEtudiant}/livrables` | – | `LivrableDTO[]` | 404 |
 | POST | `/api/etudiants/{idEtudiant}/livrables` | `LivrableDTO` | 201 + `LivrableDTO` | 400, 404, 409 |
 | DELETE | `/api/etudiants/{idEtudiant}/livrables/{idLivrable}` | – | 204 | 403, 404, 409 |
+| GET | `/api/etudiants/{idEtudiant}/reunions` | – | `ReunionDTO[]` | 404 |
 | GET | `/api/etudiants/{idEtudiant}/observations` | – | `ObservationDTO[]` | 404 |
 
 ---

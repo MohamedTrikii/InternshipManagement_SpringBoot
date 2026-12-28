@@ -12,7 +12,7 @@ entreprises d'accueil, les enseignants encadrants et les étapes du suivi des st
 |---|---|---|
 | Administrateur pédagogique | Gérer les étudiants, les enseignants et les entreprises d'accueil ; affecter un enseignant à un étudiant ; consulter les stages et leurs statistiques | SSR (Thymeleaf) + tableau de bord CSR |
 | Enseignant encadrant | Consulter ses étudiants ; gérer les réunions de suivi ; ajouter des observations et recommandations ; valider les étapes du stage | SSR (Thymeleaf) |
-| Étudiant stagiaire | Consulter son stage ; déclarer l'avancement ; déposer ses livrables ; consulter les observations de son encadrant | CSR (JavaScript + API REST) |
+| Étudiant stagiaire | Consulter son stage ; déclarer l'avancement ; déposer ses livrables ; consulter les réunions et les observations de son encadrant | CSR (JavaScript + API REST) |
 
 ## Technologies
 
