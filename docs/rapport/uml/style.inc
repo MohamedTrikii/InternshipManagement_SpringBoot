@@ -14,6 +14,7 @@ skinparam class {
 }
 skinparam packageStyle rectangle
 skinparam packageTitleAlignment right
+skinparam rectangleBorderColor #8A97A6
 skinparam package {
  BorderColor #8A97A6
  BackgroundColor #FFFFFF

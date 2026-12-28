@@ -1,15 +1,22 @@
 @startuml
 !include style.inc
 class EspaceEtudiantRestController <<@RestController>> $P {
+ verifierAcces(session, idEtudiant)
  consulterMonStage(idEtudiant)
  declarerAvancement(idEtudiant, dto)
  modifierAvancement(idEtudiant, idEtape, dto)
  deposerLivrable(idEtudiant, dto)
+ supprimerLivrable(idEtudiant, idLivrable)
  lireMesObservations(idEtudiant)
 }
 class StageRestController <<@RestController>> $P {
- {method} lister / consulter / creer
+ {method} lister / getParId
+ {method} getParEtudiant / creer
  {method} modifier / supprimer
+}
+class ObservationDTO <<DTO>> $P {
+ id, dateObservation
+ contenu, recommandation
 }
 class StageDTO <<DTO>> $P {
  id, sujet, dateDebut, dateFin, statut
@@ -23,7 +30,8 @@ class EtapeStageDTO <<DTO>> $P {
  dateDeclaration, validee, dateValidation
 }
 class LivrableDTO <<DTO>> $P {
- id, titre, lien, dateDepot
+ id, titre, lien
+ description, dateDepot
 }
 interface IEtudiantService $M
 interface IStageService $M
@@ -46,5 +54,6 @@ IEntrepriseService <-- StageRestController
 EspaceEtudiantRestController ..> StageDTO
 EspaceEtudiantRestController ..> EtapeStageDTO
 EspaceEtudiantRestController ..> LivrableDTO
+EspaceEtudiantRestController ..> ObservationDTO
 StageRestController ..> StageDTO
 @enduml

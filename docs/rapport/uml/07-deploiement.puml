@@ -9,9 +9,9 @@ skinparam databaseBackgroundColor #FFFFFF
 node "<<poste client>>\nPoste utilisateur" as poste $P {
  artifact "Navigateur web\n(pages SSR + JavaScript CSR)" as nav
 }
-node "<<serveur>>\nHôte Docker (cible)" as hote #FFFFFF {
+node "<<serveur>>\nHôte Docker (Docker Compose)" as hote #FFFFFF {
  node "<<conteneur>>\napplication" as capp $M {
-  artifact "gestion-stages.jar\nSpring Boot + Tomcat embarqué" as jar
+  artifact "app.jar\nSpring Boot + Tomcat embarqué" as jar
  }
  node "<<conteneur>>\nbase de données" as cdb $A {
   database "MySQL 8\nschéma gestion-stages" as db
