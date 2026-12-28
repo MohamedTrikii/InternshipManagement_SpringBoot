@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static spring.stages.web.UtilisateurTest.utilisateur;
 
 import java.util.Date;
 import java.util.List;
@@ -91,7 +92,7 @@ class EspaceEtudiantRestControllerTest
 		when(etudiantService.getEtudiant(1L)).thenReturn(et);
 		when(stageService.getStageParEtudiant(1L)).thenReturn(stage);
 
-		mockMvc.perform(get("/api/etudiants/1/stage").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 1L))
+		mockMvc.perform(get("/api/etudiants/1/stage").principal(utilisateur("ETUDIANT", 1L)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.id").value(10))
 				.andExpect(jsonPath("$.sujet").value("API REST Spring Boot"));
@@ -102,7 +103,7 @@ class EspaceEtudiantRestControllerTest
 	{
 		when(etudiantService.getEtudiant(99L)).thenReturn(null);
 
-		mockMvc.perform(get("/api/etudiants/99/stage").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 99L))
+		mockMvc.perform(get("/api/etudiants/99/stage").principal(utilisateur("ETUDIANT", 99L)))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.message").value("Étudiant ou stage introuvable"))
 				.andExpect(jsonPath("$.statut").value(404));
@@ -118,7 +119,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/etudiants/1/livrables").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 1L)
+		mockMvc.perform(post("/api/etudiants/1/livrables").principal(utilisateur("ETUDIANT", 1L))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json))
 				.andExpect(status().isBadRequest())
@@ -153,7 +154,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/etudiants/1/etapes").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 1L)
+		mockMvc.perform(post("/api/etudiants/1/etapes").principal(utilisateur("ETUDIANT", 1L))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isCreated())
@@ -172,7 +173,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/etudiants/1/etapes").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 1L)
+		mockMvc.perform(post("/api/etudiants/1/etapes").principal(utilisateur("ETUDIANT", 1L))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isBadRequest());
@@ -201,7 +202,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(put("/api/etudiants/1/etapes/9").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 1L)
+		mockMvc.perform(put("/api/etudiants/1/etapes/9").principal(utilisateur("ETUDIANT", 1L))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isForbidden());
@@ -234,7 +235,7 @@ class EspaceEtudiantRestControllerTest
 				}
 				""";
 
-		mockMvc.perform(post("/api/etudiants/1/livrables").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 1L)
+		mockMvc.perform(post("/api/etudiants/1/livrables").principal(utilisateur("ETUDIANT", 1L))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(body))
 				.andExpect(status().isCreated())
@@ -258,7 +259,7 @@ class EspaceEtudiantRestControllerTest
 		when(stageService.getStageParEtudiant(1L)).thenReturn(stage1);
 		when(livrableService.getLivrable(8L)).thenReturn(livrableAutre);
 
-		mockMvc.perform(delete("/api/etudiants/1/livrables/8").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 1L))
+		mockMvc.perform(delete("/api/etudiants/1/livrables/8").principal(utilisateur("ETUDIANT", 1L)))
 				.andExpect(status().isForbidden());
 
 		verify(livrableService, never()).supprimerLivrable(8L);
@@ -281,7 +282,7 @@ class EspaceEtudiantRestControllerTest
 		when(stageService.getStageParEtudiant(1L)).thenReturn(stage);
 		when(observationService.listerObservationsParStage(10L)).thenReturn(List.of(obs));
 
-		mockMvc.perform(get("/api/etudiants/1/observations").sessionAttr("profil", "ETUDIANT").sessionAttr("idUtilisateur", 1L))
+		mockMvc.perform(get("/api/etudiants/1/observations").principal(utilisateur("ETUDIANT", 1L)))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[0].contenu").value("Très bon avancement"))
 				.andExpect(jsonPath("$[0].recommandation").value("Continuer ainsi"));

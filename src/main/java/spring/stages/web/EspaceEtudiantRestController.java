@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,7 +21,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.servlet.http.HttpSession;
 import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.EtapeStageDTO;
 import spring.stages.dto.ApiErreurDTO;
@@ -61,9 +61,9 @@ public class EspaceEtudiantRestController
 
 	// Avant chaque action : l'étudiant connecté n'accède qu'à ses propres données
 	@ModelAttribute
-	public void verifierAcces(HttpSession session, @PathVariable("idEtudiant") Long idEtudiant)
+	public void verifierAcces(Authentication auth, @PathVariable("idEtudiant") Long idEtudiant)
 	{
-		if (!VerificationAcces.estConnecte(session, "ETUDIANT", idEtudiant))
+		if (!VerificationAcces.estConnecte(auth, "ETUDIANT", idEtudiant))
 			throw new AccessDeniedException("Accès refusé");
 	}
 

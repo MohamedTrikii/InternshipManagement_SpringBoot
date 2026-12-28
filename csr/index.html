@@ -4,9 +4,9 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Mon stage</title>
-	<link rel="stylesheet" href="../css/bootstrap.min.css">
-	<link rel="stylesheet" href="../css/mon_style.css">
-	<link rel="stylesheet" href="../css/csr.css">
+	<link rel="stylesheet" href="css/bootstrap.min.css">
+	<link rel="stylesheet" href="css/mon_style.css">
+	<link rel="stylesheet" href="css/csr.css">
 </head>
 <body>
 
@@ -15,13 +15,12 @@
 		<div class="navbar navbar-default">
 			<div class="container-fluid">
 				<ul class="nav navbar-nav">
-					<li> <a href="../accueil">Accueil</a> </li>
-					<li> <a href="">Mon stage</a> </li>
+					<li> <a href="index.html">Mon stage</a> </li>
 				</ul>
 				<p class="navbar-text navbar-right">
 					<span id="utilisateur"></span>
 					&nbsp;|&nbsp;
-					<a class="navbar-link" href="../logout" onclick="return confirm('Voulez vous vraiment quitter ?')">Déconnexion</a>
+					<a class="navbar-link" id="deconnexion" href="login.html">Déconnexion</a>
 					&nbsp;&nbsp;
 				</p>
 			</div>
@@ -113,6 +112,7 @@
 		</div>
 	</footer>
 
+	<script src="config.js"></script>
 	<script src="api.js"></script>
 	<script src="index.js"></script>
 </body>

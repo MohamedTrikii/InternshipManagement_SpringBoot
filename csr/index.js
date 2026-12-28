@@ -1,8 +1,16 @@
 (function () {
-	var params = new URLSearchParams(window.location.search);
-	var idEtudiant = params.get('idEtudiant');
 	var erreur = document.getElementById('erreur');
 	var api = window.CsrApi;
+	var utilisateur = api.exigerRole('ETUDIANT');
+	if (!utilisateur)
+		return;
+	var idEtudiant = utilisateur.id;
+	document.getElementById('utilisateur').textContent = utilisateur.nom;
+	document.getElementById('deconnexion').addEventListener('click', function (event) {
+		event.preventDefault();
+		if (confirm('Voulez vous vraiment quitter ?'))
+			api.deconnecter();
+	});
 
 	function echapper(valeur) {
 		var div = document.createElement('div');
@@ -16,19 +24,6 @@
 
 	function afficherErreur(e) {
 		api.afficherErreur(erreur, e);
-	}
-
-	if (!idEtudiant) {
-		afficherErreur(new Error("Paramètre idEtudiant manquant dans l'URL"));
-		return;
-	}
-
-	// nom affiché dans le menu, même si l'étudiant n'a pas de stage
-	function chargerEtudiant() {
-		return api.get('/api/etudiants/' + idEtudiant).then(function (etudiant) {
-			document.getElementById('utilisateur').textContent = etudiant.prenom + ' ' + etudiant.nom;
-			return etudiant;
-		});
 	}
 
 	function chargerEtapes() {
@@ -61,7 +56,7 @@
 
 	Promise.all([
 		api.get('/api/etudiants/' + idEtudiant + '/stage'),
-		chargerEtudiant(),
+		api.get('/api/etudiants/' + idEtudiant),
 		api.get('/api/etudiants/' + idEtudiant + '/observations'),
 		chargerEtapes(),
 		chargerLivrables()

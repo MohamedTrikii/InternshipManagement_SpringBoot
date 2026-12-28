@@ -98,8 +98,8 @@ src/main/resources/
 ├── logBack.xml                   // (JPA-03 §6, THY-01 §15)
 ├── static/css/bootstrap.min.css  // Bootstrap 3.3.7 fourni     (THY-02 §3)
 ├── static/css/mon_style.css      // (THY-02 §13, THY-04 §24)
-├── static/css/csr.css            // style propre aux pages CSR (hors cours)
 └── templates/                    // vues Thymeleaf             (THY-01)
+csr/                              // client CSR, sur son propre serveur (hors cours, voir §8)
 ```
 
 - Noms de paquetages **au singulier** : `model`, `repository`, `controller` (JPA-02, JPA-04, THY-01).
@@ -272,9 +272,10 @@ On reste au plus simple et on garde le même style que les contrôleurs MVC :
   bidirectionnelles qui feraient boucler la sérialisation JSON.
 - **Mapping DTO** : à la main, par une méthode statique dans le DTO
   (`public static EtudiantDTO fromEntity(Etudiant e)`). Pas de MapStruct ni de ModelMapper.
-- **Client CSR** ❓ : l'énoncé laisse le choix (« au choix »). Proposition la plus simple :
-  pages HTML + JavaScript natif (`fetch`) dans `src/main/resources/static/csr/`, avec le même
-  Bootstrap 3.3.7, sans framework ni build npm.
+- **Client CSR** : pages HTML + JavaScript natif (`fetch`) dans `csr/`, à la racine du dépôt, avec le même
+  Bootstrap 3.3.7, sans framework ni build npm. Il est servi par **un autre serveur** (port 8081) et ne
+  connaît que l'API : son adresse est dans `csr/config.js`. L'API autorise le client avec `cors.origines`.
+- **Sécurité de l'API** : approche *Stateless* de l'atelier 06 partie 02 (jeton JWT, paquetage `security`).
 - **Gestion globale des erreurs** ❓ (confiée à Tasnime/Amina) : non vue en cours. Proposition :
   une seule classe `@ControllerAdvice` simple, plus une page `error.html` (nom cherché par Spring Boot) côté SSR.
 
@@ -368,7 +369,7 @@ chaque démarrage (THY-02 §12), on n'insère que si `count() == 0`.
 
 - Un `Dockerfile` minimal : image `eclipse-temurin:17-jre` et copie du jar produit par `mvn package`
   (MVN-03 §16).
-- Un `docker-compose.yml` avec deux services, `mysql:8` et l'application. L'URL de la base est
+- Un `docker-compose.yml` avec trois services : `mysql:8`, l'application et le client CSR (`nginx`). L'URL de la base est
   passée par variable d'environnement (`SPRING_DATASOURCE_URL`), donc `application.properties` reste
   celui de XAMPP pour le développement.
 - Pas de multi-stage, de profils Spring ni d'orchestration.
@@ -379,12 +380,12 @@ chaque démarrage (THY-02 §12), on n'insère que si `count() == 0`.
 
 1. **Authentification des 3 acteurs** (admin, enseignant, étudiant) : **Spring Security, approche
    Stateful** de l'atelier 06 partie 01 (`SecurityConfig`, `WebMVCConfig`, utilisateurs
-   en base avec `jdbcAuthentication`). Le login, le mot de passe et le rôle sont dans l'entité `Personne`. Les rôles sont vérifiés avec `@Secured`, et
+   en base avec `jdbcAuthentication`) pour le SSR, et approche Stateless (JWT) de la partie 02 pour l'API. Le login, le mot de passe et le rôle sont dans l'entité `Personne`. Les rôles sont vérifiés avec `@Secured`, et
    `VerificationAcces` vérifie que chacun n'accède qu'à ses propres données.
 2. **Paquetage racine** : `spring.stages` (groupe `dev.spring`, artifact `gestion-stages`) ?
 3. **Couche service** : paquetage `service` avec `IXxxService` / `XxxServiceImpl` ? (ou `metier`)
 4. **Driver MySQL** : `mysql-connector-j` par défaut (recommandé) plutôt que `5.1.6` ?
 5. **Spring Boot 3.5.5** (IOC-TP) plutôt que 3.1.5 (THY-01) ?
-6. **Client CSR** : JavaScript natif + `fetch` dans `static/` (le plus simple), ou un framework
-   (Angular / React) ?
+6. **Client CSR** : JavaScript natif + `fetch` dans `csr/`, sur un serveur séparé. Un client Angular ou
+   Flutter peut le remplacer sans modifier l'API.
 7. **Héritage `Personne`** : `JOINED` (une table `personne`, complétée par `etudiant` et `enseignant`).

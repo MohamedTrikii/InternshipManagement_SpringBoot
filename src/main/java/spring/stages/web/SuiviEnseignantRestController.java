@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,7 +22,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.servlet.http.HttpSession;
 import spring.stages.controller.VerificationAcces;
 import spring.stages.dto.ApiErreurDTO;
 import spring.stages.dto.EtapeStageDTO;
@@ -69,12 +69,12 @@ public class SuiviEnseignantRestController
 	// Avant chaque action : l'enseignant connecté n'agit qu'en son propre nom.
 	// L'id est dans le chemin ou dans les paramètres selon l'URL (s'il manque, l'action répond 400).
 	@ModelAttribute
-	public void verifierAcces(HttpSession session,
+	public void verifierAcces(Authentication auth,
 			@PathVariable(name = "idEnseignant", required = false) Long idChemin,
 			@RequestParam(name = "idEnseignant", required = false) Long idParametre)
 	{
 		Long id = idChemin != null ? idChemin : idParametre;
-		if (id != null && !VerificationAcces.estConnecte(session, "ENSEIGNANT", id))
+		if (id != null && !VerificationAcces.estConnecte(auth, "ENSEIGNANT", id))
 			throw new AccessDeniedException("Accès refusé");
 	}
 
