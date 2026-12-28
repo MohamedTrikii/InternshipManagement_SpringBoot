@@ -18,6 +18,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import spring.stages.dto.ApiErreurDTO;
+import spring.stages.service.WorkflowException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler
@@ -72,6 +73,16 @@ public class ApiExceptionHandler
 			throw exception;
 		ApiErreurDTO reponse = new ApiErreurDTO("Accès refusé", 403);
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body(reponse);
+	}
+
+	// action refusée par le workflow du stage
+	@ExceptionHandler(WorkflowException.class)
+	public ResponseEntity<ApiErreurDTO> gestionWorkflow(WorkflowException exception, HttpServletRequest request)
+	{
+		if (!estAppelApi(request))
+			throw exception;
+		ApiErreurDTO reponse = new ApiErreurDTO(exception.getMessage(), 409);
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(reponse);
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)

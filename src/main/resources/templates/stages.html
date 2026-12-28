@@ -45,6 +45,8 @@
 		<label>En cours</label>
 		<input type="radio" th:name="statut" th:value="TERMINE" th:checked="${statut=='TERMINE'}" >
 		<label>Terminés</label>
+		<input type="radio" th:name="statut" th:value="ANNULE" th:checked="${statut=='ANNULE'}" >
+		<label>Annulés</label>
 		<br/>
 		<label>Entreprise:</label>
 		<select name="idEntreprise">

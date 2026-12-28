@@ -321,6 +321,29 @@ public class SuiviEnseignantRestController
 		return ResponseEntity.ok(EtapeStageDTO.fromEntity(validee));
 	}
 
+	// Terminer un stage encadré par l'enseignant (EN_COURS -> TERMINE)
+	@Operation(summary = "Terminer un stage", description = "Passe un stage de EN_COURS à TERMINE. Toutes ses étapes doivent être validées.")
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "Stage terminé"),
+			@ApiResponse(responseCode = "403", description = "Accès refusé"),
+			@ApiResponse(responseCode = "404", description = "Enseignant ou stage introuvable"),
+			@ApiResponse(responseCode = "409", description = "Action refusée par le workflow")
+	})
+	@RequestMapping(value = "/stages/{idStage}/terminer", method = RequestMethod.PUT)
+	public ResponseEntity<?> terminerStage(
+			@Parameter(description = "Identifiant de l'enseignant", example = "2") @RequestParam(name = "idEnseignant") Long idEnseignant,
+			@Parameter(description = "Identifiant du stage", example = "1") @PathVariable("idStage") Long idStage)
+	{
+		if (enseignantService.getEnseignant(idEnseignant) == null)
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Enseignant introuvable", 404));
+		Stage stage = stageService.getStage(idStage);
+		if (stage == null)
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiErreurDTO("Stage introuvable", 404));
+		if (!estEncadrant(idEnseignant, stage))
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiErreurDTO("Accès refusé", 403));
+		return ResponseEntity.ok(StageDTO.fromEntity(stageService.terminerStage(idStage)));
+	}
+
 	// Vérifier que l'enseignant est bien l'encadrant de l'étudiant
 	private boolean estEncadrant(Long idEnseignant, Etudiant etudiant)
 	{

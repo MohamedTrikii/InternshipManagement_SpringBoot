@@ -71,6 +71,11 @@
 			dateAffichee(stage.dateDebut) + ' au ' + dateAffichee(stage.dateFin);
 		document.getElementById('encadrant').textContent = etudiant.encadrantNom || 'Non affecté';
 		document.getElementById('statut').textContent = stage.statut || '-';
+		// stage terminé ou annulé : plus d'ajout d'étape ni de livrable (l'API refuse aussi, 409)
+		if (stage.statut === 'TERMINE' || stage.statut === 'ANNULE') {
+			document.getElementById('etape-form').style.display = 'none';
+			document.getElementById('livrable-form').style.display = 'none';
+		}
 
 		var liste = document.getElementById('observations');
 		liste.innerHTML = '';

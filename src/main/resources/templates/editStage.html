@@ -19,6 +19,29 @@
 <body>
 <div layout:fragment="content">
 <div class="col-md-6 col-sm-6 col-xs-12 spacer col-md-offset-3" >
+	<!-- résultat d'une action du workflow -->
+	<div class="alert alert-info" th:if="${message != null}" th:text="${message}"></div>
+	<div class="alert alert-danger" th:if="${erreurWorkflow != null}" th:text="${erreurWorkflow}"></div>
+
+	<!-- état du stage : il change avec les actions du workflow, pas avec le formulaire -->
+	<div class="panel panel-default">
+		<div class ="panel-heading">État du stage</div>
+		<div class= "panel-body">
+			<div class="form-group"><label>Statut:</label> <span th:text="${stage.statut}"></span></div>
+			<form th:action="@{demarrer}" method="post" style="display:inline" th:if="${stage.statut == 'EN_ATTENTE'}">
+				<input type="hidden" name="id" th:value="${stage.id}"/>
+				<button class="btn btn-primary" type="submit">Démarrer le stage</button>
+			</form>
+			<form th:action="@{annuler}" method="post" style="display:inline" th:if="${!stage.estCloture()}"
+				onsubmit="return confirm('Confirmez vous l\'annulation de ce stage? Cette action est définitive.')">
+				<input type="hidden" name="id" th:value="${stage.id}"/>
+				<button class="btn btn-default" type="submit">Annuler le stage</button>
+			</form>
+			<p th:if="${stage.statut == 'EN_COURS'}">L'encadrant termine le stage quand toutes les étapes sont validées.</p>
+			<p th:if="${stage.estCloture()}">Ce stage est clôturé : son état ne peut plus changer.</p>
+		</div>
+	</div>
+
 	<div class="panel panel-default">
 		<div class ="panel-heading">Modification d'un stage</div>
 		<div class= "panel-body">
@@ -26,15 +49,6 @@
 				<div class="form-group">
 					<label class="control-label">ID</label>
 					<input class="form-control" type="text" th:field="*{id}" readonly/>
-				</div>
-				<div class="form-group">
-					<label class="control-label">Statut</label>
-					<select class="form-control" th:field="*{statut}">
-						<option value="EN_ATTENTE">En attente</option>
-						<option value="EN_COURS">En cours</option>
-						<option value="TERMINE">Terminé</option>
-					</select>
-					<span class ="red" th:errors ="*{statut}"></span>
 				</div>
 				<div class="form-group">
 					<label class="control-label">Sujet</label>

@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import spring.stages.model.EtapeStage;
 import spring.stages.repository.EtapeStageRepository;
 import spring.stages.service.IEtapeStageService;
+import spring.stages.service.WorkflowException;
 
 @Service
 public class EtapeStageServiceImpl implements IEtapeStageService
@@ -19,6 +20,8 @@ public class EtapeStageServiceImpl implements IEtapeStageService
 
 	@Override
 	public EtapeStage declarerAvancement(EtapeStage etape) {
+		if (etape.getStage() != null && etape.getStage().estCloture())
+			throw new WorkflowException("Le stage est clôturé : les étapes ne peuvent plus être modifiées");
 		etape.setDateDeclaration(new Date());
 		return etapeStageRepository.save(etape);
 	}
